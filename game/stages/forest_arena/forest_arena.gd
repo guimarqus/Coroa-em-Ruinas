@@ -14,6 +14,8 @@ const PIECE_SCENE_PATH: String = "res://entities/pieces/piece.gd"
 const DATA_DIR: String = "res://entities/pieces/data/"
 const ROTATE_STEP: float = PI / 12.0
 const KEY_MOVE_SPEED: float = 340.0
+# Textura pintada de pedra do pedestal (Drummyfish, CC0).
+const TEX_PEDESTAL: Texture2D = preload("res://stages/forest_arena/art/pedra_tijolos.png")
 
 var rules: ArenaRules = preload("res://stages/forest_arena/regras_arena.tres")
 var freeze_ability: FreezeAbilityDefinition = preload(
@@ -59,6 +61,7 @@ var _move_flush_timer: float = 0.0
 
 
 func _ready() -> void:
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	# Servidor pode ser iniciado direto nesta cena (-- --server --port=8910).
 	if NetSession.current.server_requested and NetSession.current.mode != NetSession.Mode.SERVER:
 		if not NetSession.current.start_server(NetSession.current.server_port):
@@ -636,11 +639,20 @@ func _draw_base() -> void:
 	draw_set_transform(Vector2(_center_x, top + 88.0), 0.0, Vector2(1.0, 0.16))
 	draw_circle(Vector2.ZERO, half + 74.0, Color(0.03, 0.07, 0.05, 0.5))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	# Corpo trapezoidal de pedra com lados sombreados.
-	draw_colored_polygon(PackedVector2Array([
+	# Corpo trapezoidal com textura pintada de tijolos de pedra.
+	var pedestal_body := PackedVector2Array([
 		Vector2(left - 30, top + 46), Vector2(left, top), Vector2(right, top),
 		Vector2(right + 30, top + 46), Vector2(right - 34, top + 98),
-		Vector2(left + 34, top + 98)]), Color(0.36, 0.38, 0.47))
+		Vector2(left + 34, top + 98)])
+	var pedestal_uvs := PackedVector2Array()
+	for point: Vector2 in pedestal_body:
+		pedestal_uvs.append(Vector2(
+			(point.x - left + 30.0) / (rules.base_width + 60.0) * 384.0,
+			(point.y - top) / 98.0 * 128.0))
+	var pedestal_colors := PackedColorArray()
+	pedestal_colors.resize(pedestal_body.size())
+	pedestal_colors.fill(Color(0.82, 0.86, 0.98))
+	draw_polygon(pedestal_body, pedestal_colors, pedestal_uvs, TEX_PEDESTAL)
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(left - 30, top + 46), Vector2(left, top), Vector2(left + 58, top),
 		Vector2(left + 40, top + 98), Vector2(left + 34, top + 98)]),
@@ -689,7 +701,9 @@ func _draw_base() -> void:
 			Color(0.77, 0.30, 0.94, glow))
 		draw_circle(rune_pos, 2.4, Color(0.96, 0.73, 0.25, glow + 0.25))
 	# Laje superior com destaque na borda e musgo/grama.
-	draw_rect(Rect2(left - 8, top, rules.base_width + 16, 17), Color(0.55, 0.58, 0.66))
+	draw_texture_rect_region(TEX_PEDESTAL,
+		Rect2(left - 8, top, rules.base_width + 16, 17),
+		Rect2(0, 0, 384, 22), Color(1.05, 1.05, 1.1))
 	draw_rect(Rect2(left - 8, top, rules.base_width + 16, 5), Color(0.74, 0.77, 0.84))
 	draw_line(Vector2(left - 8, top + 17), Vector2(right + 8, top + 17),
 		Color(0.28, 0.30, 0.39), 3.0, true)

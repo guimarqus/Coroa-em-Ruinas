@@ -1,10 +1,17 @@
 class_name PiecePainter
 extends RefCounted
-## Pintura procedural das peças (madeira/pedra), compartilhada entre a peça
+## Pintura das peças (madeira/pedra) com texturas pintadas licenciadas
+## (Drummyfish, CC0 — docs/ASSET_LICENSES.md) + detalhes procedurais,
+## compartilhada entre a peça
 ## física e o fantasma para o acabamento ser idêntico. Somente apresentação:
 ## nenhum detalhe altera forma, massa ou regras. Todo detalhe interno é
 ## recortado por checagem ponto-no-polígono com margem, então nada vaza da
 ## silhueta — inclusive na peça em L e no triângulo.
+
+
+const TEX_WOOD: Texture2D = preload("res://entities/pieces/art/madeira.png")
+const TEX_STONE: Texture2D = preload("res://entities/pieces/art/pedra.png")
+const TEX_ICE: Texture2D = preload("res://entities/pieces/art/gelo.png")
 
 
 static func draw_piece(canvas: CanvasItem, polygon: PackedVector2Array,
@@ -26,11 +33,24 @@ static func draw_piece(canvas: CanvasItem, polygon: PackedVector2Array,
 	for p: Vector2 in polygon:
 		shadow.append(xform * (p + Vector2(5.0, 9.0)))
 	canvas.draw_colored_polygon(shadow, Color(0.05, 0.03, 0.12, 0.28 * alpha))
-	# Corpo.
+	# Corpo com textura pintada (UVs mapeados pelos limites da peça).
 	var body := PackedVector2Array()
 	for p: Vector2 in polygon:
 		body.append(xform * p)
-	canvas.draw_colored_polygon(body, fill)
+	var texture: Texture2D = TEX_WOOD if material.id == &"madeira" else TEX_STONE
+	var tint := Color(1.0, 0.98, 0.94, alpha) if material.id == &"madeira" \
+		else Color(0.90, 0.95, 1.0, alpha)
+	tint = tint.lerp(Color(1.0, 1.0, 1.0, alpha), flash * 0.5)
+	var uvs := PackedVector2Array()
+	for p: Vector2 in polygon:
+		var uv := Vector2(
+			8.0 + (p.x - bounds.position.x) / maxf(bounds.size.x, 1.0) * 112.0,
+			8.0 + (p.y - bounds.position.y) / maxf(bounds.size.y, 1.0) * 112.0)
+		uvs.append(uv)
+	var colors := PackedColorArray()
+	colors.resize(body.size())
+	colors.fill(tint)
+	canvas.draw_polygon(body, colors, uvs, texture)
 	if material.id == &"madeira":
 		_paint_wood(canvas, polygon, bounds, anchor, material, xform, alpha, rng)
 	else:
@@ -261,7 +281,15 @@ static func _paint_frozen(canvas: CanvasItem, polygon: PackedVector2Array, bound
 	var body := PackedVector2Array()
 	for p: Vector2 in polygon:
 		body.append(xform * p)
-	canvas.draw_colored_polygon(body, Color(0.62, 0.91, 1.0, (0.42 if frozen else 0.26) * alpha))
+	var ice_uvs := PackedVector2Array()
+	for p: Vector2 in polygon:
+		ice_uvs.append(Vector2(
+			6.0 + (p.x - bounds.position.x) / maxf(bounds.size.x, 1.0) * 116.0,
+			6.0 + (p.y - bounds.position.y) / maxf(bounds.size.y, 1.0) * 116.0))
+	var ice_colors := PackedColorArray()
+	ice_colors.resize(body.size())
+	ice_colors.fill(Color(0.75, 0.93, 1.0, (0.62 if frozen else 0.40) * alpha))
+	canvas.draw_polygon(body, ice_colors, ice_uvs, TEX_ICE)
 	# Faixas diagonais de brilho de gelo, recortadas.
 	for band: int in 3:
 		var pts := PackedVector2Array()

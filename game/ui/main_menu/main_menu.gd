@@ -5,7 +5,7 @@ extends Control
 ## Com `-- --server --port=8910` este menu vira o servidor headless e abre a
 ## arena em modo SERVER (sem interface de jogo).
 
-const GAME_VERSION: String = "0.2.0-fase2"
+const GAME_VERSION: String = "0.2.1-assets-v3"
 const TARGET_GODOT_VERSION: String = "4.7.2-stable"
 const ARENA_SCENE: String = "res://stages/forest_arena/forest_arena.tscn"
 
@@ -44,10 +44,26 @@ func _ready() -> void:
 	MedievalUI.style_button(_play_button, MedievalUI.NATURE, 28)
 	_play_button.pressed.connect(_on_play_button_pressed)
 	_build_multiplayer_controls()
+	_build_credits()
 	NetSession.current.status_changed.connect(_on_net_status_changed)
 	NetSession.current.room_ready.connect(_on_room_ready)
 	NetSession.current.connection_failed.connect(_on_connection_failed)
 	print("[Coroa em Ruínas] Menu carregado. Versão ", GAME_VERSION)
+
+
+## Créditos dos assets licenciados (CC0; atribuição voluntária, mas
+## registrada também em docs/ASSET_LICENSES.md).
+func _build_credits() -> void:
+	var credits := Label.new()
+	credits.text = "Arte licenciada (CC0): GDQuest · Drummyfish · Kenney — detalhes em docs/ASSET_LICENSES.md"
+	credits.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	credits.position = Vector2(16, -34)
+	credits.add_theme_font_size_override("font_size", 15)
+	credits.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86, 0.85))
+	credits.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	credits.add_theme_constant_override("shadow_offset_x", 1)
+	credits.add_theme_constant_override("shadow_offset_y", 1)
+	add_child(credits)
 
 
 ## Controles de sala: endereço do servidor, código e criar/entrar.

@@ -1,13 +1,33 @@
 class_name IceMage
 extends Node2D
 ## Mago do Gelo: silhueta alta e fina, chapéu longo com cristal, cachecol
-## comprido e óculos redondos (ART_DIRECTION.md). Pintura procedural com
-## rosto expressivo, idle de flutuação/respiração e reação ao conjurar.
+## comprido e óculos redondos (ART_DIRECTION.md). Sem sprite licenciado
+## compatível com a silhueta (busca documentada em
+## docs/RELATORIO_ASSETS_V3.md): desenho próprio com textura pintada de
+## gelo (Drummyfish, CC0) no manto/chapéu/cachecol, rosto expressivo,
+## idle de flutuação/respiração e reação ao conjurar.
 
 var _time: float = 0.0
 var _cast_flash: float = 0.0
 
 const STAFF_TIP_LOCAL: Vector2 = Vector2(54.0, -140.0)
+const TEX_ICE: Texture2D = preload("res://entities/characters/ice_mage/art/gelo.png")
+
+
+## Preenche um polígono com a textura de gelo tingida (grão pintado).
+func _textured(points: PackedVector2Array, tint: Color) -> void:
+	var bounds := Rect2(points[0], Vector2.ZERO)
+	for point: Vector2 in points:
+		bounds = bounds.expand(point)
+	var uvs := PackedVector2Array()
+	for point: Vector2 in points:
+		uvs.append(Vector2(
+			6.0 + (point.x - bounds.position.x) / maxf(bounds.size.x, 1.0) * 116.0,
+			6.0 + (point.y - bounds.position.y) / maxf(bounds.size.y, 1.0) * 116.0))
+	var colors := PackedColorArray()
+	colors.resize(points.size())
+	colors.fill(tint)
+	draw_polygon(points, colors, uvs, TEX_ICE)
 
 
 func play_cast() -> void:
@@ -65,7 +85,7 @@ func _draw_robe(bob: float, breathe: float) -> void:
 		Vector2(-34, -2 + hem_wave), Vector2(-27, -52 + bob), Vector2(-17, -98 + bob),
 		Vector2(17, -98 + bob), Vector2(28, -52 + bob), Vector2(36, -2 - hem_wave),
 		Vector2(18, 3), Vector2(-16, 3)])
-	draw_colored_polygon(skirt, robe)
+	_textured(skirt, Color(0.42, 0.68, 1.05))
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(-34, -2 + hem_wave), Vector2(-27, -52 + bob), Vector2(-17, -98 + bob),
 		Vector2(-4, -98 + bob), Vector2(-8, -40 + bob), Vector2(-14, 3), Vector2(-16, 3)]),
@@ -274,7 +294,7 @@ func _draw_head(bob: float) -> void:
 	var wrap := PackedVector2Array([
 		Vector2(-17, -98 + bob), Vector2(17, -98 + bob),
 		Vector2(15, -86 + bob), Vector2(-15, -86 + bob)])
-	draw_colored_polygon(wrap, Color(0.45, 0.78, 0.96))
+	_textured(wrap, Color(0.62, 0.90, 1.05))
 	draw_polyline(PackedVector2Array([
 		Vector2(-16, -92 + bob), Vector2(0, -89 + bob), Vector2(16, -92 + bob)]),
 		Color(0.25, 0.58, 0.86), 3.2, true)
@@ -292,7 +312,7 @@ func _draw_hat(bob: float) -> void:
 		Vector2(12 + sway, -216 + bob), Vector2(30 + sway, -208 + bob),
 		Vector2(24 + sway, -196 + bob), Vector2(12, -182 + bob),
 		Vector2(16, -152 + bob), Vector2(21, -128 + bob)])
-	draw_colored_polygon(cone, robe)
+	_textured(cone, Color(0.42, 0.68, 1.05))
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(-21, -128 + bob), Vector2(-13, -168 + bob), Vector2(-2, -198 + bob),
 		Vector2(3, -190 + bob), Vector2(-4, -150 + bob), Vector2(-6, -128 + bob)]),

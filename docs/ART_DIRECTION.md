@@ -73,3 +73,34 @@ Incorporado do PDF `docs/auditoria/Coroa_em_Ruinas_Direcao_Artistica_Auditoria_e
 - **UI/HUD/mapa:** menu com os quatro magos ao redor do título e coroa rachada; HUD mínimo (próxima peça, objetivo/altura, estabilidade, cooldown com ícone, reinício; conexão só quando houver rede); mapa em pergaminho com biomas, rotas tracejadas, runas recuperadas e vale-almoço escondido. Mobile: áreas seguras, alvos de toque grandes, contraste, testar 16:9, 19,5:9 (iPhone XR) e 4:3; opções de reduzir efeitos/tremor.
 - **Pipeline:** PNG transparente (sprites/UI), SVG (ícones simples), atlas por bioma, texturas moderadas; esqueletos 2D/tweens, frame a frame quando necessário. Áudio original por bioma/material/magia/puzzle. Responsável, licenças e atribuição em `ASSET_LICENSES.md`; nenhum custo sem autorização (ADR-0004). Critério de produção: aprovar conceitos, simplificar silhuetas, testar leitura em tela pequena, preparar vistas/sprites/atlas só conforme a fase.
 - **Limite do protótipo:** uma arena da floresta. Não produzir todos os biomas, chefes, puzzles, mapa completo nem arte final durante a Fase 1.
+
+## Pipeline de assets licenciados (v3, 2026-12-28)
+
+Após o usuário reprovar a estética procedural v2 ("Não gostei da estética
+nova, com os padrões que te mandei. Procura por algum site com assets e
+sprites gratuitos com licenciamento e coloca"), a apresentação passou a
+usar assets gratuitos licenciados (CC0), sempre registrados em
+`docs/ASSET_LICENSES.md` antes de entrar no jogo:
+
+- **Fundo:** camadas pintadas compostas de sprites GDQuest (copas/troncos/
+  clareira), Drummyfish (cogumelos/grama) e Kenney (ruínas/lua/nuvens/
+  silhuetas), tingidas para o crepúsculo da paleta (fundo mais escuro e
+  dessaturado que o primeiro plano), com parallax sutil em 3 camadas.
+  Composição reproduzível por `game/stages/forest_arena/art/compose_background.py`
+  a partir de `art/source/` (fora do export Web).
+- **Peças/pedestal:** texturas pintadas Drummyfish (madeira/pedra/gelo/
+  tijolos) com contorno quente e detalhes procedurais por cima; leitura
+  de material imediata sem mudar forma/física.
+- **UI/menu:** painéis e botões Kenney UI Pack - Adventure em 9-slice,
+  tingidos por variante (madeira/gelo/natureza), alvos grandes e texto
+  de alto contraste mantidos.
+- **Mago do Gelo:** nenhum sprite gratuito licenciado compatível com a
+  silhueta aprovada foi encontrado (busca documentada no relatório v3);
+  mantém desenho próprio, agora com textura pintada de gelo no
+  manto/chapéu/cachecol. Substituir por sprite/encomenda quando houver
+  arte final aprovada — a folha de conceito continua sendo referência,
+  não sprite.
+- Regras permanentes: só asset grátis com licença clara (comercial +
+  modificação), sem login/pagamento; incluir só arquivos usados;
+  registrar autor/fonte/licença/modificações; crédito no jogo mesmo
+  quando a licença não exige; nunca executar scripts de pacotes.

@@ -1,0 +1,17 @@
+Validações da iteração assets v3 — 2026-12-28 (Godot 4.7.2-stable, headless/xvfb)
+
+1) Import: godot --headless --path game --import -> exit 0, sem erros.
+2) Execução headless do menu: sem erros de script; versão 0.2.1-assets-v3.
+3) Harness solo (res://tests/test_runner.tscn): 16 passaram, 0 falharam.
+4) Multiplayer automatizado local (game/tests/run_net_tests.py, servidor
+   headless + 2 bots reais via WebSocket): 13/13 sessões com sucesso em
+   162 s; divergência máxima das réplicas 0,0 px; RTT médio 22,8 ms
+   (localhost, inclui sessão com +150 ms artificiais); snapshots ~21 Hz,
+   ~984 B; servidor CPU média 2,65% de 1 núcleo, RSS ~136 MB.
+   (Automatizado/local — não substitui partida LAN com 2 pessoas.)
+5) Screenshots 1280x720 via xvfb: docs/art/fase1-gameplay-v3.png e
+   docs/art/menu-v3.png, conferidas visualmente.
+6) Export Web: exit 0. HTTP local (python http.server): index.html 200
+   (5.448 B), index.js 200 (279.815 B), index.wasm 200 (39.514.754 B),
+   index.pck 200 (1.253.344 B; Fase 2: 165.224 B). Não é teste de
+   navegador real nem de iPhone XR.
