@@ -20,4 +20,4 @@ node_modules/
 
 # Pacotes de entrega (gerados, fora do versionamento)
 *.bundle
-MANIFESTO_PACOTES_FASE0.md
+MANIFESTO_PACOTES_*.md

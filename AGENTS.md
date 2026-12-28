@@ -54,7 +54,7 @@ New-Item -ItemType Directory -Force builds\web | Out-Null
 py -m http.server 8000 --directory builds\web
 ```
 
-A pasta de saída precisa existir antes de exportar. Aparelho de referência: iPhone XR/Safari (versão do iOS a confirmar); metas e protocolo em `docs/TEST_PLAN.md`. Decisões em `docs/DECISOES_D1_D12.md`; backlog com estimativas em `docs/BACKLOG.md`; evidências de validação em `docs/evidencias/`. Estado: Fase 0 executada e corrigida (A01–A13); **Fase 1 só após aprovação explícita do usuário.**
+A pasta de saída precisa existir antes de exportar. Aparelho de referência: iPhone XR/Safari (versão do iOS a confirmar); metas e protocolo em `docs/TEST_PLAN.md`. Decisões em `docs/DECISOES_D1_D12.md`; backlog com estimativas em `docs/BACKLOG.md`; evidências de validação em `docs/evidencias/`. Estado: Fase 0 aprovada pelo usuário em 2026-12-28; **Fase 1 (protótipo) implementada** — relatório em `docs/RELATORIO_FASE_1.md`, testes em `game/tests/test_runner.tscn` (16 casos). **Fase 2 só após playtest e aprovação do gate da Fase 1.**
 
 Saída headless é a verdade: código de saída 0 **não** garante ausência de erro de parse — leia o log inteiro.
 

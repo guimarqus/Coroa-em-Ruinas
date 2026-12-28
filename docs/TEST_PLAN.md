@@ -70,3 +70,14 @@ Logs das validações da correção do gate: `docs/evidencias/`.
 ## Como registrar
 
 Cada fase gera `docs/RELATORIO_FASE_<N>.md` com comandos, saídas resumidas, evidências (arquivos, screenshots, tamanhos, hashes) e critérios aprovados/pendentes, separando implementado × testado × validado × parcial × pendente × bloqueado.
+
+## Resultados da Fase 1 (2026-12-28) — medido × pendente
+
+| Item | Tipo | Resultado |
+|---|---|---|
+| Testes automatizados do protótipo (16 casos: spawn, mover/girar/soltar, colisão, materiais, empilhamento, habilidade/cooldown/contrapartida/degelo, vitória, derrota, reinícios) | Automatizado headless | **16/16 PASS**, exit 0 — `docs/evidencias/11-testes-automatizados-fase1.txt` |
+| Import, `--check-only` nos 12 scripts, cena principal e arena isolada | Automatizado headless | Exit 0, sem SCRIPT ERROR — `docs/evidencias/10-validacoes-fase1.txt` |
+| Export Web + HTTP local (index.html/js/wasm/pck) | Automatizado (curl) | HTTP 200 em todos; pck 65.396 bytes (50.571 gzip); wasm 39.514.754 bytes (10.142.423 gzip) — `docs/evidencias/12-build-web-fase1.txt`. **Não é teste de navegador** |
+| Screenshot de gameplay 1280×720 | Xvfb (ambiente do agente) | `docs/art/fase1-gameplay.png` |
+| Navegador real desktop/mobile, FPS no iPhone XR, toque real | Dispositivo físico | **Pendente do usuário** (procedimento no `RELATORIO_FASE_1.md`) |
+| Playtest com 5 pessoas (maioria ≤5 min, objetivo ≤1 min) | Playtest | **Pendente** — critério do gate para a Fase 2 |

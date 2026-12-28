@@ -4,8 +4,19 @@ Puzzle de construção com física, magia e puzzles de raciocínio. Quatro magos
 
 ## Estado atual
 
-**Fase 0 — Planejamento e validação do ambiente: executada em 2026-12-28; correções do gate (auditoria independente A01–A13) aplicadas no mesmo dia. Aguardando aprovação explícita do usuário para a Fase 1.**
-O que existe hoje: projeto Godot executável com tela inicial placeholder, documentação essencial, build Web exportada e servida localmente com evidências. Ainda **não** há gameplay: o protótipo é a Fase 1. Teste em navegador real (iPhone XR/Safari e Windows) é pendência do usuário, com procedimento no relatório corrigido — HTTP 200 não é teste de navegador.
+**Fase 1 — Protótipo jogável: implementada em 2026-12-28** (gate da Fase 0 aprovado pelo usuário após teste em navegador real e publicação no GitHub). Uma arena da Floresta dos Cogumelos Rebeldes, Mago do Gelo com habilidade Congelar, peças de madeira/pedra com física, objetivo de altura + estabilidade de 3 s, vitória/derrota/reinício, controles desktop e toque, build Web exportada. Testes automatizados headless: 16/16 (`docs/evidencias/11-testes-automatizados-fase1.txt`). Pendentes do usuário: jogar no iPhone XR/Safari e no Windows, playtest com 5 pessoas e aprovação do gate para a Fase 2. Relatório: `docs/RELATORIO_FASE_1.md`.
+
+## Como jogar o protótipo
+
+Objetivo: empilhe as peças até passar da linha dourada da runa e mantenha a estrutura estável por 3 segundos. Você perde se 4 peças caírem da arena ou se as 14 peças acabarem abaixo da linha.
+
+| Ação | Desktop | Toque |
+|---|---|---|
+| Mover a peça | Mouse ou ←/→ (A/D) | Arrastar na tela ou botões ◀ ▶ |
+| Girar | Q / E ou clique direito | Botão ⟳ Girar |
+| Soltar | Clique esquerdo ou Espaço | Botão ⬇ SOLTAR |
+| Congelar (peça mais alta, 6 s; recarga 12 s; superfície escorregadia) | F | Botão ❄ Congelar |
+| Reiniciar | R | Botão ↻ Reiniciar |
 
 ## Tecnologia (decisões aprovadas)
 

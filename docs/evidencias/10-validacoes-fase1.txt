@@ -1,0 +1,30 @@
+== godot --version ==
+4.7.2.stable.official.ed1daf0bf
+== import ==
+exit 0
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (5 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Piece[39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | ForestArena[39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+== check-only scripts ==
+res://entities/characters/ice_mage/freeze_ability_definition.gd exit 0 0 script-errors
+res://entities/characters/ice_mage/ice_mage.gd exit 0 0 script-errors
+res://entities/pieces/data/material_definition.gd exit 0 0 script-errors
+res://entities/pieces/data/piece_definition.gd exit 0 0 script-errors
+res://entities/pieces/piece.gd exit 0 0 script-errors
+res://stages/forest_arena/arena_rules.gd exit 0 0 script-errors
+res://stages/forest_arena/forest_arena.gd exit 0 0 script-errors
+res://stages/forest_arena/forest_background.gd exit 0 0 script-errors
+res://tests/screenshot.gd exit 0 0 script-errors
+res://tests/test_runner.gd exit 0 0 script-errors
+res://ui/hud/hud.gd exit 0 0 script-errors
+res://ui/main_menu/main_menu.gd exit 0 0 script-errors
+== cena principal ==
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Coroa em Ruínas] Menu carregado. Versão 0.1.0-fase1
+== arena isolada ==
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Coroa em Ruínas] Protótipo Fase 1 carregado. Peças na fila: 14

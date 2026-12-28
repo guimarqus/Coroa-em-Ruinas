@@ -1,0 +1,5 @@
+index.html HTTP 200 5446 bytes 0.007147s
+index.js HTTP 200 279815 bytes 0.014057s
+index.wasm HTTP 200 39514754 bytes 0.075181s
+index.pck HTTP 200 65396 bytes 0.006721s
+<title>Coroa em Ruínas</title>

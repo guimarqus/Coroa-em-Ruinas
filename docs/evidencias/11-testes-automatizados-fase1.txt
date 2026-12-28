@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Coroa em Ruínas] Protótipo Fase 1 carregado. Peças na fila: 14
+[TESTES] PASS spawn: fantasma inicial existe
+[TESTES] PASS mover/girar: fantasma responde
+[TESTES] PASS soltar: peça vira corpo físico
+[TESTES] PASS colisão: peça assenta sobre a base
+[TESTES] PASS materiais: pedra mais densa que madeira
+[TESTES] PASS materiais: atritos distintos
+[TESTES] PASS materiais: mesma forma, massa da pedra maior
+[TESTES] PASS empilhamento: 3 peças formam estrutura acima da base
+[TESTES] PASS habilidade: congelar ativa na peça mais alta
+[TESTES] PASS habilidade: cooldown iniciado
+[TESTES] PASS habilidade: contrapartida escorregadia ativa
+[TESTES] PASS habilidade: não recasta durante cooldown
+[TESTES] PASS habilidade: degelo libera a peça mantendo escorregadio temporário
+[Coroa em Ruínas] Partida encerrada: VITÓRIA
+[TESTES] PASS vitória: altura + estabilidade por 3 s vence
+[Coroa em Ruínas] Partida encerrada: DERROTA
+[TESTES] PASS derrota: peças perdidas no limite encerram a partida
+[TESTES] PASS reinícios consecutivos: estado limpo e jogável
+[TESTES] Resultado: 16 passaram, 0 falharam

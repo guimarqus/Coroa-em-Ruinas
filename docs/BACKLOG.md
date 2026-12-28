@@ -15,26 +15,26 @@ Correção do gate da Fase 0 (achado A09). Origem das tarefas: `FASE_0_PLANEJAME
 | 7 | Direção de arte, lore, sistemas, puzzles | 3–6 | 5 | A (U aprova arte) | Docs preenchidos; conceito para aprovação | ✔ feito; aprovação de arte pendente |
 | 8 | Estratégia multiplayer + plano de testes com metas | 2–3 | 6 | A | `MULTIPLAYER.md`, `TEST_PLAN.md` com aparelho/metas | ✔ feito nesta correção |
 | 9 | Decisões D1–D12 consolidadas | 1–2 | 5–8 | A+U | `DECISOES_D1_D12.md`; pendências com proposta/plano B | ✔ feito; D5/D9/D10 aguardam confirmação |
-| 10 | Relatório da Fase 0 + aprovação do gate | 1–2 | 1–9 | A+U | Relatório corrigido entregue; **aprovação explícita do usuário** | Aguardando usuário |
+| 10 | Relatório da Fase 0 + aprovação do gate | 1–2 | 1–9 | A+U | Relatório corrigido entregue; **aprovação explícita do usuário** | ✔ feito (aprovado em 2026-12-28) |
 
 ## Fase 1 — Protótipo do núcleo (só após o gate)
 
 | # | Tarefa | Esforço (h) | Depende de | Resp. | Critério de conclusão |
 |---|---|---|---|---|---|
-| 11 | Preparação: regras fechadas no GDD (derrota, tolerâncias), harness de testes auditado | 3–6 | 10 | A | Critérios mensuráveis escritos; testes rodando headless |
-| 12 | Arena da floresta + câmera + área útil (placeholder estilizado) | 4–8 | 11 | A | Cena isolável roda desktop e Web |
-| 13 | Peças madeira/pedra via Resources + geração sequencial | 4–8 | 12 | A | Propriedades distintas observáveis; próxima peça visível |
-| 14 | Mover/rotacionar/soltar (teclado/mouse e toque) com indicador | 6–12 | 13 | A | Controle legível em 16:9 e 19,5:9; intenções separadas da simulação |
-| 15 | Física: colisão, empilhamento, sleep/atrito/margens | 6–12 | 14 | A | Estruturas estáveis não colapsam por numerics nos cenários de teste |
-| 16 | Objetivo altura+estabilidade 3 s, vitória/derrota, reinício imediato | 4–8 | 15 | A | Detecção reproduzível; reinícios consecutivos sem erro |
-| 17 | Mago do Gelo: habilidade, duração/cooldown/contrapartida, feedback | 4–8 | 15 | A | Efeito útil e limitado; HUD mostra cooldown |
-| 18 | HUD mínimo + legibilidade mobile (áreas seguras, toque) | 3–6 | 14, 17 | A | Nada cobre a arena; testado nas proporções alvo |
-| 19 | Export Web + medições (FPS, carregamento) no iPhone XR/desktop | 3–6 (+ teste U) | 16–18 | A+U | Números registrados com contexto (`TEST_PLAN.md`) |
-| 20 | Playtest com 5 pessoas de fora + iteração até o gate | 6–16 (+ agenda) | 19 | A+U | Maioria conclui ≤5 min [meta]; relatório de playtest; gate com usuário |
+| 11 | Preparação: regras fechadas no GDD (derrota, tolerâncias), harness de testes auditado | 3–6 | 10 | A | Critérios mensuráveis escritos; testes rodando headless | ✔ feito (Fase 1) |
+| 12 | Arena da floresta + câmera + área útil (placeholder estilizado) | 4–8 | 11 | A | Cena isolável roda desktop e Web | ✔ feito (Fase 1) |
+| 13 | Peças madeira/pedra via Resources + geração sequencial | ✔ feito (Fase 1) | 4–8 | 12 | A | ✔ feito (Fase 1) | Propriedades distintas observáveis; próxima peça visível |
+| 14 | Mover/rotacionar/soltar (teclado/mouse e toque) com indicador | ✔ feito (Fase 1) | 6–12 | 13 | A | ✔ feito (Fase 1) | Controle legível em 16:9 e 19,5:9; intenções separadas da simulação |
+| 15 | Física: colisão, empilhamento, sleep/atrito/margens | ✔ feito (Fase 1) | 6–12 | 14 | A | ✔ feito (Fase 1) | Estruturas estáveis não colapsam por numerics nos cenários de teste |
+| 16 | Objetivo altura+estabilidade 3 s, vitória/derrota, reinício imediato | ✔ feito (Fase 1) | 4–8 | 15 | A | ✔ feito (Fase 1) | Detecção reproduzível; reinícios consecutivos sem erro |
+| 17 | Mago do Gelo: habilidade, duração/cooldown/contrapartida, feedback | ✔ feito (Fase 1) | 4–8 | 15 | A | ✔ feito (Fase 1) | Efeito útil e limitado; HUD mostra cooldown |
+| 18 | HUD mínimo + legibilidade mobile (áreas seguras, toque) | ✔ feito (Fase 1) | 3–6 | 14, 17 | A | ✔ feito (Fase 1) | Nada cobre a arena; testado nas proporções alvo |
+| 19 | Export Web + medições (FPS, carregamento) no iPhone XR/desktop | 3–6 (+ teste U) | 16–18 | A+U | Números registrados com contexto (`TEST_PLAN.md`) | Parcial: build exportada e HTTP verificados; FPS/carregamento no iPhone XR pendentes do usuário |
+| 20 | Playtest com 5 pessoas de fora + iteração até o gate | 6–16 (+ agenda) | 19 | A+U | Maioria conclui ≤5 min [meta]; relatório de playtest; gate com usuário | Pendente: playtest com 5 pessoas + gate com o usuário |
 
 ## Fase 2 — Prova técnica multiplayer (só após o gate da Fase 1)
 
-| # | Tarefa | Esforço (h) | Depende de | Resp. | Critério de conclusão |
+| # | Tarefa | Parcial: build exportada e HTTP verificados; FPS/carregamento no iPhone XR pendentes do usuário | Esforço (h) | Depende de | Resp. | Critério de conclusão |
 |---|---|---|---|---|---|
 | 21 | Servidor autoritativo headless WebSocket com a arena do protótipo | 8–16 | 20, D5 | A | Servidor roda local/LAN e detém o estado |
 | 22 | Cliente envia intenções e exibe estado replicado com interpolação | 8–16 | 21 | A | Dois clientes veem a mesma estrutura |
