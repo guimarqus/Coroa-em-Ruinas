@@ -53,10 +53,13 @@ func _ready() -> void:
 		print("[SCREENSHOT] multiplayer sala=", NetSession.current.room_code,
 			" slot=", NetSession.current.my_slot,
 			" réplicas=", _arena.replica_positions().size())
-	elif scene == "menu":
+	elif scene == "menu" or scene == "mages":
 		var menu: Node = load("res://ui/main_menu/main_menu.tscn").instantiate()
 		add_child(menu)
 		await get_tree().create_timer(0.9).timeout
+		if scene == "mages":
+			menu.show_mage_selection()
+			await get_tree().create_timer(0.4).timeout
 	else:
 		_arena = ForestArena.new()
 		add_child(_arena)

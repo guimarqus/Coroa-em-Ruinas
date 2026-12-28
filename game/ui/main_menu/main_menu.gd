@@ -5,7 +5,7 @@ extends Control
 ## Com `-- --server --port=8910` este menu vira o servidor headless e abre a
 ## arena em modo SERVER (sem interface de jogo).
 
-const GAME_VERSION: String = "0.2.1-assets-v3"
+const GAME_VERSION: String = "0.3.0-fase3-etapa-a"
 const TARGET_GODOT_VERSION: String = "4.7.2-stable"
 const ARENA_SCENE: String = "res://stages/forest_arena/forest_arena.tscn"
 
@@ -21,6 +21,10 @@ var _code_field: LineEdit
 var _net_status_label: Label
 var _create_button: Button
 var _join_button: Button
+var _quality_button: Button
+var _fps_button: Button
+var _mages_panel: PanelContainer
+var _fps_counter: FpsCounter
 
 
 func _ready() -> void:
@@ -30,21 +34,25 @@ func _ready() -> void:
 		else:
 			get_tree().quit(1)
 		return
+	_vbox.add_theme_constant_override("separation", 8)
 	_build_backdrop()
 	var engine_version: String = str(Engine.get_version_info().get("string", "desconhecida"))
 	_info_label.text = "Empilhe peças, alcance a runa e segure estável por 3 s.\nMouse/toque move · clique ou SOLTAR solta · Q/E ou ⟳ gira · F congela · R reinicia\nVersão %s · Godot %s (alvo %s)" % [
 		GAME_VERSION, engine_version, TARGET_GODOT_VERSION
 	]
-	MedievalUI.style_title(_title_label, 66)
-	MedievalUI.style_label(_subtitle_label, 27, Color(0.36, 0.20, 0.38))
-	MedievalUI.style_label(_info_label, 20, MedievalUI.INK.lightened(0.12))
-	_crown.custom_minimum_size = Vector2(220, 86)
+	MedievalUI.style_title(_title_label, 56)
+	MedievalUI.style_label(_subtitle_label, 24, Color(0.36, 0.20, 0.38))
+	MedievalUI.style_label(_info_label, 18, MedievalUI.INK.lightened(0.12))
+	_crown.custom_minimum_size = Vector2(200, 62)
 	_play_button.text = "▶ Jogar solo"
-	_play_button.custom_minimum_size = Vector2(440, 60)
+	_play_button.custom_minimum_size = Vector2(440, 54)
 	MedievalUI.style_button(_play_button, MedievalUI.NATURE, 28)
 	_play_button.pressed.connect(_on_play_button_pressed)
 	_build_multiplayer_controls()
+	_build_settings_controls()
 	_build_credits()
+	_fps_counter = FpsCounter.new()
+	add_child(_fps_counter)
 	NetSession.current.status_changed.connect(_on_net_status_changed)
 	NetSession.current.room_ready.connect(_on_room_ready)
 	NetSession.current.connection_failed.connect(_on_connection_failed)
@@ -55,7 +63,7 @@ func _ready() -> void:
 ## registrada também em docs/ASSET_LICENSES.md).
 func _build_credits() -> void:
 	var credits := Label.new()
-	credits.text = "Arte licenciada (CC0): GDQuest · Drummyfish · Kenney — detalhes em docs/ASSET_LICENSES.md"
+	credits.text = "Arte original v4 gerada por IA a partir do conceito dos magos — origem em docs/ASSET_LICENSES.md"
 	credits.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	credits.position = Vector2(16, -34)
 	credits.add_theme_font_size_override("font_size", 15)
@@ -178,8 +186,8 @@ func _build_backdrop() -> void:
 	move_child(background, 0)
 	# Mago do Gelo guardando o menu, à esquerda do painel.
 	var mage := IceMage.new()
-	mage.position = Vector2(view.x * 0.09, view.y - 66.0)
-	mage.scale = Vector2.ONE * 1.12
+	mage.position = Vector2(view.x * 0.09, view.y - 40.0)
+	mage.scale = Vector2.ONE * 1.25
 	add_child(mage)
 	move_child(mage, 1)
 	# Painel central de pergaminho com borda de madeira e sombra.
@@ -224,3 +232,120 @@ func _on_play_button_pressed() -> void:
 	NetSession.current.leave_room()
 	NetSession.current.mode = NetSession.Mode.SOLO
 	get_tree().change_scene_to_file(ARENA_SCENE)
+
+
+## Configurações (Etapa A): qualidade Baixa/Alta, contador de FPS e a
+## tela dos 4 magos. Persistidas via GameSettings; valem na próxima
+## entrada na arena (efeitos ambientes são criados com a cena).
+func _build_settings_controls() -> void:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	_vbox.add_child(row)
+	var mages := _make_menu_button("✦ Os 4 magos", MedievalUI.WOOD)
+	mages.custom_minimum_size = Vector2(240, 54)
+	mages.pressed.connect(show_mage_selection)
+	row.add_child(mages)
+	_quality_button = _make_menu_button("", MedievalUI.ICE)
+	_quality_button.custom_minimum_size = Vector2(260, 54)
+	_quality_button.pressed.connect(_on_quality_pressed)
+	row.add_child(_quality_button)
+	_fps_button = _make_menu_button("", MedievalUI.WOOD)
+	_fps_button.custom_minimum_size = Vector2(240, 54)
+	_fps_button.pressed.connect(_on_fps_pressed)
+	row.add_child(_fps_button)
+	_refresh_settings_labels()
+
+
+func _refresh_settings_labels() -> void:
+	_quality_button.text = "Qualidade: %s" % GameSettings.quality_label()
+	_fps_button.text = "FPS: %s (F3)" % ("ligado" if GameSettings.show_fps else "desligado")
+
+
+func _on_quality_pressed() -> void:
+	GameSettings.set_quality(
+		GameSettings.Quality.LOW if GameSettings.is_high()
+		else GameSettings.Quality.HIGH)
+	_refresh_settings_labels()
+
+
+func _on_fps_pressed() -> void:
+	GameSettings.set_show_fps(not GameSettings.show_fps)
+	_refresh_settings_labels()
+	if _fps_counter != null:
+		_fps_counter.refresh_visibility()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo \
+			and (event as InputEventKey).keycode == KEY_F3:
+		_on_fps_pressed()
+
+
+## Tela de seleção dos magos (sprites v4 prontos). Nesta etapa só o
+## Mago do Gelo joga; habilidades dos 4 entram na etapa seguinte do MVP.
+func show_mage_selection() -> void:
+	if _mages_panel != null:
+		_mages_panel.visible = true
+		return
+	_mages_panel = PanelContainer.new()
+	_mages_panel.add_theme_stylebox_override(
+		"panel", MedievalUI.parchment_panel(0.98))
+	_mages_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_mages_panel.offset_left = -560
+	_mages_panel.offset_right = 560
+	_mages_panel.offset_top = -318
+	_mages_panel.offset_bottom = 318
+	add_child(_mages_panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	_mages_panel.add_child(box)
+	var title := Label.new()
+	title.text = "Os quatro aprendizes da Coroa Rúnica"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	MedievalUI.style_title(title, 36)
+	box.add_child(title)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 14)
+	box.add_child(row)
+	var mages: Array = [
+		["res://entities/characters/art/mago_fogo.png", "Fogo",
+			"Explosões controladas\n(impaciente e largo)"],
+		["res://entities/characters/art/mago_gelo.png", "Gelo ★",
+			"Congelar e estabilizar\n(jogável nesta etapa)"],
+		["res://entities/characters/art/maga_natureza.png", "Natureza",
+			"Raízes que reforçam\n(orgânica e caótica)"],
+		["res://entities/characters/art/mago_arcano.png", "Arcano",
+			"Teleporte e gravidade\n(dramático e roxo)"],
+	]
+	for entry: Array in mages:
+		var card := VBoxContainer.new()
+		card.add_theme_constant_override("separation", 2)
+		var portrait := TextureRect.new()
+		portrait.texture = load(entry[0])
+		portrait.custom_minimum_size = Vector2(240, 330)
+		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		card.add_child(portrait)
+		var name_label := Label.new()
+		name_label.text = entry[1]
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		MedievalUI.style_label(name_label, 27, MedievalUI.INK)
+		card.add_child(name_label)
+		var desc := Label.new()
+		desc.text = entry[2]
+		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		MedievalUI.style_label(desc, 18, MedievalUI.INK.lightened(0.15))
+		card.add_child(desc)
+		row.add_child(card)
+	var note := Label.new()
+	note.text = "As habilidades dos quatro magos entram na próxima etapa da Fase 3."
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	MedievalUI.style_label(note, 19, Color(0.36, 0.20, 0.38))
+	box.add_child(note)
+	var close := _make_menu_button("Fechar", MedievalUI.NATURE)
+	close.custom_minimum_size = Vector2(240, 54)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close.pressed.connect(func() -> void: _mages_panel.visible = false)
+	box.add_child(close)

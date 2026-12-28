@@ -2,6 +2,8 @@ class_name Hud
 extends CanvasLayer
 ## HUD do protótipo: painéis de pergaminho/madeira sem sobreposição e sem
 ## cobrir a arena. Só emite intenções; quem decide estado é a simulação.
+## v4: update_state só toca nos controles quando o valor muda (antes o
+## texto de todos os rótulos era reatribuído a cada frame).
 
 signal intent_requested(intent: int, value: float)
 
@@ -23,6 +25,8 @@ var _pieces_label: Label
 var _net_panel: PanelContainer
 var _net_label: Label
 var _control_buttons: Array[Button] = []
+var _cache: Dictionary = {}
+var _fps_counter: FpsCounter
 
 
 func _ready() -> void:
@@ -133,31 +137,54 @@ func _ready() -> void:
 		Vector2(-182, -94), Vector2(166, 78), MedievalUI.NATURE)
 	drop.pressed.connect(func() -> void: intent_requested.emit(INTENT_DROP, 0.0))
 	_control_buttons = [left, right, rotate, drop]
+	_fps_counter = FpsCounter.new()
+	add_child(_fps_counter)
 
 
 func update_state(state: Dictionary) -> void:
-	_next_label.text = "Próxima: %s" % str(state.get("next_piece", "—"))
-	_pieces_label.text = "Peças: %d restantes · perdidas: %d/%d" % [
-		int(state.get("pieces_left", 0)), int(state.get("lost", 0)), int(state.get("lost_limit", 4))]
-	_objective_label.text = str(state.get("objective", ""))
-	_stability_bar.value = float(state.get("stability_ratio", 0.0))
+	_set_label(_next_label, "next", "Próxima: %s" % str(state.get("next_piece", "—")))
+	_set_label(_pieces_label, "pieces", "Peças: %d restantes · perdidas: %d/%d" % [
+		int(state.get("pieces_left", 0)), int(state.get("lost", 0)), int(state.get("lost_limit", 4))])
+	_set_label(_objective_label, "objective", str(state.get("objective", "")))
+	var stability: float = snappedf(float(state.get("stability_ratio", 0.0)), 0.02)
+	if _cache.get("stability", -1.0) != stability:
+		_cache["stability"] = stability
+		_stability_bar.value = stability
 	var message: String = str(state.get("message", ""))
-	_message_label.text = message
-	_message_panel.visible = not message.is_empty()
+	if _cache.get("message", null) != message:
+		_cache["message"] = message
+		_message_label.text = message
+		_message_panel.visible = not message.is_empty()
 	var cooldown: float = float(state.get("freeze_cooldown", 0.0))
-	if cooldown > 0.0:
-		_freeze_button.text = "❄ %.0f s" % ceilf(cooldown)
-		_freeze_button.disabled = true
-	else:
-		_freeze_button.text = "❄ Congelar"
-		_freeze_button.disabled = not bool(state.get("can_freeze", false))
+	var freeze_text: String = "❄ %.0f s" % ceilf(cooldown) if cooldown > 0.0 else "❄ Congelar"
+	var freeze_disabled: bool = cooldown > 0.0 or not bool(state.get("can_freeze", false))
+	if _cache.get("freeze_text", "") != freeze_text:
+		_cache["freeze_text"] = freeze_text
+		_freeze_button.text = freeze_text
+	if _cache.get("freeze_disabled", null) != freeze_disabled:
+		_cache["freeze_disabled"] = freeze_disabled
+		_freeze_button.disabled = freeze_disabled
 	var can_control: bool = bool(state.get("can_control", true))
-	for button: Button in _control_buttons:
-		button.disabled = not can_control
+	if _cache.get("can_control", null) != can_control:
+		_cache["can_control"] = can_control
+		for button: Button in _control_buttons:
+			button.disabled = not can_control
 	var net_status: String = str(state.get("net_status", ""))
-	_net_label.text = net_status
-	_net_panel.visible = not net_status.is_empty()
+	if _cache.get("net_status", null) != net_status:
+		_cache["net_status"] = net_status
+		_net_label.text = net_status
+		_net_panel.visible = not net_status.is_empty()
 
+
+func _set_label(label: Label, key: String, text: String) -> void:
+	if _cache.get(key, null) != text:
+		_cache[key] = text
+		label.text = text
+
+
+func refresh_fps_visibility() -> void:
+	if _fps_counter != null:
+		_fps_counter.refresh_visibility()
 
 func _make_panel(pos: Vector2, size: Vector2) -> PanelContainer:
 	var panel := PanelContainer.new()

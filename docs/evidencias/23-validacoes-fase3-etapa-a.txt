@@ -1,0 +1,24 @@
+Validações da Fase 3 Etapa A (performance + arte v4) — 2026-12-28
+Godot 4.7.2-stable, ambiente do agente (headless/Xvfb). Nada aqui é
+teste em navegador real nem em iPhone XR.
+
+1) Import headless: exit 0, sem erros.
+2) --check-only nos 23 scripts .gd: sem SCRIPT ERROR/Parse Error.
+3) Menu headless (--quit-after 90): exit 0, versão 0.3.0-fase3-etapa-a.
+4) Harness solo (res://tests/test_runner.tscn): 16/16 PASS, exit 0.
+5) Multiplayer automatizado local (game/tests/run_net_tests.py,
+   servidor headless + 2 bots reais via WebSocket): 13/13 sessões em
+   160,7 s; divergência máxima das réplicas 0,0 px; snapshots
+   ~982 B a ~21,1 Hz; RTT médio 23,5 ms (inclui sessão +150 ms
+   artificiais); servidor CPU média 2,14% de 1 núcleo, RSS ~122 MB.
+6) Performance antes/depois: evidências 21 e 22 (sonda
+   game/tests/perf_probe.tscn, Xvfb/llvmpipe, vsync off, max_fps=0):
+   draw calls 631,9 -> 77,0 (arena vazia) e 987,9 -> 104,3 (estresse);
+   frame médio 86,0 -> 26,7 ms e 93,3 -> 31,9 ms no ambiente.
+7) Screenshots 1280x720 via Xvfb conferidas visualmente:
+   docs/art/fase3-gameplay-v4.png, docs/art/fase3-magos-v4.png,
+   docs/art/menu-v4.png.
+8) Export Web: exit 0. HTTP local (python http.server): index.html
+   200 (5.447 B), index.js 200 (279.815 B), index.wasm 200
+   (39.514.754 B), index.pck 200 (712.952 B; v3: 1.253.344 B).
+   Build em builds/web/. Não é teste de navegador/aparelho.

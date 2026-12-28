@@ -1,6 +1,6 @@
 class_name Piece
 extends RigidBody2D
-## Peça física solta. Pintura procedural via PiecePainter; estado por instância aqui.
+## Peça física solta. Visual em cache via PieceVisual (v4); estado por instância aqui.
 
 signal first_contact(piece: Piece)
 signal impacted(piece: Piece, strength: float)
@@ -15,6 +15,7 @@ var _has_contacted: bool = false
 var _flash: float = 0.0
 var _slippery_timer: float = 0.0
 var _normal_friction: float = 0.8
+var _visual: PieceVisual
 
 
 func setup(p_definition: PieceDefinition, p_material: MaterialDefinition) -> void:
@@ -30,10 +31,13 @@ func setup(p_definition: PieceDefinition, p_material: MaterialDefinition) -> voi
 	angular_damp = 0.15
 	can_sleep = true
 	contact_monitor = true
-	max_contacts_reported = 6
+	max_contacts_reported = 4
 	var shape := CollisionPolygon2D.new()
 	shape.polygon = p_definition.polygon
 	add_child(shape)
+	_visual = PieceVisual.new()
+	_visual.setup(p_definition, p_material)
+	add_child(_visual)
 	body_entered.connect(_on_body_entered)
 
 
@@ -49,14 +53,16 @@ func apply_freeze(ability: FreezeAbilityDefinition) -> void:
 	freeze_mode = RigidBody2D.FREEZE_MODE_STATIC
 	freeze = true
 	_set_friction(ability.frozen_friction)
-	queue_redraw()
+	if _visual != null:
+		_visual.set_frozen(true)
 
 
 func release_freeze(ability: FreezeAbilityDefinition) -> void:
 	is_frozen = false
 	freeze = false
 	_slippery_timer = ability.slippery_after_seconds
-	queue_redraw()
+	if _visual != null:
+		_visual.set_frozen(false, true)
 
 
 func is_slippery() -> bool:
@@ -66,12 +72,15 @@ func is_slippery() -> bool:
 func _process(delta: float) -> void:
 	if _flash > 0.0:
 		_flash = maxf(0.0, _flash - delta * 4.0)
-		queue_redraw()
+		if _visual != null:
+			var b: float = 1.0 + _flash * 0.55
+			_visual.modulate = Color(b, b, b)
 	if _slippery_timer > 0.0 and not is_frozen:
 		_slippery_timer -= delta
 		if _slippery_timer <= 0.0:
 			_set_friction(_normal_friction)
-			queue_redraw()
+			if _visual != null:
+				_visual.set_frozen(false, false)
 
 
 func _set_friction(value: float) -> void:
@@ -86,13 +95,6 @@ func _on_body_entered(_body: Node) -> void:
 		first_contact.emit(self)
 	if strength > 90.0:
 		_flash = 1.0
-		queue_redraw()
 		impacted.emit(self, strength)
 
 
-func _draw() -> void:
-	if definition == null or material_def == null:
-		return
-	PiecePainter.draw_piece(self, definition.polygon, material_def,
-		Transform2D.IDENTITY, 1.0, _flash, is_frozen, _slippery_timer > 0.0,
-		0.0, int(get_instance_id() % 100000))

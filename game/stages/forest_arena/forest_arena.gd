@@ -14,8 +14,6 @@ const PIECE_SCENE_PATH: String = "res://entities/pieces/piece.gd"
 const DATA_DIR: String = "res://entities/pieces/data/"
 const ROTATE_STEP: float = PI / 12.0
 const KEY_MOVE_SPEED: float = 340.0
-# Textura pintada de pedra do pedestal (Drummyfish, CC0).
-const TEX_PEDESTAL: Texture2D = preload("res://stages/forest_arena/art/pedra_tijolos.png")
 
 var rules: ArenaRules = preload("res://stages/forest_arena/regras_arena.tres")
 var freeze_ability: FreezeAbilityDefinition = preload(
@@ -24,6 +22,12 @@ var freeze_ability: FreezeAbilityDefinition = preload(
 var _definitions: Dictionary = {}
 var _materials: Dictionary = {}
 var _background: ForestBackground
+var _static_layer: ArenaStatic
+var _ghost_visual: PieceVisual
+var _ghost_guide: Line2D
+var _ghost_shadow: Polygon2D
+var _ghost_visual_key: String = ""
+var _hud_accum: float = 0.0
 var _mage: IceMage
 var _hud: Hud
 var _pieces_root: Node2D
@@ -84,14 +88,40 @@ func _ready() -> void:
 		_background.view_size = view
 		_background.z_index = -10
 		add_child(_background)
+		_static_layer = ArenaStatic.new()
+		_static_layer.z_index = -5
+		add_child(_static_layer)
+		_static_layer.setup(_center_x, _base_top_y, rules.base_width, goal_y())
 	_build_base()
 	if mode != Mode.SERVER:
 		_mage = IceMage.new()
-		_mage.position = Vector2(_center_x - rules.base_width * 0.5 - 72.0, _base_top_y + 8.0)
+		_mage.position = Vector2(_center_x - rules.base_width * 0.5 - 84.0, _base_top_y + 16.0)
 		_mage.z_index = 5
 		add_child(_mage)
 	_pieces_root = Node2D.new()
 	add_child(_pieces_root)
+	if mode != Mode.SERVER:
+		_ghost_shadow = Polygon2D.new()
+		var shadow_points := PackedVector2Array()
+		for i: int in 20:
+			var angle: float = TAU * float(i) / 20.0
+			shadow_points.append(Vector2(cos(angle), sin(angle)))
+		_ghost_shadow.polygon = shadow_points
+		_ghost_shadow.color = Color(0.03, 0.05, 0.10, 0.35)
+		_ghost_shadow.z_index = 3
+		_ghost_shadow.visible = false
+		add_child(_ghost_shadow)
+		_ghost_guide = Line2D.new()
+		_ghost_guide.width = 3.0
+		_ghost_guide.default_color = Color(0.85, 0.95, 1.0, 0.40)
+		_ghost_guide.z_index = 3
+		_ghost_guide.visible = false
+		add_child(_ghost_guide)
+		_ghost_visual = PieceVisual.new()
+		_ghost_visual.modulate = Color(1, 1, 1, 0.85)
+		_ghost_visual.z_index = 4
+		_ghost_visual.visible = false
+		add_child(_ghost_visual)
 	if mode != Mode.SERVER:
 		_hud = Hud.new()
 		_hud.intent_requested.connect(apply_intent)
@@ -153,6 +183,7 @@ func restart_match() -> void:
 	_next_piece_id = 1
 	_message = ""
 	_spawn_ghost()
+	_sync_ghost_visual()
 	_push_hud()
 
 
@@ -181,7 +212,7 @@ func apply_intent(intent: int, value: float) -> void:
 			cast_freeze()
 		Intent.RESTART:
 			restart_match()
-	queue_redraw()
+	_sync_ghost_visual()
 	_push_hud()
 
 
@@ -276,7 +307,7 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 		if not seen.has(piece_id):
 			(_replicas[piece_id] as PieceReplica).queue_free()
 			_replicas.erase(piece_id)
-	queue_redraw()
+	_sync_ghost_visual()
 	_push_hud()
 
 
@@ -296,6 +327,7 @@ func drop_ghost() -> Piece:
 	piece.impacted.connect(_on_piece_impacted)
 	_has_ghost = false
 	_pending_spawn_timer = 3.0
+	_sync_ghost_visual()
 	_push_hud()
 	return piece
 
@@ -355,12 +387,15 @@ func _on_piece_impacted(piece: Piece, strength: float) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	if _background != null:
-		_background.parallax_offset = clampf((_center_x - _ghost_pos.x) * 0.04, -14.0, 14.0)
-	_cast_beam_timer = maxf(0.0, _cast_beam_timer - delta)
-	for impact: Dictionary in _impacts:
-		impact["age"] = float(impact["age"]) + delta
-	_impacts = _impacts.filter(func(i: Dictionary) -> bool: return float(i["age"]) < 0.45)
+	if _cast_beam_timer > 0.0:
+		_cast_beam_timer = maxf(0.0, _cast_beam_timer - delta)
+		queue_redraw()
+	if not _impacts.is_empty():
+		for impact: Dictionary in _impacts:
+			impact["age"] = float(impact["age"]) + delta
+		_impacts = _impacts.filter(
+			func(i: Dictionary) -> bool: return float(i["age"]) < 0.45)
+		queue_redraw()
 	if mode == Mode.CLIENT:
 		if _phase == Phase.PLAYING and _has_ghost:
 			var move: float = Input.get_axis("ui_left", "ui_right")
@@ -370,19 +405,44 @@ func _process(delta: float) -> void:
 		if _move_flush_timer >= 0.05:
 			_move_flush_timer = 0.0
 			_flush_pending_move()
-		queue_redraw()
-		_push_hud()
-		return
-	if _phase == Phase.PLAYING:
+	elif _phase == Phase.PLAYING:
 		if mode == Mode.SOLO:
 			var move: float = Input.get_axis("ui_left", "ui_right")
 			if move != 0.0 and _has_ghost:
 				apply_intent(Intent.MOVE_BY, move * KEY_MOVE_SPEED * delta)
 		_update_timers(delta)
-	if mode != Mode.SERVER:
-		queue_redraw()
+	# HUD periódico a 10 Hz (altura/cooldown/RTT); mudanças de estado
+	# chamam _push_hud() na hora. O HUD ainda ignora valores repetidos.
+	_hud_accum += delta
+	if _hud_accum >= 0.1:
+		_hud_accum = 0.0
 		_push_hud()
 
+
+## Fantasma como nó visual em cache: só atualiza transformações.
+func _sync_ghost_visual() -> void:
+	if _ghost_visual == null:
+		return
+	var show: bool = _has_ghost and _phase == Phase.PLAYING
+	_ghost_visual.visible = show
+	_ghost_guide.visible = show
+	_ghost_shadow.visible = show
+	if not show:
+		return
+	var key: String = "%s:%s" % [_ghost_def.id, _ghost_material.id]
+	if key != _ghost_visual_key:
+		_ghost_visual_key = key
+		_ghost_visual.setup(_ghost_def, _ghost_material)
+	_ghost_visual.position = _ghost_pos
+	_ghost_visual.rotation = _ghost_rotation
+	_ghost_guide.points = PackedVector2Array([
+		_ghost_pos + Vector2(0, 38), Vector2(_ghost_pos.x, _base_top_y - 4)])
+	var height_ratio: float = clampf((_base_top_y - _ghost_pos.y) / 560.0, 0.0, 1.0)
+	var bounds: Vector2 = _ghost_def.bounds_size()
+	_ghost_shadow.position = Vector2(_ghost_pos.x, _base_top_y + 10.0)
+	_ghost_shadow.scale = Vector2(
+		bounds.x * (0.34 - height_ratio * 0.12), 9.0 - height_ratio * 3.0)
+	_ghost_shadow.color.a = 0.38 - height_ratio * 0.18
 
 func _update_timers(delta: float) -> void:
 	_freeze_cooldown = maxf(0.0, _freeze_cooldown - delta)
@@ -397,6 +457,8 @@ func _update_timers(delta: float) -> void:
 		if _pending_spawn_timer <= 0.0:
 			_pending_spawn_timer = -1.0
 			_spawn_ghost()
+			_sync_ghost_visual()
+			_push_hud()
 
 
 func _physics_process(delta: float) -> void:
@@ -452,6 +514,7 @@ func _finish(won: bool, message: String) -> void:
 	_phase = Phase.WON if won else Phase.LOST
 	_message = message
 	_has_ghost = false
+	_sync_ghost_visual()
 	_push_hud()
 	print("[Coroa em Ruínas] Partida encerrada: ", "VITÓRIA" if won else "DERROTA")
 
@@ -462,6 +525,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key: InputEventKey = event
 		match key.keycode:
+			KEY_F3:
+				GameSettings.set_show_fps(not GameSettings.show_fps)
+				if _hud != null:
+					_hud.refresh_fps_visibility()
 			KEY_Q:
 				apply_intent(Intent.ROTATE, -1.0)
 			KEY_E:
@@ -606,6 +673,7 @@ func force_spawn_next() -> void:
 	_pending_spawn_timer = -1.0
 	if not _has_ghost and _phase == Phase.PLAYING:
 		_spawn_ghost()
+		_sync_ghost_visual()
 		_push_hud()
 
 
@@ -620,200 +688,12 @@ func set_lost_limit_for_test(limit: int) -> void:
 
 
 func _draw() -> void:
-	_draw_base()
-	_draw_goal()
-	if _has_ghost and _phase == Phase.PLAYING:
-		_draw_ghost()
+	# Só efeitos transitórios. Fundo, pedestal, runa, peças, fantasma e
+	# mago são nós em cache (v4) — nada de redesenho por frame.
 	if _cast_beam_timer > 0.0:
 		_draw_cast_beam()
 	for impact: Dictionary in _impacts:
 		_draw_impact(impact)
-
-
-func _draw_base() -> void:
-	var half: float = rules.base_width * 0.5
-	var top: float = _base_top_y
-	var left: float = _center_x - half
-	var right: float = _center_x + half
-	# Sombra de contato do pedestal sobre a clareira.
-	draw_set_transform(Vector2(_center_x, top + 88.0), 0.0, Vector2(1.0, 0.16))
-	draw_circle(Vector2.ZERO, half + 74.0, Color(0.03, 0.07, 0.05, 0.5))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	# Corpo trapezoidal com textura pintada de tijolos de pedra.
-	var pedestal_body := PackedVector2Array([
-		Vector2(left - 30, top + 46), Vector2(left, top), Vector2(right, top),
-		Vector2(right + 30, top + 46), Vector2(right - 34, top + 98),
-		Vector2(left + 34, top + 98)])
-	var pedestal_uvs := PackedVector2Array()
-	for point: Vector2 in pedestal_body:
-		pedestal_uvs.append(Vector2(
-			(point.x - left + 30.0) / (rules.base_width + 60.0) * 384.0,
-			(point.y - top) / 98.0 * 128.0))
-	var pedestal_colors := PackedColorArray()
-	pedestal_colors.resize(pedestal_body.size())
-	pedestal_colors.fill(Color(0.82, 0.86, 0.98))
-	draw_polygon(pedestal_body, pedestal_colors, pedestal_uvs, TEX_PEDESTAL)
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(left - 30, top + 46), Vector2(left, top), Vector2(left + 58, top),
-		Vector2(left + 40, top + 98), Vector2(left + 34, top + 98)]),
-		Color(0.44, 0.46, 0.55))
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(right - 58, top), Vector2(right, top), Vector2(right + 30, top + 46),
-		Vector2(right - 34, top + 98), Vector2(right - 44, top + 98)]),
-		Color(0.27, 0.29, 0.38))
-	# Blocos texturizados em fiadas (tons variados, juntas e rachaduras).
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 4242
-	var rows: Array[Dictionary] = [
-		{"y": top + 16.0, "h": 26.0}, {"y": top + 44.0, "h": 26.0},
-		{"y": top + 72.0, "h": 24.0}]
-	for row_index: int in rows.size():
-		var row_y: float = float(rows[row_index]["y"])
-		var row_h: float = float(rows[row_index]["h"])
-		var inset: float = 14.0 + float(row_index) * 10.0
-		var x: float = left - 16.0 + inset + (26.0 if row_index % 2 == 1 else 0.0)
-		while x < right + 16.0 - inset - 30.0:
-			var block_w: float = rng.randf_range(58.0, 92.0)
-			block_w = minf(block_w, right + 16.0 - inset - x)
-			var tone: float = rng.randf_range(-0.05, 0.07)
-			var block_color := Color(0.40 + tone, 0.42 + tone, 0.51 + tone)
-			draw_rect(Rect2(x + 2, row_y + 2, block_w - 4, row_h - 4), block_color)
-			draw_line(Vector2(x + 4, row_y + 4), Vector2(x + block_w - 4, row_y + 4),
-				block_color.lightened(0.22), 2.5, true)
-			draw_line(Vector2(x + 4, row_y + row_h - 4),
-				Vector2(x + block_w - 4, row_y + row_h - 4),
-				block_color.darkened(0.3), 2.5, true)
-			if rng.randf() < 0.4:
-				var crack_x: float = x + rng.randf_range(12.0, block_w - 12.0)
-				draw_polyline(PackedVector2Array([
-					Vector2(crack_x, row_y + 4),
-					Vector2(crack_x + rng.randf_range(-6.0, 6.0), row_y + row_h * 0.55),
-					Vector2(crack_x + rng.randf_range(-8.0, 8.0), row_y + row_h - 4)]),
-					Color(0.22, 0.24, 0.32, 0.8), 2.0, true)
-			x += block_w
-	# Runas esculpidas na face do pedestal (brilho arcano discreto).
-	for i: int in 5:
-		var rune_pos := Vector2(_center_x - 160.0 + float(i) * 80.0, top + 57.0)
-		var glow: float = 0.35 + 0.25 * sin(_time * 2.0 + float(i) * 1.3)
-		draw_colored_polygon(PackedVector2Array([
-			rune_pos + Vector2(0, -10), rune_pos + Vector2(7, 0),
-			rune_pos + Vector2(0, 10), rune_pos + Vector2(-7, 0)]),
-			Color(0.77, 0.30, 0.94, glow))
-		draw_circle(rune_pos, 2.4, Color(0.96, 0.73, 0.25, glow + 0.25))
-	# Laje superior com destaque na borda e musgo/grama.
-	draw_texture_rect_region(TEX_PEDESTAL,
-		Rect2(left - 8, top, rules.base_width + 16, 17),
-		Rect2(0, 0, 384, 22), Color(1.05, 1.05, 1.1))
-	draw_rect(Rect2(left - 8, top, rules.base_width + 16, 5), Color(0.74, 0.77, 0.84))
-	draw_line(Vector2(left - 8, top + 17), Vector2(right + 8, top + 17),
-		Color(0.28, 0.30, 0.39), 3.0, true)
-	for i: int in 26:
-		var mx: float = left + rng.randf_range(0.0, rules.base_width)
-		draw_circle(Vector2(mx, top + rng.randf_range(1.0, 7.0)),
-			rng.randf_range(3.0, 6.5), Color(0.25, 0.55, 0.30, 0.9))
-	for i: int in 18:
-		var gx: float = left + rng.randf_range(-6.0, rules.base_width + 6.0)
-		var sway: float = sin(_time * 1.9 + gx * 0.05) * 2.0
-		draw_line(Vector2(gx, top + 2), Vector2(gx + sway, top - rng.randf_range(8.0, 15.0)),
-			Color(0.35, 0.68, 0.34), 2.6, true)
-	# Pedras caídas ao pé do pedestal.
-	for side: float in [-1.0, 1.0]:
-		var stone_pos := Vector2(_center_x + side * (half + 52.0), top + 82.0)
-		draw_set_transform(stone_pos, 0.0, Vector2(1.0, 0.66))
-		draw_circle(Vector2.ZERO, 21.0, Color(0.40, 0.42, 0.51))
-		draw_circle(Vector2(-6, -7), 12.0, Color(0.53, 0.56, 0.64))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		draw_circle(stone_pos + Vector2(-9, -13), 5.0, Color(0.30, 0.60, 0.33, 0.9))
-
-
-func _draw_goal() -> void:
-	var y: float = goal_y()
-	var half: float = rules.base_width * 0.5 + 60.0
-	var pulse: float = 0.65 + 0.3 * sin(_time * 3.0)
-	# Linha de objetivo: halo + traços dourados em marcha + núcleo claro.
-	var march: float = fmod(_time * 46.0, 44.0)
-	for layer: int in 3:
-		var width: float = [11.0, 5.5, 2.4][layer]
-		var color: Color = [Color(0.96, 0.73, 0.25, 0.10 * pulse),
-			Color(0.96, 0.73, 0.25, 0.55 * pulse),
-			Color(1.0, 0.90, 0.58, 0.95 * pulse)][layer]
-		var x: float = _center_x - half - march
-		while x < _center_x + half:
-			var seg_start: float = maxf(x, _center_x - half)
-			var seg_end: float = minf(x + 27.0, _center_x + half)
-			if seg_end > seg_start:
-				draw_line(Vector2(seg_start, y), Vector2(seg_end, y), color, width, true)
-			x += 44.0
-	# Partículas mágicas discretas flutuando ao redor da linha.
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 777
-	for i: int in 22:
-		var px: float = _center_x - half + rng.randf_range(0.0, half * 2.0)
-		var py: float = y + sin(_time * 1.8 + float(i) * 1.7) * 13.0 \
-			+ rng.randf_range(-7.0, 7.0)
-		var twinkle: float = 0.3 + 0.6 * pow(0.5 + 0.5 * sin(_time * 2.6 + float(i) * 2.3), 2.0)
-		draw_circle(Vector2(px, py), 5.0, Color(0.96, 0.73, 0.25, 0.14 * twinkle))
-		draw_circle(Vector2(px, py), 2.1, Color(1.0, 0.88, 0.52, twinkle))
-	# Runa flutuante: anel girando, losango dourado, gema arcana e motes.
-	var rune_pos := Vector2(_center_x + half + 8.0, y + sin(_time * 2.2) * 6.0)
-	draw_circle(rune_pos, 42.0, Color(0.96, 0.73, 0.25, 0.10 * pulse))
-	draw_circle(rune_pos, 30.0, Color(0.96, 0.73, 0.25, 0.16 * pulse))
-	for arc_i: int in 3:
-		var start: float = _time * 0.9 + TAU * float(arc_i) / 3.0
-		draw_arc(rune_pos, 34.0, start, start + PI * 0.42, 20,
-			Color(0.96, 0.82, 0.42, 0.75 * pulse), 3.5, true)
-	draw_colored_polygon(PackedVector2Array([
-		rune_pos + Vector2(0, -27), rune_pos + Vector2(19, 0),
-		rune_pos + Vector2(0, 27), rune_pos + Vector2(-19, 0)]),
-		Color(0.96, 0.73, 0.25))
-	draw_colored_polygon(PackedVector2Array([
-		rune_pos + Vector2(0, -27), rune_pos + Vector2(19, 0),
-		rune_pos + Vector2(0, 0)]), Color(0.99, 0.84, 0.42))
-	draw_colored_polygon(PackedVector2Array([
-		rune_pos + Vector2(0, -14), rune_pos + Vector2(10, 0),
-		rune_pos + Vector2(0, 14), rune_pos + Vector2(-10, 0)]),
-		Color(0.77, 0.30, 0.94))
-	draw_circle(rune_pos + Vector2(-3, -5), 3.0, Color(1, 1, 1, 0.85))
-	for i: int in 5:
-		var ang: float = _time * 1.6 + TAU * float(i) / 5.0
-		var mote: Vector2 = rune_pos + Vector2(cos(ang) * 46.0, sin(ang) * 30.0)
-		draw_circle(mote, 2.6, Color(0.85, 0.55, 1.0, 0.8 * pulse))
-
-
-func _draw_ghost() -> void:
-	# Sombra projetada no pedestal (menor/clara quando o fantasma está alto).
-	var height_ratio: float = clampf((_base_top_y - _ghost_pos.y) / 560.0, 0.0, 1.0)
-	var bounds: Vector2 = _ghost_def.bounds_size()
-	var shadow_w: float = bounds.x * (0.62 - height_ratio * 0.22)
-	draw_set_transform(Vector2(_ghost_pos.x, _base_top_y + 9.0), 0.0, Vector2(1.0, 0.18))
-	draw_circle(Vector2.ZERO, shadow_w * 0.5,
-		Color(0.03, 0.05, 0.10, 0.42 - height_ratio * 0.20))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	# Linha guia pontilhada com brilho até a base.
-	var guide_y: float = _ghost_pos.y + 34.0
-	while guide_y < _base_top_y - 6.0:
-		var fade: float = clampf((guide_y - _ghost_pos.y) / 420.0, 0.0, 1.0)
-		draw_circle(Vector2(_ghost_pos.x, guide_y), 5.5,
-			Color(0.75, 0.91, 1.0, 0.10 + fade * 0.10))
-		draw_circle(Vector2(_ghost_pos.x, guide_y), 2.4,
-			Color(1, 1, 1, 0.30 + fade * 0.35))
-		guide_y += 23.0
-	# Mesmo acabamento da peça física, translúcido, contorno pulsante.
-	var pulse: float = 0.5 + 0.5 * sin(_time * 4.2)
-	PiecePainter.draw_piece(self, _ghost_def.polygon, _ghost_material,
-		Transform2D(_ghost_rotation, _ghost_pos), 0.78, 0.0, false, false,
-		1.5 + pulse * 2.2, 7)
-	var outline := PackedVector2Array()
-	for p: Vector2 in _ghost_def.polygon:
-		outline.append(_ghost_pos + p.rotated(_ghost_rotation))
-	outline.append(outline[0])
-	draw_polyline(outline, Color(1, 1, 1, 0.55 + pulse * 0.40), 2.6, true)
-	# Marcador central em gema.
-	draw_colored_polygon(PackedVector2Array([
-		_ghost_pos + Vector2(0, -8), _ghost_pos + Vector2(6, 0),
-		_ghost_pos + Vector2(0, 8), _ghost_pos + Vector2(-6, 0)]),
-		Color(1, 1, 1, 0.9))
-	draw_circle(_ghost_pos, 2.2, Color(0.45, 0.80, 0.98, 0.95))
 
 
 func _draw_cast_beam() -> void:
@@ -822,32 +702,13 @@ func _draw_cast_beam() -> void:
 	var alpha: float = clampf(_cast_beam_timer / 0.6, 0.0, 1.0)
 	var from: Vector2 = _mage.staff_tip()
 	var to: Vector2 = _cast_target
-	# Feixe em camadas: halo largo, corpo de gelo e núcleo branco.
-	draw_line(from, to, Color(0.35, 0.70, 1.0, alpha * 0.22), 17.0, true)
-	draw_line(from, to, Color(0.45, 0.80, 0.98, alpha * 0.55), 9.0, true)
-	draw_line(from, to, Color(0.85, 0.97, 1.0, alpha * 0.95), 3.6, true)
-	# Flocos viajando pelo feixe.
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 31337
-	for i: int in 12:
-		var t: float = fmod(rng.randf() + (0.6 - _cast_beam_timer) * 1.6, 1.0)
-		var pos: Vector2 = from.lerp(to, t) \
-			+ Vector2(rng.randf_range(-9.0, 9.0), rng.randf_range(-9.0, 9.0))
-		var r: float = rng.randf_range(2.5, 5.0)
-		for arm: int in 3:
-			var dir: Vector2 = Vector2.RIGHT.rotated(TAU * float(arm) / 3.0 + _time * 3.0)
-			draw_line(pos - dir * r, pos + dir * r,
-				Color(1, 1, 1, alpha * 0.9), 1.8, true)
-	# Explosão de gelo no alvo: anel, halo e estilhaços.
+	draw_line(from, to, Color(0.35, 0.70, 1.0, alpha * 0.22), 15.0, true)
+	draw_line(from, to, Color(0.45, 0.80, 0.98, alpha * 0.55), 8.0, true)
+	draw_line(from, to, Color(0.85, 0.97, 1.0, alpha * 0.95), 3.2, true)
 	var burst: float = 1.0 - alpha
-	draw_circle(to, 30.0 * alpha + 10.0, Color(0.62, 0.91, 1.0, alpha * 0.35))
-	draw_arc(to, 16.0 + burst * 52.0, 0.0, TAU, 40,
+	draw_circle(to, 26.0 * alpha + 10.0, Color(0.62, 0.91, 1.0, alpha * 0.35))
+	draw_arc(to, 16.0 + burst * 52.0, 0.0, TAU, 32,
 		Color(0.85, 0.97, 1.0, alpha * 0.85), 4.0, true)
-	for i: int in 8:
-		var ang: float = TAU * float(i) / 8.0 + 0.4
-		var inner: Vector2 = to + Vector2.RIGHT.rotated(ang) * (12.0 + burst * 26.0)
-		var outer: Vector2 = to + Vector2.RIGHT.rotated(ang) * (24.0 + burst * 48.0)
-		draw_line(inner, outer, Color(0.75, 0.93, 1.0, alpha * 0.9), 3.2, true)
 
 
 func _draw_impact(impact: Dictionary) -> void:
@@ -856,22 +717,15 @@ func _draw_impact(impact: Dictionary) -> void:
 	var strength: float = clampf(float(impact["strength"]) / 420.0, 0.35, 1.4)
 	var t: float = age / 0.45
 	var fade: float = 1.0 - t
-	# Poeirinha subindo e se espalhando.
-	var rng := RandomNumberGenerator.new()
-	rng.seed = int(pos.x * 3.0 + pos.y)
-	for i: int in 9:
-		var ang: float = rng.randf_range(PI * 0.95, PI * 2.05)
-		var dist: float = (14.0 + t * 62.0 * strength) * rng.randf_range(0.55, 1.15)
-		var puff: Vector2 = pos + Vector2(cos(ang) * dist, sin(ang) * dist * 0.45) \
-			+ Vector2(0, -t * 16.0)
-		draw_circle(puff, (5.0 + t * 11.0) * strength,
-			Color(0.88, 0.84, 0.78, 0.30 * fade))
-	# Anel de choque e raios curtos proporcionais à força.
-	draw_arc(pos, (18.0 + t * 120.0) * strength, 0.0, TAU, 40,
-		Color(1, 1, 1, 0.55 * fade), 3.5, true)
-	for i: int in 6:
-		var ang: float = TAU * float(i) / 6.0 + rng.randf_range(-0.3, 0.3)
-		var inner: Vector2 = pos + Vector2.RIGHT.rotated(ang) * 12.0 * strength
-		var outer: Vector2 = pos + Vector2.RIGHT.rotated(ang) \
-			* (12.0 + t * 58.0) * strength
-		draw_line(inner, outer, Color(1.0, 0.94, 0.80, 0.7 * fade), 3.0, true)
+	if GameSettings.is_high():
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(pos.x * 3.0 + pos.y)
+		for i: int in 6:
+			var ang: float = rng.randf_range(PI * 0.95, PI * 2.05)
+			var dist: float = (14.0 + t * 56.0 * strength) * rng.randf_range(0.55, 1.15)
+			var puff: Vector2 = pos + Vector2(cos(ang) * dist, sin(ang) * dist * 0.45) \
+				+ Vector2(0, -t * 14.0)
+			draw_circle(puff, (5.0 + t * 10.0) * strength,
+				Color(0.88, 0.84, 0.78, 0.28 * fade))
+	draw_arc(pos, (18.0 + t * 110.0) * strength, 0.0, TAU, 32,
+		Color(1, 1, 1, 0.50 * fade), 3.5, true)

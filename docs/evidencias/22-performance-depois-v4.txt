@@ -1,0 +1,19 @@
+Medicao DEPOIS (v4, Etapa A) - 2026-12-28T15:27:58+00:00
+Mesmo metodo da evidencia 21: Xvfb/llvmpipe, vsync off, max_fps=0. NAO e iPhone XR.
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+[PERF] rotulo=depois-v4 cena=arena_vazia frames=300 frame_ms_media=26.721 frame_ms_p95=69.103 fps_equiv=37.4 draw_calls_media=77.0 primitivas_media=3205 process_ms_media=69.913 physics_ms_media=0.201 nos=39 objetos=1638 video_mem_mb=19.04
+[PERF] estado_estresse={ "phase": 0, "pieces": 9, "lost": 3, "has_ghost": true, "queue_index": 13, "mode": 0, "freeze_cooldown": 0.0, "stable_timer": 0.0, "goal_y": 280.0, "base_top_y": 640.0, "center_x": 640.0 }
+[PERF] rotulo=depois-v4 cena=estresse_pecas frames=300 frame_ms_media=31.933 frame_ms_p95=72.755 fps_equiv=31.3 draw_calls_media=104.3 primitivas_media=3639 process_ms_media=72.477 physics_ms_media=0.334 nos=102 objetos=1730 video_mem_mb=19.00
+game/entities/characters/art/maga_natureza.png (177, 384) 126511
+game/entities/characters/art/mago_arcano.png (259, 384) 155374
+game/entities/characters/art/mago_fogo.png (282, 384) 171065
+game/entities/characters/art/mago_gelo.png (151, 384) 84829
+game/entities/pieces/art/gelo.png (256, 256) 117827
+game/entities/pieces/art/madeira.png (256, 256) 100711
+game/entities/pieces/art/pedra.png (256, 256) 132321
+game/stages/forest_arena/art/fundo_floresta.png (1280, 720) 1371174
+game/ui/theme/art/painel_madeira.png (256, 256) 100711
+game/ui/theme/art/painel_pergaminho.png (256, 256) 105976
+texturas_png_bytes 2466499 vram_rgba_mb=6.04
+-rw-r--r-- 1 root root   712952 Dec 28 15:28 builds/web/index.pck
+-rw-r--r-- 1 root root 39514754 Dec 28 15:28 builds/web/index.wasm

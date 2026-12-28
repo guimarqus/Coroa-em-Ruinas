@@ -4,6 +4,7 @@ extends Control
 ## ouro com volume, gemas dos quatro elementos, rachadura e brilho.
 
 var _time: float = 0.0
+var _accum: float = 0.0
 
 
 func _ready() -> void:
@@ -12,8 +13,15 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	# v4: coroa estática na qualidade Baixa; brilho a 15 Hz na Alta.
+	if not GameSettings.is_high():
+		set_process(false)
+		return
 	_time += delta
-	queue_redraw()
+	_accum += delta
+	if _accum >= 1.0 / 15.0:
+		_accum = 0.0
+		queue_redraw()
 
 
 func _draw() -> void:
