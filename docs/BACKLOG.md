@@ -32,17 +32,17 @@ Correção do gate da Fase 0 (achado A09). Origem das tarefas: `FASE_0_PLANEJAME
 | 19 | Export Web + medições (FPS, carregamento) no iPhone XR/desktop | 3–6 (+ teste U) | 16–18 | A+U | Números registrados com contexto (`TEST_PLAN.md`) | Parcial: build exportada e HTTP verificados; FPS/carregamento no iPhone XR pendentes do usuário |
 | 20 | Playtest com 5 pessoas de fora + iteração até o gate | 6–16 (+ agenda) | 19 | A+U | Maioria conclui ≤5 min [meta]; relatório de playtest; gate com usuário | Pendente: playtest com 5 pessoas + gate com o usuário |
 
-## Fase 2 — Prova técnica multiplayer (só após o gate da Fase 1)
+## Fase 2 — Prova técnica multiplayer (autorizada pelo usuário em 2026-12-28 após playtest solo; playtest com 5 pessoas segue pendente)
 
-| # | Tarefa | Parcial: build exportada e HTTP verificados; FPS/carregamento no iPhone XR pendentes do usuário | Esforço (h) | Depende de | Resp. | Critério de conclusão |
-|---|---|---|---|---|---|
-| 21 | Servidor autoritativo headless WebSocket com a arena do protótipo | 8–16 | 20, D5 | A | Servidor roda local/LAN e detém o estado |
-| 22 | Cliente envia intenções e exibe estado replicado com interpolação | 8–16 | 21 | A | Dois clientes veem a mesma estrutura |
-| 23 | Sala simples por código (2 jogadores) + indicadores de conexão | 4–8 | 22 | A | Entrada por código funciona desktop e mobile |
-| 24 | Desconexão/reconexão sem travar a partida | 4–8 | 23 | A | Queda de um cliente não derruba a sessão |
-| 25 | Sessões reais desktop×desktop, desktop×mobile, mobile×mobile | 4–8 (+ aparelhos) | 24 | A+U | ~10 objetos físicos e 10 sessões sem falha [metas] |
-| 26 | Rede degradada + trapaça simples no cliente | 3–6 | 25 | A | Cliente não dita estado; degradação registrada |
-| 27 | Relatório de medições (latência, banda, CPU, custo/partida) + ADR de rede + gate | 3–6 | 25, 26 | A+U | Números com contexto; lista do que muda para 4 jogadores; decisão do usuário |
+| # | Tarefa | Esforço (h) | Depende de | Resp. | Critério de conclusão | Estado |
+|---|---|---|---|---|---|---|
+| 21 | Servidor autoritativo headless WebSocket com a arena do protótipo | 8–16 | 20, D5 | A | Servidor roda local/LAN e detém o estado | ✔ feito (Fase 2): `-- --server --port=8910`, 1 sala/processo |
+| 22 | Cliente envia intenções e exibe estado replicado com interpolação | 8–16 | 21 | A | Dois clientes veem a mesma estrutura | ✔ feito: snapshots 20 Hz, réplicas interpoladas, divergência 0,0 px após assentamento |
+| 23 | Sala simples por código (2 jogadores) + indicadores de conexão | 4–8 | 22 | A | Entrada por código funciona desktop e mobile | ✔ feito desktop/local; mobile físico pendente do usuário |
+| 24 | Desconexão/reconexão sem travar a partida | 4–8 | 23 | A | Queda de um cliente não derruba a sessão | ✔ feito e testado (vez transfere; reconexão ao mesmo slot por código) |
+| 25 | Sessões reais desktop×desktop, desktop×mobile, mobile×mobile | 4–8 (+ aparelhos) | 24 | A+U | ~10 objetos físicos e 10 sessões sem falha [metas] | Parcial: 13 sessões automatizadas locais sem falha + sessão com 10 peças; desktop×mobile e mobile×mobile pendentes do usuário |
+| 26 | Rede degradada + trapaça simples no cliente | 3–6 | 25 | A | Cliente não dita estado; degradação registrada | ✔ feito: +150 ms artificial sem dessincronização; fora de turno/`set_state` recusados |
+| 27 | Relatório de medições (latência, banda, CPU, custo/partida) + ADR de rede + gate | 3–6 | 25, 26 | A+U | Números com contexto; lista do que muda para 4 jogadores; decisão do usuário | ✔ relatório/ADR-0006 feitos; gate da Fase 3 aguarda usuário + teste LAN real |
 
 ## Leitura das estimativas
 

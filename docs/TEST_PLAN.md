@@ -81,3 +81,16 @@ Cada fase gera `docs/RELATORIO_FASE_<N>.md` com comandos, saídas resumidas, evi
 | Screenshot de gameplay 1280×720 | Xvfb (ambiente do agente) | `docs/art/fase1-gameplay.png` |
 | Navegador real desktop/mobile, FPS no iPhone XR, toque real | Dispositivo físico | **Pendente do usuário** (procedimento no `RELATORIO_FASE_1.md`) |
 | Playtest com 5 pessoas (maioria ≤5 min, objetivo ≤1 min) | Playtest | **Pendente** — critério do gate para a Fase 2 |
+
+## Resultados da Fase 2 (2026-12-28) — medido × meta × pendente
+
+| Item | Tipo | Resultado |
+|---|---|---|
+| 10 sessões curtas sequenciais (criar/entrar por código, turnos, congelar do parceiro, reinício, inválidas/trapaça recusadas) contra o mesmo servidor | Automatizado, rede local real (2 bots = mesmo cliente do jogo) | **10/10 sem falha** [meta: 10] — `docs/evidencias/14-testes-multiplayer-fase2.txt` |
+| Sessão longa com 10 peças soltadas alternando turno | Automatizado local | **10 peças** [meta: ~10 objetos]; 3 perdidas, 7 assentadas; divergência entre réplicas **0,0 px** após assentamento |
+| Desconexão + reconexão ao mesmo slot; probes sala cheia/servidor ocupado/código inválido | Automatizado local | Passou; vez transferiu e partida continuou |
+| Rede degradada (+150 ms artificial no convidado) | Automatizado local | RTT 171,8 ms médio; sem dessincronização; divergência final 0,0 px |
+| RTT localhost / snapshot / banda / CPU / memória do servidor | Medido (método no relatório) | RTT ~16,5–17,4 ms (piso de frame 60 fps); snapshot ~0,9–1,6 KB a ~21,4 Hz; entrada ~19–35 KB/s por cliente; CPU média 2,81% de 1 núcleo; RSS ~123 MB |
+| Regressão solo + validações + export Web/HTTP | Automatizado headless/curl | 16/16 PASS; check-only 18 scripts; HTTP 200 — evidências 15/16. **Não é teste de navegador** |
+| Desktop×iPhone XR/Safari, mobile×mobile, 2 pessoas em LAN | Dispositivo físico | **Pendente do usuário** (procedimento no README) |
+| Playtest com 5 pessoas | Playtest | **Pendente** (herdado da Fase 1) |

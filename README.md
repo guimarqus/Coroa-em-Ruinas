@@ -4,7 +4,7 @@ Puzzle de construção com física, magia e puzzles de raciocínio. Quatro magos
 
 ## Estado atual
 
-**Fase 1 — Protótipo jogável: implementada em 2026-12-28** (gate da Fase 0 aprovado pelo usuário após teste em navegador real e publicação no GitHub). Uma arena da Floresta dos Cogumelos Rebeldes, Mago do Gelo com habilidade Congelar, peças de madeira/pedra com física, objetivo de altura + estabilidade de 3 s, vitória/derrota/reinício, controles desktop e toque, build Web exportada. Testes automatizados headless: 16/16 (`docs/evidencias/11-testes-automatizados-fase1.txt`). Pendentes do usuário: jogar no iPhone XR/Safari e no Windows, playtest com 5 pessoas e aprovação do gate para a Fase 2. Relatório: `docs/RELATORIO_FASE_1.md`.
+**Fase 2 — Prova técnica de multiplayer: implementada em 2026-12-28** (autorizada pelo usuário após playtest solo com física aprovada e melhoria estética). Servidor autoritativo headless via WebSocket, sala por código para **2 jogadores cooperando na mesma estrutura** em turnos alternados por peça (jogador da vez move/gira/solta; o outro usa Congelar), desconexão com transferência de vez e reconexão ao mesmo slot. Testes com clientes reais em rede local: **13/13 sessões** (10 curtas + 10 peças + desconexão/reconexão + latência artificial de 150 ms), divergência 0,0 px após assentamento, regressão solo 16/16. Relatório e medições: `docs/RELATORIO_FASE_2.md`. Pendentes do usuário: partida LAN real PC × iPhone XR/Safari com 2 pessoas, playtest com 5 pessoas e aprovação do gate para a Fase 3 (MVP).
 
 ## Como jogar o protótipo
 
@@ -18,6 +18,49 @@ Objetivo: empilhe as peças até passar da linha dourada da runa e mantenha a es
 | Congelar (peça mais alta, 6 s; recarga 12 s; superfície escorregadia) | F | Botão ❄ Congelar |
 | Reiniciar | R | Botão ↻ Reiniciar |
 
+## Como jogar com 2 jogadores (Fase 2, mesma rede)
+
+Um PC roda o **servidor** e serve a página; os dois jogadores abrem a página
+no navegador. Turnos alternados: na sua vez você move/gira/solta a peça;
+fora da vez, você pode **Congelar**. Os dois constroem a mesma estrutura.
+
+**No PC (Windows, PowerShell)** — dois terminais na raiz do repositório:
+
+```powershell
+$GODOT = "C:\caminho\para\Godot_v4.7.2-stable_win64.exe"
+# Terminal 1: servidor do jogo (deixe rodando)
+& $GODOT --headless --path game -- --server --port=8910
+# Terminal 2: página do jogo
+py -m http.server 8000 --directory builds\web
+# Descubra o IP do PC na rede local:
+ipconfig   # anote o IPv4, ex.: 192.168.0.10
+```
+
+**No PC (Linux):**
+
+```bash
+GODOT=/caminho/para/Godot_v4.7.2-stable_linux.x86_64
+$GODOT --headless --path game -- --server --port=8910   # terminal 1
+python3 -m http.server 8000 --directory builds/web      # terminal 2
+hostname -I                                             # IP na rede local
+```
+
+**Nos dois aparelhos** (PC e/ou iPhone XR na mesma rede Wi-Fi, celular na
+horizontal): abra `http://IP-do-PC:8000` no navegador. No menu, troque o
+endereço do servidor para `ws://IP-do-PC:8910`. Um jogador clica **Criar
+sala** e passa o código de 5 letras; o outro digita o código e clica
+**Entrar com código**. Na arena, o indicador embaixo mostra sala, quem é
+você (J1/J2), de quem é a vez e o RTT. Se alguém cair, a vez passa ao
+outro; quem caiu volta pelo menu entrando com o mesmo código.
+
+⚠️ **Use HTTP local, não HTTPS:** se a página vier de um endereço HTTPS, o
+navegador bloqueia a conexão `ws://` (conteúdo misto) e exigiria `wss://`
+com certificado — fora desta prova. O caminho que funciona em LAN é a
+página servida pelo PC em `http://IP-do-PC:8000` + servidor
+`ws://IP-do-PC:8910`. Se o Firewall do Windows perguntar, autorize a Godot
+e o Python **somente na rede privada**. Um servidor aceita **uma sala por
+vez** nesta prova; quando os dois saem, ele libera para uma nova sala.
+
 ## Tecnologia (decisões aprovadas)
 
 | Item | Definição |
@@ -29,7 +72,7 @@ Objetivo: empilhe as peças até passar da linha dourada da runa e mantenha a es
 | Aparelho de referência | iPhone XR / Safari (versão do iOS a confirmar) |
 | Complementares | Android, iOS, Windows |
 | Orientação | Horizontal |
-| Multiplayer | WebSocket + servidor autoritativo headless (a validar na Fase 2) |
+| Multiplayer | WebSocket + servidor autoritativo headless (implementado e medido na Fase 2; 1 sala/processo, 2 jogadores) |
 | Idioma inicial | Português brasileiro |
 | Monetização | Fora do escopo inicial; nenhuma vantagem paga |
 
@@ -70,6 +113,10 @@ python3 -m http.server 8000 --directory builds/web
 
 Notas: o preset **Web** em `game/export_presets.cfg` é sem threads (hospedagem estática simples, sem cabeçalhos COOP/COEP) e com compressão VRAM móvel ativada. A pasta de saída `builds/web/` precisa existir antes de exportar. Código de saída 0 não garante ausência de erro: leia o log. Logs das validações da Fase 0: `docs/evidencias/`.
 
+## Pacotes de entrega da Fase 2
+
+Gerados fora do Git, na raiz do repositório: `coroa-em-ruinas-fonte-fase2.zip` (fonte+docs), `coroa-em-ruinas-web-fase2.zip` (build Web) e `MANIFESTO_PACOTES_FASE2.md` (SHA-256 e bytes). Para testar no iPhone XR, extraia o ZIP Web no Windows, sirva a pasta e siga "Como jogar com 2 jogadores" acima (o servidor roda a partir do fonte com a Godot).
+
 ## Pacotes de entrega da Fase 0 (correção do gate)
 
 Gerados fora do Git, na raiz do repositório: `coroa-em-ruinas-fonte-fase0-corrigido.zip` (fonte+docs), `coroa-em-ruinas-web-fase0.zip` (build Web), `coroa-em-ruinas.bundle` (histórico Git restaurável: `git clone coroa-em-ruinas.bundle coroa-em-ruinas`) e `MANIFESTO_PACOTES_FASE0.md` (SHA-256 e bytes de cada arquivo).
@@ -83,7 +130,7 @@ Gerados fora do Git, na raiz do repositório: `coroa-em-ruinas-fonte-fase0-corri
 │                               # relatórios, auditoria, evidências
 └── game/                       # projeto Godot (function-first)
     ├── addons/ assets/ common/ config/ entities/
-    ├── localization/ stages/ ui/ utilities/ tests/
+    ├── localization/ multiplayer/ stages/ ui/ utilities/ tests/
     ├── project.godot
     └── export_presets.cfg
 ```

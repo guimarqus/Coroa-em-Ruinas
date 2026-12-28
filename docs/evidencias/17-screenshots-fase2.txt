@@ -1,0 +1,9 @@
+Fase 2 — screenshots 1280x720 via Xvfb (ambiente do agente, llvmpipe):
+- docs/art/fase2-menu.png: menu com Solo / Criar sala / Entrar com código,
+  campo de servidor ws://127.0.0.1:8910 e código da sala. Conferida visualmente.
+- docs/art/fase2-multiplayer.png: cliente visual (Jogador 2) conectado a
+  servidor local real (sala FASE2) com bot anfitrião: estrutura replicada,
+  fantasma, indicador "Sala FASE2 · Você: J2 · Vez: J1 · ● 2/2 · RTT",
+  Congelar habilitado (fora da vez) e controles de peça desabilitados.
+  O RTT exibido (212 ms) é do ambiente Xvfb/llvmpipe (frame lento), não da
+  rede; RTT medido nos bots headless em docs/evidencias/14-*.txt.

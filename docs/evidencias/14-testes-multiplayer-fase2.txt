@@ -1,0 +1,73 @@
+Fase 2 — testes multiplayer automatizados com rede local real (2026-12-28)
+Método: 1 servidor Godot 4.7.2 headless (ws://127.0.0.1:8911) + 2 bots reais
+(mesmo cliente do jogo: NetSession + arena CLIENT com réplicas) por sessão,
+via game/tests/run_net_tests.py. CPU/memória do servidor amostradas via
+/proc/<pid>/stat+status a cada 0,5 s. RTT pelo ping/pong do protocolo
+(0,5 s; inclui quantização de frame de 60 fps dos processos). Banda e
+tamanho de snapshot contados nos bytes das mensagens WebSocket no cliente.
+Divergência: posições das réplicas interpoladas dos dois clientes após
+assentamento (vel. máx. <35 px/s por 0,8 s) + 0,6 s de interpolação.
+
+Sessões: 13/13 com sucesso; duração total 161.4s
+Servidor: CPU média 2.81% de 1 núcleo (máx. amostra 42.0%), RSS médio 123.0 MB (máx. 123.1 MB), 318 amostras
+
+[curta-01] cenário=short sucesso=True duração=10.8s código=S888Y peças_soltadas=1 perdidas=0 assentou=True/True checks=9/9+10/10
+  divergência réplicas: 0.0000px / 0.000000° em 1 peças; réplica×snapshot máx 0.0000px
+  host: RTT méd 16.72ms mín 16 máx 17 (n=18); snapshot méd 896B taxa 21.38Hz n=209; entrada 19198B/s saída 92B/s; recusadas 1
+  guest: RTT méd 16.61ms mín 15 máx 17 (n=18); snapshot méd 898B taxa 21.30Hz n=207; entrada 19205B/s saída 100B/s; recusadas 4
+[curta-02] cenário=short sucesso=True duração=10.8s código=NHKRV peças_soltadas=1 perdidas=0 assentou=True/True checks=9/9+10/10
+  divergência réplicas: 0.0000px / 0.000000° em 1 peças; réplica×snapshot máx 0.0000px
+  host: RTT méd 16.89ms mín 16 máx 21 (n=18); snapshot méd 896B taxa 21.41Hz n=208; entrada 19256B/s saída 92B/s; recusadas 1
+  guest: RTT méd 16.44ms mín 16 máx 17 (n=18); snapshot méd 898B taxa 21.36Hz n=207; entrada 19283B/s saída 100B/s; recusadas 4
+[curta-03] cenário=short sucesso=True duração=10.9s código=KCAXA peças_soltadas=1 perdidas=0 assentou=True/True checks=9/9+10/10
+  divergência réplicas: 0.0000px / 0.000000° em 1 peças; réplica×snapshot máx 0.0000px
+  host: RTT méd 31.44ms mín 16 máx 34 (n=18); snapshot méd 896B taxa 21.49Hz n=211; entrada 19320B/s saída 94B/s; recusadas 1
+  guest: RTT méd 16.56ms mín 16 máx 17 (n=18); snapshot méd 898B taxa 21.36Hz n=208; entrada 19289B/s saída 100B/s; recusadas 4
+[curta-04] cenário=short sucesso=True duração=10.8s código=RVN6G peças_soltadas=1 perdidas=0 assentou=True/True checks=9/9+10/10
+  divergência réplicas: 0.0000px / 0.000000° em 1 peças; réplica×snapshot máx 0.0000px
+  host: RTT méd 16.67ms mín 16 máx 17 (n=18); snapshot méd 895B taxa 21.37Hz n=209; entrada 19202B/s saída 92B/s; recusadas 1
+  guest: RTT méd 16.61ms mín 16 máx 17 (n=18); snapshot méd 897B taxa 21.28Hz n=207; entrada 19165B/s saída 100B/s; recusadas 4
+[curta-05] cenário=short sucesso=True duração=10.8s código=QTZRC peças_soltadas=1 perdidas=0 assentou=True/True checks=9/9+10/10
+  divergência réplicas: 0.0000px / 0.000000° em 1 peças; réplica×snapshot máx 0.0000px
+  host: RTT méd 16.72ms mín 16 máx 17 (n=18); snapshot méd 897B taxa 21.45Hz n=210; entrada 19293B/s saída 92B/s; recusadas 1
+  guest: RTT méd 16.67ms mín 16 máx 17 (n=18); snapshot méd 899B taxa 21.31Hz n=207; entrada 19256B/s saída 100B/s; recusadas 4
+[curta-06] cenário=short sucesso=True duração=10.7s código=ATS8M peças_soltadas=1 perdidas=0 assentou=True/True checks=9/9+10/10
+  divergência réplicas: 0.0000px / 0.000000° em 1 peças; réplica×snapshot máx 0.0000px
+  host: RTT méd 16.61ms mín 16 máx 17 (n=18); snapshot méd 896B taxa 21.46Hz n=209; entrada 19309B/s saída 92B/s; recusadas 1
+  guest: RTT méd 16.50ms mín 16 máx 17 (n=18); snapshot méd 899B taxa 21.33Hz n=207; entrada 19259B/s saída 100B/s; recusadas 4
+[curta-07] cenário=short sucesso=True duração=10.7s código=DE74P peças_soltadas=1 perdidas=0 assentou=True/True checks=9/9+10/10
+  divergência réplicas: 0.0000px / 0.000000° em 1 peças; réplica×snapshot máx 0.0000px
+  host: RTT méd 16.67ms mín 16 máx 17 (n=18); snapshot méd 898B taxa 21.41Hz n=208; entrada 19309B/s saída 93B/s; recusadas 1
+  guest: RTT méd 16.67ms mín 16 máx 17 (n=18); snapshot méd 900B taxa 21.30Hz n=206; entrada 19280B/s saída 100B/s; recusadas 4
+[curta-08] cenário=short sucesso=True duração=10.8s código=KCW5D peças_soltadas=1 perdidas=0 assentou=True/True checks=9/9+10/10
+  divergência réplicas: 0.0000px / 0.000000° em 1 peças; réplica×snapshot máx 0.0000px
+  host: RTT méd 16.50ms mín 16 máx 17 (n=18); snapshot méd 897B taxa 21.39Hz n=208; entrada 19263B/s saída 92B/s; recusadas 1
+  guest: RTT méd 16.67ms mín 16 máx 17 (n=18); snapshot méd 899B taxa 21.28Hz n=206; entrada 19241B/s saída 100B/s; recusadas 4
+[curta-09] cenário=short sucesso=True duração=10.8s código=2T2N4 peças_soltadas=1 perdidas=0 assentou=True/True checks=9/9+10/10
+  divergência réplicas: 0.0000px / 0.000000° em 1 peças; réplica×snapshot máx 0.0000px
+  host: RTT méd 16.50ms mín 16 máx 17 (n=18); snapshot méd 899B taxa 21.39Hz n=208; entrada 19307B/s saída 92B/s; recusadas 1
+  guest: RTT méd 17.39ms mín 16 máx 33 (n=18); snapshot méd 901B taxa 21.33Hz n=207; entrada 19318B/s saída 100B/s; recusadas 4
+[curta-10] cenário=short sucesso=True duração=10.8s código=XKP62 peças_soltadas=1 perdidas=0 assentou=True/True checks=9/9+10/10
+  divergência réplicas: 0.0000px / 0.000000° em 1 peças; réplica×snapshot máx 0.0000px
+  host: RTT méd 16.67ms mín 16 máx 17 (n=18); snapshot méd 899B taxa 21.45Hz n=209; entrada 19345B/s saída 92B/s; recusadas 1
+  guest: RTT méd 16.72ms mín 16 máx 17 (n=18); snapshot méd 901B taxa 21.30Hz n=206; entrada 19289B/s saída 100B/s; recusadas 4
+[longa-10-pecas] cenário=match sucesso=True duração=17.4s código=9YP8W peças_soltadas=10 perdidas=3 assentou=True/True checks=4/4+7/7
+  divergência réplicas: 0.0000px / 0.000000° em 7 peças; réplica×snapshot máx 0.0000px
+  host: RTT méd 18.03ms mín 7 máx 36 (n=31); snapshot méd 1630B taxa 21.41Hz n=349; entrada 34956B/s saída 85B/s; recusadas 1
+  guest: RTT méd 16.77ms mín 9 máx 28 (n=31); snapshot méd 1637B taxa 21.38Hz n=348; entrada 35070B/s saída 97B/s; recusadas 3
+  probe join código=9YP8W: recusa esperada=True (Sala cheia (2 jogadores nesta prova).)
+  probe create código=-: recusa esperada=True (Servidor ocupado: já existe uma sala ativa (uma sala por servidor nesta prova).)
+  probe join código=ZZZZZ: recusa esperada=True (Código de sala inválido.)
+[desconexao] cenário=disconnect sucesso=True duração=9.5s código=MAAJM peças_soltadas=4 perdidas=0 assentou=True/True checks=9/9+8/8
+  divergência réplicas: 0.0000px / 0.000000° em 4 peças; réplica×snapshot máx 0.0000px
+  host: RTT méd 16.56ms mín 16 máx 17 (n=16); snapshot méd 1164B taxa 21.41Hz n=179; entrada 24996B/s saída 88B/s; recusadas 0
+  guest: RTT méd 16.64ms mín 16 máx 17 (n=11); snapshot méd 1223B taxa 14.79Hz n=123; entrada 18170B/s saída 56B/s; recusadas 0
+[latencia-150ms] cenário=short sucesso=True duração=11.4s código=J83VZ peças_soltadas=1 perdidas=0 assentou=True/True checks=9/9+10/10
+  divergência réplicas: 0.0000px / 0.000000° em 1 peças; réplica×snapshot máx 0.0000px
+  host: RTT méd 16.63ms mín 16 máx 17 (n=19); snapshot méd 894B taxa 21.36Hz n=220; entrada 19166B/s saída 90B/s; recusadas 1
+  guest: RTT méd 171.79ms mín 166 máx 183 (n=19); snapshot méd 899B taxa 21.26Hz n=214; entrada 18938B/s saída 98B/s; recusadas 4
+
+Servidor ao fim (log): 13 salas encerradas/resetadas no mesmo processo;
+5595 snapshots enviados; 5644412 bytes enviados; 59 intenções recusadas
+(fora de turno, congelar fora de regra e trapaça set_state dos bots).
+Nenhum SCRIPT ERROR/ERROR nos logs de servidor e bots.

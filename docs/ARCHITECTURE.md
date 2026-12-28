@@ -21,7 +21,8 @@ game/
 ├── config/        # configurações do jogador
 ├── entities/      # o que existe no mundo: characters/, pieces/, bosses/, obstacles/
 ├── localization/  # textos traduzidos (pt-BR primeiro)
-├── stages/        # biomas/fases: forest/, underground_city/, desert/, frozen_citadel/, void_fortress/
+├── stages/        # biomas/fases: forest_arena/ (Fase 1), underground_city/, desert/, frozen_citadel/, void_fortress/
+├── multiplayer/   # sessão de rede (Fase 2): net_session.gd (autoload), piece_replica.gd
 ├── ui/            # telas: main_menu/ (Fase 0), hud/, lobby/...
 ├── utilities/     # autoloads e ajudantes específicos do jogo
 └── tests/         # testes automatizados
@@ -49,3 +50,12 @@ Regras: uma coisa = uma pasta folha (cena + script + `art/`/`data/`/`sound/` loc
 | 14 skills `godot-*` (edemaistre/godot-expert-skills, v0.1, commit 3f3d5be) | **Sem arquivo de licença na raiz do clone** | Não copiadas nem redistribuídas | Autor testou só macOS/Godot 4.7.2; procedimentos adaptados ao Linux e revalidados localmente | Leitura de godot-expert, architecture, 2d, gameplay, ui, multiplayer, performance-export; uso como orientação, não como garantia |
 
 Scripts das skills **não foram executados**: a Fase 0 usou a Godot oficial diretamente. Qualquer uso futuro de script de skill exige leitura prévia e registro aqui.
+
+## Multiplayer implementado (Fase 2, 2026-12-28)
+
+`ForestArena` tem modos `SOLO`/`SERVER`/`CLIENT`: o servidor headless roda a
+mesma simulação sem HUD/input; o cliente envia intenções e exibe réplicas
+interpoladas dos snapshots (20 Hz, JSON sobre `WebSocketPeer`). Sessão de
+rede no autoload `NetSession` (`game/multiplayer/`), que sobrevive à troca
+de cena. Protocolo, turnos e limites: `MULTIPLAYER.md`, GDD seção 13 e
+ADR-0006. Coordenadas autoritativas fixas 1280×720 nos modos de rede.

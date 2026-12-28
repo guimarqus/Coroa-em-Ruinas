@@ -1,0 +1,52 @@
+== import ==
+import exit=0
+== check-only todos os scripts ==
+OK entities/characters/ice_mage/freeze_ability_definition.gd
+OK entities/characters/ice_mage/ice_mage.gd
+OK entities/pieces/data/material_definition.gd
+OK entities/pieces/data/piece_definition.gd
+OK entities/pieces/piece.gd
+OK entities/pieces/piece_painter.gd
+OK multiplayer/net_session.gd
+OK multiplayer/piece_replica.gd
+OK stages/forest_arena/arena_rules.gd
+OK stages/forest_arena/forest_arena.gd
+OK stages/forest_arena/forest_background.gd
+OK tests/net_bot.gd
+OK tests/screenshot.gd
+OK tests/test_runner.gd
+OK ui/hud/hud.gd
+OK ui/main_menu/crown_icon.gd
+OK ui/main_menu/main_menu.gd
+OK ui/theme/medieval_ui.gd
+check-only fail=0
+== menu isolado ==
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Coroa em Ruínas] Menu carregado. Versão 0.2.0-fase2
+== arena isolada (solo) ==
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[Coroa em Ruínas] Arena carregada (modo SOLO). Peças na fila: 14
+== regressao solo 16 casos ==
+[Coroa em Ruínas] Arena carregada (modo SOLO). Peças na fila: 14
+[TESTES] PASS spawn: fantasma inicial existe
+[TESTES] PASS mover/girar: fantasma responde
+[TESTES] PASS soltar: peça vira corpo físico
+[TESTES] PASS colisão: peça assenta sobre a base
+[TESTES] PASS materiais: pedra mais densa que madeira
+[TESTES] PASS materiais: atritos distintos
+[TESTES] PASS materiais: mesma forma, massa da pedra maior
+[TESTES] PASS empilhamento: 3 peças formam estrutura acima da base
+[TESTES] PASS habilidade: congelar ativa na peça mais alta
+[TESTES] PASS habilidade: cooldown iniciado
+[TESTES] PASS habilidade: contrapartida escorregadia ativa
+[TESTES] PASS habilidade: não recasta durante cooldown
+[TESTES] PASS habilidade: degelo libera a peça mantendo escorregadio temporário
+[Coroa em Ruínas] Partida encerrada: VITÓRIA
+[TESTES] PASS vitória: altura + estabilidade por 3 s vence
+[Coroa em Ruínas] Partida encerrada: DERROTA
+[TESTES] PASS derrota: peças perdidas no limite encerram a partida
+[TESTES] PASS reinícios consecutivos: estado limpo e jogável
+[TESTES] Resultado: 16 passaram, 0 falharam
+solo exit=0

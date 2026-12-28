@@ -1,0 +1,10 @@
+Fase 2 — export Web + HTTP local (2026-12-28). NÃO é teste de navegador.
+Comando: godot --headless --path game --export-release "Web" ../builds/web/index.html
+Export exit 0, sem ERROR/WARNING no log.
+Servido com python3 -m http.server e verificado com curl:
+index.html HTTP 200, 5447 B (2199 B gzip)
+index.js   HTTP 200, 279815 B (68659 B gzip)
+index.wasm HTTP 200, 39514754 B (10142412 B gzip)
+index.pck  HTTP 200, 165224 B (147045 B gzip)
+Teste em navegador real (desktop e iPhone XR/Safari) e partida LAN com
+2 pessoas: pendentes do usuário (procedimento no README/RELATORIO_FASE_2).
