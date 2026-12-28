@@ -1,0 +1,57 @@
+# AGENTS.md — regras de execução do projeto Coroa em Ruínas
+
+Vale para qualquer agente (Muse, Codex ou outro) trabalhando neste repositório.
+
+## Fontes de verdade
+
+1. `PROMPT_MESTRE_REVISADO.md` — visão integral do produto e plano de fases com gates.
+2. `docs/GDD.md` — regras oficiais do jogo. Em conflito com outros docs, o GDD prevalece (e o conflito deve ser corrigido).
+3. `docs/adr/` — decisões técnicas registradas. Decisão nova relevante = ADR novo.
+
+## Regras inegociáveis
+
+- **Não reduza a visão final** (lore, 4 magos, 4 biomas + Fortaleza, chefes, puzzles, multiplayer até 4, Party Mode). Reduza só o escopo da entrega atual. Cortar visão exige aprovação explícita do usuário.
+- **Respeite os gates de fase.** Não implemente conteúdo de fase futura sem aprovação do gate anterior. A Fase 1 só começa após aprovação da Fase 0.
+- **Não invente resultados.** Nunca declare teste, FPS, latência, compatibilidade ou playtest sem tê-los executado. Diferencie: automatizado × simulado × navegador × dispositivo físico × playtest com pessoas.
+- **Nenhum custo pago** (VPS, nuvem, assets, assinaturas) sem autorização prévia do usuário.
+- **Não troque a engine** (Godot 4.7.2, GDScript, Compatibility) sem autorização.
+- **Skills de terceiros são apoio auditável, não garantia.** Leia antes de usar; não execute scripts desconhecidos sem revisão; não redistribua o que não tem licença clara (ver `docs/ASSET_LICENSES.md`). Procedimentos feitos para macOS devem ser adaptados e revalidados no SO real.
+- **Sem retenção manipulativa nem vantagem paga.** Monetização fora do escopo inicial.
+
+## Convenções de código e projeto
+
+- Estrutura **function-first** em `game/` (skill `godot-project-organization`): pastas por função no jogo (`entities/`, `stages/`, `ui/`), nunca por tipo de arquivo no topo. Uma coisa = uma pasta folha com cena + script + `art/`/`data/`/`sound/` locais.
+- Disco em `snake_case`; código e nós em `PascalCase`. Caminhos `res://` são sensíveis a maiúsculas no export — nome errado funciona no editor e quebra na build.
+- GDScript **tipado**; definições de dados em Resources tipados (materiais, personagens, peças, habilidades); estado por instância fora do Resource.
+- **Simulação separada da apresentação** desde o protótipo (prepara o servidor autoritativo): cliente envia intenções, servidor decide o estado.
+- Comunicação por sinais; "call down, signal up". Cenas devem rodar sozinhas para teste.
+- `common/` é puro: nada ali referencia código específico do jogo.
+- Save é dado, nunca código: JSON versionado com validação, nada de carregar `.tres` de `user://` sem validação.
+- Não liste pastas em runtime para montar catálogos (quebra no export); use registros criados em tempo de edição.
+
+## Comandos do ambiente (Linux, Muse; adaptar no Windows)
+
+```bash
+GODOT=~/workspace/tools/godot/Godot_v4.7.2-stable_linux.x86_64
+$GODOT --version
+$GODOT --headless --path game --import
+$GODOT --headless --path game --quit-after 30
+$GODOT --headless --path game --export-release "Web" ../builds/web/index.html
+```
+
+Saída headless é a verdade: código de saída 0 **não** garante ausência de erro de parse — leia o log inteiro.
+
+## Skills por fase (matriz resumida)
+
+| Fase | Skills orientadoras |
+|---|---|
+| 0 Planejamento | godot-project-organization, godot-expert, godot-architecture, godot-multiplayer, godot-performance-export |
+| 1 Protótipo | godot-2d, godot-gameplay, godot-ui, godot-performance-export |
+| 2 Prova multiplayer | godot-multiplayer, godot-expert, godot-performance-export |
+| 3 MVP | godot-architecture, godot-ui, godot-gameplay, godot-audio |
+| 4 Vertical slice | godot-animation, godot-vfx, godot-shaders, godot-audio, godot-ui |
+| 5–8 | conforme domínio, sempre com godot-expert como protocolo de evidência |
+
+## Ao concluir uma fase
+
+Relatório objetivo em `docs/RELATORIO_FASE_<N>.md`: objetivo, atividades, arquivos, funcionalidades, testes com evidência, decisões, problemas, pendências, critérios aprovados/pendentes e próximo passo. Progresso se demonstra com artefato executável, não com documento.

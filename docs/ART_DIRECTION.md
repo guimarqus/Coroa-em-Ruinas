@@ -1,0 +1,62 @@
+# Direção de arte — Coroa em Ruínas (propostas da Fase 0 para aprovação)
+
+Status: **propostas textuais aguardando aprovação do usuário.** Nenhuma arte final produzida. Protótipo usará placeholders estilizados; arte representativa só na vertical slice (Fase 4). Identidade 100% original: inspiração apenas conceitual (caos de construção com física, humor medieval cooperativo), sem copiar personagens, assets, UI ou cenários de jogos existentes.
+
+## Estilo geral
+
+- Arte 2D/2.5D estilizada, fantasia medieval cartunesca, ilustração com aparência artesanal (pincelada visível, contorno irregular e quente, nada de vetor corporativo liso).
+- Formas arredondadas e exageradas; silhuetas legíveis em tela pequena de celular; personagens expressivos, animação exagerada e engraçada (squash & stretch, antecipação longa, reações teatrais ao desmoronamento).
+- Cores vibrantes com contraste alto entre fundo (mais dessaturado/escuro) e elementos jogáveis (saturados, contorno claro). Informação nunca só por cor: forma, ícone e padrão acompanham.
+- Cenários com parallax em 3–4 camadas, iluminação ambiental estilizada por bioma, partículas mágicas coloridas por elemento.
+- UI integrada à temática: pergaminho, madeira, metal dourado e gemas rúnicas, mas com legibilidade mobile (botões grandes, texto alto contraste).
+
+## Paleta base (hex de partida, ajustar em conceito aprovado)
+
+| Uso | Cor |
+|---|---|
+| Céu/noite base | `#241A4D` |
+| Roxo arcano | `#7B3FD4` / gema `#C44DF0` |
+| Dourado da coroa | `#F4B942` |
+| Fogo | `#E64545` / laranja `#F07F2E` |
+| Gelo | `#3FA7E0` / claro `#BFE9FF` |
+| Natureza | `#3FA34D` / folha `#7ED957` |
+| Pergaminho | `#F3E2B8` |
+| Madeira | `#8A5A2B` |
+| Pedra | `#8D93A6` |
+
+Cada bioma terá paleta própria derivada: floresta (verdes + cogumelos vermelhos/roxos), cidade subterrânea (laranja de fornalha + ferro + vapor), deserto (areia + turquesa de ruína), cidadela gelada (azuis + branco + aurora), fortaleza (cinza anti-magia + violeta do Vazio).
+
+## Personagens — silhuetas propostas
+
+- **Mago do Fogo (vermelho):** baixo e largo, chapéu pontudo torto com chama na ponta, barba curta espetada, mangas curtas, postura inclinada para a frente como quem vai explodir. Silhueta triangular e agressiva.
+- **Mago do Gelo (azul):** alto e fino, chapéu longo e reto com cristal de gelo, cachecol comprido, óculos redondos, postura ereta e contida. Silhueta vertical e calma — contraste cômico com o Fogo.
+- **Maga da Natureza (verde):** cabelo volumoso com folhas e cogumelinhos, vestido de pétalas/camadas, cajado torto com broto, sempre em movimento. Silhueta orgânica e assimétrica.
+- **Mago do Arcano (roxo):** capa dramática grande demais para ele, chapéu com runas brilhantes e aba exagerada, sorriso confiante, flutua levemente ao conjurar. Silhueta de "estrela do show".
+- **Cavaleiro do Vazio:** armadura negra angular (único personagem de formas retas/cortantes), visor vazio com brilho violeta, capa rasgada que não obedece ao vento. Contraste visual total com os heróis arredondados.
+- **Rei:** redondo, coroa grande demais, manto de arminho, cetro com coxa de frango dourada (piada visual recorrente do banquete). Versão estátua de cristal: mesma silhueta, material translúcido.
+- **Rei Cogumelo:** cogumelo gigante irritado, chapéu vermelho com manchas, coroinha de galhos, bochechas infladas, séquito de cogumelinhos com lanças de palito.
+
+## Floresta dos Cogumelos Rebeldes (Bioma 1)
+
+Cogumelos gigantes como plataformas e fundo, árvores com rostos sonolentos, vagalumes, névoa baixa esverdeada, ruínas de pedra cobertas de musgo. Arena de construção sobre clareira com base de pedra; linha de altura marcada por runa flutuante. Parallax: céu crepuscular → copas → cogumelos médios → arena.
+
+## Blocos e materiais
+
+Peças geométricas originais com leitura imediata de material: madeira com veios e pregos, pedra com rachaduras e musgo, gelo translúcido com bolhas, metal rebitado, cristal facetado brilhante, cogumelo macio com manchas, raízes enroladas, bloco arcano com runas pulsantes. Contorno grosso e consistente; estado (congelado, reforçado, instável) mostrado por overlay visual + ícone.
+
+## Interface, menu e mapa
+
+- **Menu principal:** os quatro magos disputando espaço em volta do título, coroa rachada ao centro, fundo de castelo ao entardecer. Botões de pergaminho/madeira com gema do modo.
+- **HUD da partida:** mínimo — próxima peça, objetivo (altura/runa), energia/cooldown da habilidade com ícone do mago, indicadores de conexão no multiplayer. Nada cobrindo a arena.
+- **Mapa da campanha:** pergaminho ilustrado do reino com os 4 biomas e a fortaleza, caminho tracejado, runas recuperadas brilhando, vale-almoço escondido como easter egg visual no castelo.
+
+## Pipeline (a confirmar com o usuário)
+
+- Quem produz: a decidir (usuário, contratação, IA com direção, ou combinação). Assets gerados por IA são permitidos como conceito e, se aprovados, como base de produção, sempre registrados em `ASSET_LICENSES.md`.
+- Formatos: PNG com transparência (sprites/UI), SVG apenas para ícones vetoriais simples; atlas por bioma; tamanhos pensados para tela mobile (texturas moderadas, sem exagero de resolução).
+- Animação: esqueletos 2D/tweens na Godot para personagens; frame a frame só onde o exagero pedir.
+- Áudio: identidade original (trilhas por bioma, sons por material, feedback de puzzle); origem/licença de cada recurso registradas; nenhum serviço pago sem autorização.
+
+## Conceitos a aprovar antes da produção definitiva
+
+4 magos, Cavaleiro do Vazio, Rei, Rei Cogumelo, floresta, blocos/materiais, UI de partida, menu principal e mapa. Esta Fase 0 entrega as propostas textuais acima (e folha de conceito dos magos, se gerada — ver relatório); produção definitiva só após aprovação.

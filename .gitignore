@@ -1,0 +1,19 @@
+# Godot 4
+game/.godot/
+game/.import/
+*.tmp
+
+# Builds e binários (fora do versionamento)
+builds/
+*.zip
+*.tpz
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python / Node (ferramentas locais)
+__pycache__/
+node_modules/
