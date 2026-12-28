@@ -54,7 +54,7 @@ New-Item -ItemType Directory -Force builds\web | Out-Null
 py -m http.server 8000 --directory builds\web
 ```
 
-A pasta de saída precisa existir antes de exportar. Aparelho de referência: iPhone XR/Safari (versão do iOS a confirmar); metas e protocolo em `docs/TEST_PLAN.md`. Decisões em `docs/DECISOES_D1_D12.md`; backlog com estimativas em `docs/BACKLOG.md`; evidências de validação em `docs/evidencias/`. Estado: Fase 0 aprovada pelo usuário em 2026-12-28; **Fase 1 (protótipo) implementada** — relatório em `docs/RELATORIO_FASE_1.md`, testes em `game/tests/test_runner.tscn` (16 casos). **Fase 2 só após playtest e aprovação do gate da Fase 1.**
+A pasta de saída precisa existir antes de exportar. Aparelho de referência: iPhone XR/Safari (versão do iOS a confirmar); metas e protocolo em `docs/TEST_PLAN.md`. Decisões em `docs/DECISOES_D1_D12.md`; backlog com estimativas em `docs/BACKLOG.md`; evidências de validação em `docs/evidencias/`. Estado: Fase 0 aprovada pelo usuário em 2026-12-28; **Fase 1 (protótipo) implementada** — relatório em `docs/RELATORIO_FASE_1.md`, testes em `game/tests/test_runner.tscn` (16 casos). Playtest do usuário (1 jogador, `docs/evidencias/13-playtest-usuario-fase1.md`): física aprovada, estética reprovada, **Fase 2 aprovada condicionada à melhoria estética**, entregue na iteração visual de 2026-12-28 (screenshot `docs/art/fase1-gameplay-v2.png`). Playtest com 5 pessoas continua pendente.
 
 Saída headless é a verdade: código de saída 0 **não** garante ausência de erro de parse — leia o log inteiro.
 

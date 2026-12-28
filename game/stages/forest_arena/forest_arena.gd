@@ -384,65 +384,240 @@ func _draw() -> void:
 	if _has_ghost and _phase == Phase.PLAYING:
 		_draw_ghost()
 	if _cast_beam_timer > 0.0:
-		var alpha: float = clampf(_cast_beam_timer / 0.6, 0.0, 1.0)
-		draw_line(_mage.staff_tip(), _cast_target, Color(0.62, 0.91, 1.0, alpha), 5.0, true)
-		draw_circle(_cast_target, 26.0 * alpha + 8.0, Color(0.62, 0.91, 1.0, alpha * 0.5))
+		_draw_cast_beam()
 	for impact: Dictionary in _impacts:
-		var age: float = float(impact["age"])
-		draw_arc(impact["pos"], 18.0 + age * 130.0, 0, TAU, 32,
-			Color(1, 1, 1, 0.55 * (1.0 - age / 0.45)), 3.0, true)
+		_draw_impact(impact)
 
 
 func _draw_base() -> void:
 	var half: float = rules.base_width * 0.5
 	var top: float = _base_top_y
-	# Pedestal de pedra da clareira.
+	var left: float = _center_x - half
+	var right: float = _center_x + half
+	# Sombra de contato do pedestal sobre a clareira.
+	draw_set_transform(Vector2(_center_x, top + 88.0), 0.0, Vector2(1.0, 0.16))
+	draw_circle(Vector2.ZERO, half + 74.0, Color(0.03, 0.07, 0.05, 0.5))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# Corpo trapezoidal de pedra com lados sombreados.
 	draw_colored_polygon(PackedVector2Array([
-		Vector2(_center_x - half - 26, top + 44), Vector2(_center_x - half, top),
-		Vector2(_center_x + half, top), Vector2(_center_x + half + 26, top + 44),
-		Vector2(_center_x + half - 30, top + 96), Vector2(_center_x - half + 30, top + 96)]),
-		Color(0.38, 0.40, 0.48))
-	draw_rect(Rect2(_center_x - half, top, rules.base_width, 16), Color(0.55, 0.58, 0.65))
-	draw_rect(Rect2(_center_x - half, top, rules.base_width, 5), Color(0.35, 0.62, 0.38))
-	for i: int in 7:
-		var x: float = _center_x - half + 40.0 + float(i) * 72.0
-		draw_line(Vector2(x, top + 18), Vector2(x + 18, top + 40), Color(0.28, 0.30, 0.38), 3.0, true)
+		Vector2(left - 30, top + 46), Vector2(left, top), Vector2(right, top),
+		Vector2(right + 30, top + 46), Vector2(right - 34, top + 98),
+		Vector2(left + 34, top + 98)]), Color(0.36, 0.38, 0.47))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(left - 30, top + 46), Vector2(left, top), Vector2(left + 58, top),
+		Vector2(left + 40, top + 98), Vector2(left + 34, top + 98)]),
+		Color(0.44, 0.46, 0.55))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(right - 58, top), Vector2(right, top), Vector2(right + 30, top + 46),
+		Vector2(right - 34, top + 98), Vector2(right - 44, top + 98)]),
+		Color(0.27, 0.29, 0.38))
+	# Blocos texturizados em fiadas (tons variados, juntas e rachaduras).
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	var rows: Array[Dictionary] = [
+		{"y": top + 16.0, "h": 26.0}, {"y": top + 44.0, "h": 26.0},
+		{"y": top + 72.0, "h": 24.0}]
+	for row_index: int in rows.size():
+		var row_y: float = float(rows[row_index]["y"])
+		var row_h: float = float(rows[row_index]["h"])
+		var inset: float = 14.0 + float(row_index) * 10.0
+		var x: float = left - 16.0 + inset + (26.0 if row_index % 2 == 1 else 0.0)
+		while x < right + 16.0 - inset - 30.0:
+			var block_w: float = rng.randf_range(58.0, 92.0)
+			block_w = minf(block_w, right + 16.0 - inset - x)
+			var tone: float = rng.randf_range(-0.05, 0.07)
+			var block_color := Color(0.40 + tone, 0.42 + tone, 0.51 + tone)
+			draw_rect(Rect2(x + 2, row_y + 2, block_w - 4, row_h - 4), block_color)
+			draw_line(Vector2(x + 4, row_y + 4), Vector2(x + block_w - 4, row_y + 4),
+				block_color.lightened(0.22), 2.5, true)
+			draw_line(Vector2(x + 4, row_y + row_h - 4),
+				Vector2(x + block_w - 4, row_y + row_h - 4),
+				block_color.darkened(0.3), 2.5, true)
+			if rng.randf() < 0.4:
+				var crack_x: float = x + rng.randf_range(12.0, block_w - 12.0)
+				draw_polyline(PackedVector2Array([
+					Vector2(crack_x, row_y + 4),
+					Vector2(crack_x + rng.randf_range(-6.0, 6.0), row_y + row_h * 0.55),
+					Vector2(crack_x + rng.randf_range(-8.0, 8.0), row_y + row_h - 4)]),
+					Color(0.22, 0.24, 0.32, 0.8), 2.0, true)
+			x += block_w
+	# Runas esculpidas na face do pedestal (brilho arcano discreto).
+	for i: int in 5:
+		var rune_pos := Vector2(_center_x - 160.0 + float(i) * 80.0, top + 57.0)
+		var glow: float = 0.35 + 0.25 * sin(_time * 2.0 + float(i) * 1.3)
+		draw_colored_polygon(PackedVector2Array([
+			rune_pos + Vector2(0, -10), rune_pos + Vector2(7, 0),
+			rune_pos + Vector2(0, 10), rune_pos + Vector2(-7, 0)]),
+			Color(0.77, 0.30, 0.94, glow))
+		draw_circle(rune_pos, 2.4, Color(0.96, 0.73, 0.25, glow + 0.25))
+	# Laje superior com destaque na borda e musgo/grama.
+	draw_rect(Rect2(left - 8, top, rules.base_width + 16, 17), Color(0.55, 0.58, 0.66))
+	draw_rect(Rect2(left - 8, top, rules.base_width + 16, 5), Color(0.74, 0.77, 0.84))
+	draw_line(Vector2(left - 8, top + 17), Vector2(right + 8, top + 17),
+		Color(0.28, 0.30, 0.39), 3.0, true)
+	for i: int in 26:
+		var mx: float = left + rng.randf_range(0.0, rules.base_width)
+		draw_circle(Vector2(mx, top + rng.randf_range(1.0, 7.0)),
+			rng.randf_range(3.0, 6.5), Color(0.25, 0.55, 0.30, 0.9))
+	for i: int in 18:
+		var gx: float = left + rng.randf_range(-6.0, rules.base_width + 6.0)
+		var sway: float = sin(_time * 1.9 + gx * 0.05) * 2.0
+		draw_line(Vector2(gx, top + 2), Vector2(gx + sway, top - rng.randf_range(8.0, 15.0)),
+			Color(0.35, 0.68, 0.34), 2.6, true)
+	# Pedras caídas ao pé do pedestal.
+	for side: float in [-1.0, 1.0]:
+		var stone_pos := Vector2(_center_x + side * (half + 52.0), top + 82.0)
+		draw_set_transform(stone_pos, 0.0, Vector2(1.0, 0.66))
+		draw_circle(Vector2.ZERO, 21.0, Color(0.40, 0.42, 0.51))
+		draw_circle(Vector2(-6, -7), 12.0, Color(0.53, 0.56, 0.64))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		draw_circle(stone_pos + Vector2(-9, -13), 5.0, Color(0.30, 0.60, 0.33, 0.9))
 
 
 func _draw_goal() -> void:
 	var y: float = goal_y()
 	var half: float = rules.base_width * 0.5 + 60.0
 	var pulse: float = 0.65 + 0.3 * sin(_time * 3.0)
-	var x: float = _center_x - half
-	while x < _center_x + half:
-		draw_line(Vector2(x, y), Vector2(minf(x + 26.0, _center_x + half), y),
-			Color(0.96, 0.73, 0.25, pulse), 4.0, true)
-		x += 42.0
-	# Runa flutuante (losango dourado com brilho).
-	var rune_pos := Vector2(_center_x + half + 6.0, y + sin(_time * 2.2) * 6.0)
-	draw_circle(rune_pos, 30.0, Color(0.96, 0.73, 0.25, 0.22 * pulse))
+	# Linha de objetivo: halo + traços dourados em marcha + núcleo claro.
+	var march: float = fmod(_time * 46.0, 44.0)
+	for layer: int in 3:
+		var width: float = [11.0, 5.5, 2.4][layer]
+		var color: Color = [Color(0.96, 0.73, 0.25, 0.10 * pulse),
+			Color(0.96, 0.73, 0.25, 0.55 * pulse),
+			Color(1.0, 0.90, 0.58, 0.95 * pulse)][layer]
+		var x: float = _center_x - half - march
+		while x < _center_x + half:
+			var seg_start: float = maxf(x, _center_x - half)
+			var seg_end: float = minf(x + 27.0, _center_x + half)
+			if seg_end > seg_start:
+				draw_line(Vector2(seg_start, y), Vector2(seg_end, y), color, width, true)
+			x += 44.0
+	# Partículas mágicas discretas flutuando ao redor da linha.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 777
+	for i: int in 22:
+		var px: float = _center_x - half + rng.randf_range(0.0, half * 2.0)
+		var py: float = y + sin(_time * 1.8 + float(i) * 1.7) * 13.0 \
+			+ rng.randf_range(-7.0, 7.0)
+		var twinkle: float = 0.3 + 0.6 * pow(0.5 + 0.5 * sin(_time * 2.6 + float(i) * 2.3), 2.0)
+		draw_circle(Vector2(px, py), 5.0, Color(0.96, 0.73, 0.25, 0.14 * twinkle))
+		draw_circle(Vector2(px, py), 2.1, Color(1.0, 0.88, 0.52, twinkle))
+	# Runa flutuante: anel girando, losango dourado, gema arcana e motes.
+	var rune_pos := Vector2(_center_x + half + 8.0, y + sin(_time * 2.2) * 6.0)
+	draw_circle(rune_pos, 42.0, Color(0.96, 0.73, 0.25, 0.10 * pulse))
+	draw_circle(rune_pos, 30.0, Color(0.96, 0.73, 0.25, 0.16 * pulse))
+	for arc_i: int in 3:
+		var start: float = _time * 0.9 + TAU * float(arc_i) / 3.0
+		draw_arc(rune_pos, 34.0, start, start + PI * 0.42, 20,
+			Color(0.96, 0.82, 0.42, 0.75 * pulse), 3.5, true)
 	draw_colored_polygon(PackedVector2Array([
-		rune_pos + Vector2(0, -26), rune_pos + Vector2(18, 0),
-		rune_pos + Vector2(0, 26), rune_pos + Vector2(-18, 0)]), Color(0.96, 0.73, 0.25))
+		rune_pos + Vector2(0, -27), rune_pos + Vector2(19, 0),
+		rune_pos + Vector2(0, 27), rune_pos + Vector2(-19, 0)]),
+		Color(0.96, 0.73, 0.25))
 	draw_colored_polygon(PackedVector2Array([
-		rune_pos + Vector2(0, -13), rune_pos + Vector2(9, 0),
-		rune_pos + Vector2(0, 13), rune_pos + Vector2(-9, 0)]), Color(0.77, 0.30, 0.94))
+		rune_pos + Vector2(0, -27), rune_pos + Vector2(19, 0),
+		rune_pos + Vector2(0, 0)]), Color(0.99, 0.84, 0.42))
+	draw_colored_polygon(PackedVector2Array([
+		rune_pos + Vector2(0, -14), rune_pos + Vector2(10, 0),
+		rune_pos + Vector2(0, 14), rune_pos + Vector2(-10, 0)]),
+		Color(0.77, 0.30, 0.94))
+	draw_circle(rune_pos + Vector2(-3, -5), 3.0, Color(1, 1, 1, 0.85))
+	for i: int in 5:
+		var ang: float = _time * 1.6 + TAU * float(i) / 5.0
+		var mote: Vector2 = rune_pos + Vector2(cos(ang) * 46.0, sin(ang) * 30.0)
+		draw_circle(mote, 2.6, Color(0.85, 0.55, 1.0, 0.8 * pulse))
 
 
 func _draw_ghost() -> void:
-	# Linha guia até a base.
-	var guide_y: float = _ghost_pos.y + 30.0
-	while guide_y < _base_top_y:
-		draw_line(Vector2(_ghost_pos.x, guide_y), Vector2(_ghost_pos.x, guide_y + 12.0),
-			Color(1, 1, 1, 0.35), 2.0, true)
-		guide_y += 24.0
-	var points := PackedVector2Array()
+	# Sombra projetada no pedestal (menor/clara quando o fantasma está alto).
+	var height_ratio: float = clampf((_base_top_y - _ghost_pos.y) / 560.0, 0.0, 1.0)
+	var bounds: Vector2 = _ghost_def.bounds_size()
+	var shadow_w: float = bounds.x * (0.62 - height_ratio * 0.22)
+	draw_set_transform(Vector2(_ghost_pos.x, _base_top_y + 9.0), 0.0, Vector2(1.0, 0.18))
+	draw_circle(Vector2.ZERO, shadow_w * 0.5,
+		Color(0.03, 0.05, 0.10, 0.42 - height_ratio * 0.20))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# Linha guia pontilhada com brilho até a base.
+	var guide_y: float = _ghost_pos.y + 34.0
+	while guide_y < _base_top_y - 6.0:
+		var fade: float = clampf((guide_y - _ghost_pos.y) / 420.0, 0.0, 1.0)
+		draw_circle(Vector2(_ghost_pos.x, guide_y), 5.5,
+			Color(0.75, 0.91, 1.0, 0.10 + fade * 0.10))
+		draw_circle(Vector2(_ghost_pos.x, guide_y), 2.4,
+			Color(1, 1, 1, 0.30 + fade * 0.35))
+		guide_y += 23.0
+	# Mesmo acabamento da peça física, translúcido, contorno pulsante.
+	var pulse: float = 0.5 + 0.5 * sin(_time * 4.2)
+	PiecePainter.draw_piece(self, _ghost_def.polygon, _ghost_material,
+		Transform2D(_ghost_rotation, _ghost_pos), 0.78, 0.0, false, false,
+		1.5 + pulse * 2.2, 7)
+	var outline := PackedVector2Array()
 	for p: Vector2 in _ghost_def.polygon:
-		points.append(_ghost_pos + p.rotated(_ghost_rotation))
-	var fill: Color = _ghost_material.fill_color
-	fill.a = 0.72
-	draw_colored_polygon(points, fill)
-	var outline: PackedVector2Array = points.duplicate()
-	outline.append(points[0])
-	draw_polyline(outline, Color.WHITE, 3.0, true)
-	draw_circle(_ghost_pos, 5.0, Color.WHITE)
+		outline.append(_ghost_pos + p.rotated(_ghost_rotation))
+	outline.append(outline[0])
+	draw_polyline(outline, Color(1, 1, 1, 0.55 + pulse * 0.40), 2.6, true)
+	# Marcador central em gema.
+	draw_colored_polygon(PackedVector2Array([
+		_ghost_pos + Vector2(0, -8), _ghost_pos + Vector2(6, 0),
+		_ghost_pos + Vector2(0, 8), _ghost_pos + Vector2(-6, 0)]),
+		Color(1, 1, 1, 0.9))
+	draw_circle(_ghost_pos, 2.2, Color(0.45, 0.80, 0.98, 0.95))
+
+
+func _draw_cast_beam() -> void:
+	var alpha: float = clampf(_cast_beam_timer / 0.6, 0.0, 1.0)
+	var from: Vector2 = _mage.staff_tip()
+	var to: Vector2 = _cast_target
+	# Feixe em camadas: halo largo, corpo de gelo e núcleo branco.
+	draw_line(from, to, Color(0.35, 0.70, 1.0, alpha * 0.22), 17.0, true)
+	draw_line(from, to, Color(0.45, 0.80, 0.98, alpha * 0.55), 9.0, true)
+	draw_line(from, to, Color(0.85, 0.97, 1.0, alpha * 0.95), 3.6, true)
+	# Flocos viajando pelo feixe.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 31337
+	for i: int in 12:
+		var t: float = fmod(rng.randf() + (0.6 - _cast_beam_timer) * 1.6, 1.0)
+		var pos: Vector2 = from.lerp(to, t) \
+			+ Vector2(rng.randf_range(-9.0, 9.0), rng.randf_range(-9.0, 9.0))
+		var r: float = rng.randf_range(2.5, 5.0)
+		for arm: int in 3:
+			var dir: Vector2 = Vector2.RIGHT.rotated(TAU * float(arm) / 3.0 + _time * 3.0)
+			draw_line(pos - dir * r, pos + dir * r,
+				Color(1, 1, 1, alpha * 0.9), 1.8, true)
+	# Explosão de gelo no alvo: anel, halo e estilhaços.
+	var burst: float = 1.0 - alpha
+	draw_circle(to, 30.0 * alpha + 10.0, Color(0.62, 0.91, 1.0, alpha * 0.35))
+	draw_arc(to, 16.0 + burst * 52.0, 0.0, TAU, 40,
+		Color(0.85, 0.97, 1.0, alpha * 0.85), 4.0, true)
+	for i: int in 8:
+		var ang: float = TAU * float(i) / 8.0 + 0.4
+		var inner: Vector2 = to + Vector2.RIGHT.rotated(ang) * (12.0 + burst * 26.0)
+		var outer: Vector2 = to + Vector2.RIGHT.rotated(ang) * (24.0 + burst * 48.0)
+		draw_line(inner, outer, Color(0.75, 0.93, 1.0, alpha * 0.9), 3.2, true)
+
+
+func _draw_impact(impact: Dictionary) -> void:
+	var age: float = float(impact["age"])
+	var pos: Vector2 = impact["pos"]
+	var strength: float = clampf(float(impact["strength"]) / 420.0, 0.35, 1.4)
+	var t: float = age / 0.45
+	var fade: float = 1.0 - t
+	# Poeirinha subindo e se espalhando.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(pos.x * 3.0 + pos.y)
+	for i: int in 9:
+		var ang: float = rng.randf_range(PI * 0.95, PI * 2.05)
+		var dist: float = (14.0 + t * 62.0 * strength) * rng.randf_range(0.55, 1.15)
+		var puff: Vector2 = pos + Vector2(cos(ang) * dist, sin(ang) * dist * 0.45) \
+			+ Vector2(0, -t * 16.0)
+		draw_circle(puff, (5.0 + t * 11.0) * strength,
+			Color(0.88, 0.84, 0.78, 0.30 * fade))
+	# Anel de choque e raios curtos proporcionais à força.
+	draw_arc(pos, (18.0 + t * 120.0) * strength, 0.0, TAU, 40,
+		Color(1, 1, 1, 0.55 * fade), 3.5, true)
+	for i: int in 6:
+		var ang: float = TAU * float(i) / 6.0 + rng.randf_range(-0.3, 0.3)
+		var inner: Vector2 = pos + Vector2.RIGHT.rotated(ang) * 12.0 * strength
+		var outer: Vector2 = pos + Vector2.RIGHT.rotated(ang) \
+			* (12.0 + t * 58.0) * strength
+		draw_line(inner, outer, Color(1.0, 0.94, 0.80, 0.7 * fade), 3.0, true)

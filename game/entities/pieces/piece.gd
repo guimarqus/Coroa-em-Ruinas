@@ -1,6 +1,6 @@
 class_name Piece
 extends RigidBody2D
-## Peça física solta. Desenho placeholder original por formas; estado por instância aqui.
+## Peça física solta. Pintura procedural via PiecePainter; estado por instância aqui.
 
 signal first_contact(piece: Piece)
 signal impacted(piece: Piece, strength: float)
@@ -92,44 +92,6 @@ func _on_body_entered(_body: Node) -> void:
 func _draw() -> void:
 	if definition == null or material_def == null:
 		return
-	var fill: Color = material_def.fill_color.lerp(Color.WHITE, _flash * 0.45)
-	draw_colored_polygon(definition.polygon, fill)
-	var outline: PackedVector2Array = definition.polygon.duplicate()
-	outline.append(definition.polygon[0])
-	draw_polyline(outline, material_def.edge_color, 5.0, true)
-	_draw_details()
-	if is_frozen or _slippery_timer > 0.0:
-		draw_colored_polygon(definition.polygon, Color(0.62, 0.91, 1.0, 0.45))
-		draw_polyline(outline, Color(0.85, 0.97, 1.0), 3.0, true)
-		_draw_snowflake(Vector2.ZERO, 17.0)
-
-
-func _draw_details() -> void:
-	var size: Vector2 = definition.bounds_size()
-	if definition.id == &"ele" or definition.id == &"triangulo":
-		draw_circle(Vector2.ZERO, 6.0, material_def.detail_color)
-		draw_circle(Vector2(-size.x * 0.22, size.y * 0.22), 4.0, material_def.detail_color)
-		return
-	if material_def.id == &"madeira":
-		for i: int in 3:
-			var y: float = -size.y * 0.28 + float(i) * size.y * 0.28
-			var half: float = size.x * 0.38
-			draw_line(Vector2(-half, y), Vector2(half, y + 3.0), material_def.detail_color, 3.0, true)
-		draw_circle(Vector2(-size.x * 0.36, 0.0), 4.0, material_def.edge_color)
-		draw_circle(Vector2(size.x * 0.36, 0.0), 4.0, material_def.edge_color)
-	else:
-		draw_polyline(PackedVector2Array([
-			Vector2(-size.x * 0.3, -size.y * 0.3), Vector2(-size.x * 0.08, -size.y * 0.05),
-			Vector2(-size.x * 0.22, size.y * 0.22)]), material_def.edge_color, 3.0, true)
-		draw_polyline(PackedVector2Array([
-			Vector2(size.x * 0.28, -size.y * 0.32), Vector2(size.x * 0.12, 0.0),
-			Vector2(size.x * 0.3, size.y * 0.3)]), material_def.edge_color, 3.0, true)
-		draw_circle(Vector2(size.x * 0.24, -size.y * 0.3), 7.0, material_def.detail_color)
-		draw_circle(Vector2(-size.x * 0.3, size.y * 0.28), 5.0, material_def.detail_color)
-
-
-func _draw_snowflake(center: Vector2, radius: float) -> void:
-	for i: int in 6:
-		var dir: Vector2 = Vector2.RIGHT.rotated(TAU * float(i) / 6.0)
-		draw_line(center - dir * radius, center + dir * radius, Color.WHITE, 3.0, true)
-	draw_circle(center, 4.0, Color.WHITE)
+	PiecePainter.draw_piece(self, definition.polygon, material_def,
+		Transform2D.IDENTITY, 1.0, _flash, is_frozen, _slippery_timer > 0.0,
+		0.0, int(get_instance_id() % 100000))
