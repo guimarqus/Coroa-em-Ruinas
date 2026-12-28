@@ -134,3 +134,95 @@ magos/biomas, rankings, contas/login e hospedagem pública ou paga.
 - **Transporte:** WebSocket (nada de ENet/UDP, que não funciona no
   navegador). Em LAN, página servida por HTTP local + `ws://IP-do-PC:8910`;
   página HTTPS exige `wss://` com certificado (fora desta prova, sem custo).
+
+## 14. Regras do MVP solo — Fase 3, Etapa B [implementado nesta etapa; números são hipóteses de playtest]
+
+Escopo desta etapa: loop solo completo (menu → seleção → mapa → fase →
+puzzle → vitória/derrota → progresso salvo), 3 fases da Floresta dos
+Cogumelos Rebeldes, 4 magos com 1 habilidade cada, 2 tipos de puzzle,
+pontuação, save versionado, áudio sintetizado e configurações.
+Multiplayer continua o da Fase 2 (2 jogadores, Mago do Gelo, fase 1);
+expandir para 4 jogadores e sincronizar as habilidades novas é a
+Etapa C. Qualidade Baixa continua o padrão (iPhone XR/Safari).
+
+### 14.1 Fases da floresta (desbloqueio sequencial)
+
+| # | Fase | Linha da runa | Pedestal | Fila | Perdas p/ derrota | Estável | Evento |
+|---|---|---:|---:|---:|---:|---:|---|
+| 1 | Clareira dos Cogumelos | 300 px | 560 px | 14 peças | 4 | 3,0 s | — (aprendizado) |
+| 2 | Bosque Elástico | 360 px | 480 px | 15 peças | 4 | 3,0 s | Peças de **cogumelo elástico** (material novo: leve, quica muito — bounce 0,55) na fila |
+| 3 | Vento na Copa | 420 px | 440 px | 16 peças | 3 | 3,5 s | **Vento leve** oscilante (período 9 s, aceleração máx. 55 px/s²) empurra peças acima de 180 px da base; direção/força no HUD |
+
+Vitória/derrota como na Fase 1 (altura + estabilidade contínua;
+derrota por peças perdidas ou fila esgotada assentada abaixo da
+linha). Vencer desbloqueia a fase seguinte e grava recorde/estrelas.
+Parâmetros vivem em Resources (`StageDefinition`), não em código.
+
+### 14.2 Pontuação e estrelas
+
+`pontos = base + peças_restantes×80 − tempo_s×2 − perdidas×150
++ bônus_puzzle_durante + bônus_entre_fases`, mínimo 0.
+Base: vitória 1000; derrota = altura alcançada (%) × 4 (máx. 400).
+Tempo conta só até encerrar a partida. Estrelas por fase (limiares no
+Resource da fase): 1★ vencer, 2★/3★ por pontuação. Recorde e
+estrelas por fase ficam no save; rejogar nunca piora o registro.
+
+### 14.3 Os quatro magos (1 habilidade cada; tecla F ou botão)
+
+Nenhum é obrigatoriamente superior: cada um resolve um problema e
+cria outro. Cooldown começa na ativação. No solo, a habilidade é uma
+**intenção genérica com o id do mago** (`ability` + `mage_id`) validada
+pela simulação — o mesmo formato que o servidor da Etapa C validará.
+
+| Mago | Habilidade | Efeito | Cooldown | Contrapartida |
+|---|---|---|---:|---|
+| Fogo | Explosão Controlada | Detona a peça solta mais alta (some da estrutura) e empurra as vizinhas num raio de 190 px para fora e para cima (impulso decrescente com a distância) | 14 s | O empurrão pode derrubar a própria torre; a peça detonada não volta |
+| Gelo | Congelar (Fase 1) | Peça solta mais alta fica fixa por 6 s | 12 s | Superfície escorregadia (atrito 0,05) durante e por 3 s após o degelo |
+| Natureza | Raízes Ligantes | Liga as duas peças soltas mais altas com uma junta física por 8 s (alcance máx. 260 px entre centros) | 16 s | Se uma cai, arrasta a outra; peças ligadas ficam amortecidas (mais lentas p/ assentar) |
+| Arcano | Teleporte de Retorno | A última peça solta (até 6 s após soltar) volta a ser a peça ativa, sem gastar a fila | 20 s | Janela curta de 6 s e cooldown longo; não funciona com peça perdida/congelada nem se já há peça ativa |
+
+### 14.4 Puzzles (arquitetura modular: definição em Resource + painel reutilizável)
+
+Runas distinguíveis por **forma + ícone + nome**, nunca só por cor:
+◆ Losango, ▲ Triângulo, ● Círculo, ■ Quadrado, ★ Estrela, ☾ Lua.
+
+- **Durante a fase — "Runas da Clareira"** (memória de sequência):
+  botão ✦ Runas no HUD, liberado ao atingir 40% da altura da runa
+  (aviso único no marco, sem abrir sozinho). No solo a construção
+  pausa enquanto o painel está aberto — ninguém é punido por pensar.
+  A sequência (3 runas na fase 1; 4 nas fases 2–3) é mostrada, o
+  jogador memoriza e reproduz tocando nas runas. Errar mostra a
+  sequência de novo, sem penalidade além do tempo. Acertar:
+  **recarrega a habilidade na hora + 300 pontos**, uma vez por partida.
+- **Entre fases — "Ordem da Floresta"** (ordenar pelo ciclo):
+  após vencer as fases 1 e 2, um enigma de ordenação (pista textual
+  do ciclo da floresta; tocar nas runas na ordem certa). Acertar dá
+  **+500 pontos de bônus** aplicados à pontuação da próxima fase
+  (guardado no save). É opcional: pular não bloqueia o desbloqueio,
+  que vem da vitória. Dificuldade inicial gentil (4–5 runas).
+
+Em multiplayer os puzzles ficam desligados nesta etapa (pausa injusta
+é proibida pelo GDD §6); a Etapa C decide o momento sincronizado.
+
+### 14.5 Save e configurações
+
+- Progresso em `user://progresso.json`, **JSON versionado (v1)** com
+  validação de tipos/faixas: mago selecionado, maior fase desbloqueada,
+  recorde/estrelas/conclusão por fase, bônus pendente e puzzles entre
+  fases feitos. Arquivo corrompido ou de versão futura → volta ao
+  padrão sem quebrar (cópia `.corrompido` preservada); campos
+  ausentes (versão antiga) são preenchidos com padrão. Nunca se
+  carrega código nem `.tres` do save.
+- Configurações em `user://configuracoes.cfg`: qualidade Baixa/Alta
+  (padrão Baixa), contador de FPS, reduzir efeitos/tremor, volumes de
+  música/efeitos/UI e mudo geral.
+
+### 14.6 Áudio
+
+Efeitos e música **originais sintetizados por script**
+(`game/audio/generate_audio.py`, sem custo nem assets de terceiros;
+registro em `ASSET_LICENSES.md`): soltar/encaixe, colisão, magia de
+cada mago, puzzle certo/errado, vitória, derrota, clique de UI e um
+loop musical simples da floresta. Canais separados (Música/Efeitos/UI)
+com volume e mudo nas configurações. Na Web, o áudio só começa após a
+primeira interação (regra do navegador).

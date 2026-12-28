@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MageDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/characters/mage_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"natureza"
+display_name = "Maga da Natureza"
+element_label = "Natureza"
+personality = "Caótica, criativa e orgânica"
+ability_name = "Raízes Ligantes"
+ability_icon = "❀"
+ability_description = "Liga as duas peças soltas mais altas com raízes por 8 s."
+drawback = "Se uma cai, arrasta a outra junto."
+cooldown_seconds = 16.0
+duration_seconds = 8.0
+effect_radius = 260.0
+effect_strength = 0.0
+color = Color(0.18, 0.52, 0.28, 1)
+texture_path = "res://entities/characters/art/maga_natureza.png"
+display_height = 244.0
+cast_tip = Vector2(56, -206)

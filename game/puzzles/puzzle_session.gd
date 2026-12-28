@@ -1,0 +1,34 @@
+class_name PuzzleSession
+extends RefCounted
+## Lógica pura de um puzzle de sequência de runas (sem cena): o painel
+## mostra/coleta toques e esta sessão decide acerto/erro/solução.
+## Errar zera o progresso da tentativa, sem outra penalidade (gentil).
+
+enum PressResult { CORRECT_STEP, WRONG, SOLVED, IGNORED }
+
+var definition: PuzzleDefinition
+var progress: int = 0
+var attempts: int = 1
+var solved: bool = false
+
+
+func _init(p_definition: PuzzleDefinition) -> void:
+	definition = p_definition
+
+
+func press(rune_id: String) -> int:
+	if solved or definition == null or definition.sequence.is_empty():
+		return PressResult.IGNORED
+	if rune_id == definition.sequence[progress]:
+		progress += 1
+		if progress >= definition.sequence.size():
+			solved = true
+			return PressResult.SOLVED
+		return PressResult.CORRECT_STEP
+	progress = 0
+	attempts += 1
+	return PressResult.WRONG
+
+
+func sequence_length() -> int:
+	return definition.sequence.size() if definition != null else 0

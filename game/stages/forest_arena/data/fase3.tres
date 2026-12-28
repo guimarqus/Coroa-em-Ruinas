@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="StageDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://stages/stage_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fase3"
+display_name = "3 · Vento na Copa"
+subtitle = "O vento empurra o topo da torre"
+description = "Linha da runa alta, pedestal estreito e vento leve oscilante no topo. Estável por 3,5 s; só 3 peças podem cair."
+base_width = 440.0
+goal_height = 420.0
+stability_seconds = 3.5
+lost_piece_limit = 3
+piece_queue = Array[String](["tabua:pedra", "bloco:madeira", "pilar:madeira", "tabua:madeira", "bloco:pedra", "ele:madeira", "triangulo:pedra", "bloco:cogumelo", "tabua:pedra", "pilar:pedra", "bloco:madeira", "ele:pedra", "tabua_longa:madeira", "bloco:pedra", "pilar:madeira", "tabua:madeira"])
+wind_max_accel = 55.0
+wind_period_seconds = 9.0
+wind_min_height = 180.0
+star2_score = 1450
+star3_score = 1800
+during_puzzle_path = "res://puzzles/data/durante_fase3.tres"
+between_puzzle_path = ""

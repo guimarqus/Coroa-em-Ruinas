@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MageDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/characters/mage_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fogo"
+display_name = "Mago do Fogo"
+element_label = "Fogo"
+personality = "Impaciente, explosivo e largo"
+ability_name = "Explosão Controlada"
+ability_icon = "✹"
+ability_description = "Detona a peça solta mais alta e empurra as vizinhas."
+drawback = "O empurrão pode derrubar a própria torre."
+cooldown_seconds = 14.0
+duration_seconds = 0.0
+effect_radius = 190.0
+effect_strength = 320.0
+color = Color(0.78, 0.26, 0.14, 1)
+texture_path = "res://entities/characters/art/mago_fogo.png"
+display_height = 228.0
+cast_tip = Vector2(72, -188)

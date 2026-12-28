@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="StageDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://stages/stage_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fase1"
+display_name = "1 · Clareira dos Cogumelos"
+subtitle = "Aprenda a empilhar sem derrubar a runa"
+description = "Pedestal largo e linha da runa baixa. Alcance a runa e segure a estrutura estável por 3 s."
+base_width = 560.0
+goal_height = 300.0
+stability_seconds = 3.0
+lost_piece_limit = 4
+piece_queue = Array[String](["tabua:madeira", "bloco:pedra", "bloco:madeira", "tabua:pedra", "ele:madeira", "pilar:madeira", "triangulo:pedra", "tabua:madeira", "bloco:pedra", "ele:pedra", "pilar:pedra", "tabua:madeira", "bloco:madeira", "tabua_longa:pedra"])
+star2_score = 1350
+star3_score = 1700
+during_puzzle_path = "res://puzzles/data/durante_fase1.tres"
+between_puzzle_path = "res://puzzles/data/entre_fase1.tres"

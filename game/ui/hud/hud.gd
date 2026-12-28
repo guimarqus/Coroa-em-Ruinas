@@ -1,11 +1,14 @@
 class_name Hud
 extends CanvasLayer
-## HUD do protótipo: painéis de pergaminho/madeira sem sobreposição e sem
-## cobrir a arena. Só emite intenções; quem decide estado é a simulação.
-## v4: update_state só toca nos controles quando o valor muda (antes o
-## texto de todos os rótulos era reatribuído a cada frame).
+## HUD da arena: painéis de pergaminho/madeira sem cobrir a construção.
+## Só emite intenções; quem decide estado é a simulação.
+## v4: update_state só toca nos controles quando o valor muda.
+## Etapa B: botão de habilidade genérico (4 magos), botão do puzzle
+## durante a fase, indicador de vento e tela de vitória/derrota com
+## pontuação e próximos passos (solo).
 
 signal intent_requested(intent: int, value: float)
+signal result_action(action: String)
 
 # Valores espelham ForestArena.Intent (evita dependência circular de tipos).
 const INTENT_MOVE_BY: int = 1
@@ -14,23 +17,30 @@ const INTENT_DROP: int = 3
 const INTENT_FREEZE: int = 4
 const INTENT_RESTART: int = 5
 const INTENT_MENU: int = 6
+const INTENT_ABILITY: int = 7
+const INTENT_PUZZLE: int = 8
 
 var _next_label: Label
 var _objective_label: Label
 var _stability_bar: ProgressBar
 var _message_panel: PanelContainer
 var _message_label: Label
-var _freeze_button: Button
+var _ability_button: Button
+var _puzzle_button: Button
 var _pieces_label: Label
 var _net_panel: PanelContainer
 var _net_label: Label
+var _result_panel: PanelContainer
+var _result_title: Label
+var _result_body: Label
+var _result_buttons: Dictionary = {}
 var _control_buttons: Array[Button] = []
 var _cache: Dictionary = {}
 var _fps_counter: FpsCounter
 
 
 func _ready() -> void:
-	# Painel esquerdo: próxima peça + contagem (largura fixa, sem invadir o centro).
+	# Painel esquerdo: próxima peça + contagem.
 	var left_panel := _make_panel(Vector2(14, 12), Vector2(352, 84))
 	var left_box := VBoxContainer.new()
 	left_box.add_theme_constant_override("separation", 2)
@@ -40,20 +50,20 @@ func _ready() -> void:
 	_pieces_label = _make_label(17, MedievalUI.INK.lightened(0.18))
 	left_box.add_child(_pieces_label)
 
-	# Painel central: objetivo + barra de estabilidade estilizada.
+	# Painel central: objetivo + barra de estabilidade.
 	var center_panel := PanelContainer.new()
 	center_panel.add_theme_stylebox_override("panel", MedievalUI.parchment_panel())
 	center_panel.anchor_left = 0.5
 	center_panel.anchor_right = 0.5
-	center_panel.offset_left = -262
-	center_panel.offset_right = 262
+	center_panel.offset_left = -300
+	center_panel.offset_right = 300
 	center_panel.offset_top = 12
 	center_panel.offset_bottom = 96
 	add_child(center_panel)
 	var center_box := VBoxContainer.new()
 	center_box.add_theme_constant_override("separation", 6)
 	center_panel.add_child(center_box)
-	_objective_label = _make_label(21)
+	_objective_label = _make_label(20)
 	_objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center_box.add_child(_objective_label)
 	_stability_bar = ProgressBar.new()
@@ -76,7 +86,7 @@ func _ready() -> void:
 	_stability_bar.add_theme_stylebox_override("fill", bar_fill)
 	center_box.add_child(_stability_bar)
 
-	# Mensagem de vitória/derrota em painel de pergaminho (oculto sem texto).
+	# Mensagem transitória (multiplayer, marcos) em pergaminho.
 	_message_panel = PanelContainer.new()
 	_message_panel.add_theme_stylebox_override("panel", MedievalUI.parchment_panel(0.98))
 	_message_panel.anchor_left = 0.5
@@ -89,7 +99,7 @@ func _ready() -> void:
 	_message_panel.offset_bottom = -128
 	_message_panel.visible = false
 	add_child(_message_panel)
-	_message_label = _make_label(34)
+	_message_label = _make_label(30)
 	_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_message_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -97,10 +107,14 @@ func _ready() -> void:
 
 	var restart := _make_button("↻ Reiniciar", Control.PRESET_TOP_RIGHT,
 		Vector2(-196, 12), Vector2(182, 58), MedievalUI.WOOD)
-	restart.pressed.connect(func() -> void: intent_requested.emit(INTENT_RESTART, 0.0))
+	restart.pressed.connect(func() -> void:
+		AudioDirector.play_ui_click()
+		intent_requested.emit(INTENT_RESTART, 0.0))
 	var menu := _make_button("⌂ Menu", Control.PRESET_TOP_RIGHT,
 		Vector2(-196, 78), Vector2(182, 52), MedievalUI.WOOD)
-	menu.pressed.connect(func() -> void: intent_requested.emit(INTENT_MENU, 0.0))
+	menu.pressed.connect(func() -> void:
+		AudioDirector.play_ui_click()
+		intent_requested.emit(INTENT_MENU, 0.0))
 
 	# Indicador multiplayer (sala/jogadores/vez/RTT), oculto no solo.
 	_net_panel = PanelContainer.new()
@@ -118,6 +132,7 @@ func _ready() -> void:
 	_net_label = _make_label(18)
 	_net_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_net_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_net_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_net_panel.add_child(_net_label)
 
 	var left := _make_button("◀", Control.PRESET_BOTTOM_LEFT, Vector2(16, -94),
@@ -130,15 +145,69 @@ func _ready() -> void:
 		Vector2(134, 78), MedievalUI.WOOD)
 	rotate.pressed.connect(func() -> void: intent_requested.emit(INTENT_ROTATE, 1.0))
 
-	_freeze_button = _make_button("❄ Congelar", Control.PRESET_BOTTOM_RIGHT,
-		Vector2(-378, -94), Vector2(184, 78), MedievalUI.ICE)
-	_freeze_button.pressed.connect(func() -> void: intent_requested.emit(INTENT_FREEZE, 0.0))
+	# Puzzle durante a fase (solo): acima dos controles de movimento.
+	_puzzle_button = _make_button("✦ Runas", Control.PRESET_BOTTOM_LEFT,
+		Vector2(16, -182), Vector2(196, 72), Color(0.50, 0.24, 0.72))
+	_puzzle_button.pressed.connect(func() -> void:
+		AudioDirector.play_ui_click()
+		intent_requested.emit(INTENT_PUZZLE, 0.0))
+	_puzzle_button.visible = false
+
+	_ability_button = _make_button("❄ Congelar", Control.PRESET_BOTTOM_RIGHT,
+		Vector2(-410, -94), Vector2(216, 78), MedievalUI.ICE)
+	_ability_button.pressed.connect(
+		func() -> void: intent_requested.emit(INTENT_ABILITY, 0.0))
 	var drop := _make_button("⬇ SOLTAR", Control.PRESET_BOTTOM_RIGHT,
 		Vector2(-182, -94), Vector2(166, 78), MedievalUI.NATURE)
 	drop.pressed.connect(func() -> void: intent_requested.emit(INTENT_DROP, 0.0))
 	_control_buttons = [left, right, rotate, drop]
+	_build_result_panel()
 	_fps_counter = FpsCounter.new()
 	add_child(_fps_counter)
+
+
+## Tela de vitória/derrota do solo: pontuação detalhada + próximos passos.
+func _build_result_panel() -> void:
+	_result_panel = PanelContainer.new()
+	_result_panel.add_theme_stylebox_override(
+		"panel", MedievalUI.parchment_panel(0.98))
+	_result_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_result_panel.offset_left = -400
+	_result_panel.offset_right = 400
+	_result_panel.offset_top = -262
+	_result_panel.offset_bottom = 262
+	_result_panel.visible = false
+	add_child(_result_panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	_result_panel.add_child(box)
+	_result_title = _make_label(42)
+	_result_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	MedievalUI.style_title(_result_title, 42)
+	box.add_child(_result_title)
+	_result_body = _make_label(22)
+	_result_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_result_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_result_body)
+	var actions: Array = [
+		["between_puzzle", "✦ Puzzle da Floresta (+500)", Color(0.50, 0.24, 0.72)],
+		["next", "▶ Próxima fase", MedievalUI.NATURE],
+		["repeat", "↻ Jogar de novo", MedievalUI.WOOD],
+		["map", "🗺 Mapa da floresta", MedievalUI.WOOD],
+		["menu", "⌂ Menu", MedievalUI.WOOD],
+	]
+	for entry: Array in actions:
+		var action: String = entry[0]
+		var button := Button.new()
+		button.text = entry[1]
+		button.custom_minimum_size = Vector2(460, 56)
+		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		MedievalUI.style_button(button, entry[2], 24)
+		button.pressed.connect(func() -> void:
+			AudioDirector.play_ui_click()
+			result_action.emit(action))
+		box.add_child(button)
+		_result_buttons[action] = button
 
 
 func update_state(state: Dictionary) -> void:
@@ -155,15 +224,36 @@ func update_state(state: Dictionary) -> void:
 		_cache["message"] = message
 		_message_label.text = message
 		_message_panel.visible = not message.is_empty()
-	var cooldown: float = float(state.get("freeze_cooldown", 0.0))
-	var freeze_text: String = "❄ %.0f s" % ceilf(cooldown) if cooldown > 0.0 else "❄ Congelar"
-	var freeze_disabled: bool = cooldown > 0.0 or not bool(state.get("can_freeze", false))
-	if _cache.get("freeze_text", "") != freeze_text:
-		_cache["freeze_text"] = freeze_text
-		_freeze_button.text = freeze_text
-	if _cache.get("freeze_disabled", null) != freeze_disabled:
-		_cache["freeze_disabled"] = freeze_disabled
-		_freeze_button.disabled = freeze_disabled
+	# Habilidade genérica do mago (compat: freeze_* da Fase 2).
+	var cooldown: float = float(state.get(
+		"ability_cooldown", state.get("freeze_cooldown", 0.0)))
+	var icon: String = str(state.get("ability_icon", "❄"))
+	var ability_name: String = str(state.get("ability_name", "Congelar"))
+	var ability_text: String = "%s %.0f s" % [icon, ceilf(cooldown)] \
+		if cooldown > 0.0 else "%s %s" % [icon, ability_name]
+	var ability_disabled: bool = cooldown > 0.0 or not bool(
+		state.get("can_ability", state.get("can_freeze", false)))
+	if _cache.get("ability_text", "") != ability_text:
+		_cache["ability_text"] = ability_text
+		_ability_button.text = ability_text
+	if _cache.get("ability_disabled", null) != ability_disabled:
+		_cache["ability_disabled"] = ability_disabled
+		_ability_button.disabled = ability_disabled
+	var ability_color: Color = state.get("ability_color", MedievalUI.ICE)
+	if _cache.get("ability_color", null) != ability_color:
+		_cache["ability_color"] = ability_color
+		MedievalUI.style_button(_ability_button, ability_color, 23)
+	# Puzzle durante a fase.
+	var show_puzzle: bool = bool(state.get("show_puzzle", false))
+	var puzzle_available: bool = bool(state.get("puzzle_available", false))
+	var puzzle_done: bool = bool(state.get("puzzle_done", false))
+	var puzzle_key: String = "%s/%s/%s" % [show_puzzle, puzzle_available, puzzle_done]
+	if _cache.get("puzzle_key", "") != puzzle_key:
+		_cache["puzzle_key"] = puzzle_key
+		_puzzle_button.visible = show_puzzle
+		_puzzle_button.disabled = not puzzle_available or puzzle_done
+		_puzzle_button.text = "✦ Runas ✔" if puzzle_done else \
+			("✦ Runas!" if puzzle_available else "✦ Runas (40%)")
 	var can_control: bool = bool(state.get("can_control", true))
 	if _cache.get("can_control", null) != can_control:
 		_cache["can_control"] = can_control
@@ -174,6 +264,26 @@ func update_state(state: Dictionary) -> void:
 		_cache["net_status"] = net_status
 		_net_label.text = net_status
 		_net_panel.visible = not net_status.is_empty()
+	_update_result(state.get("result", {}))
+
+
+func _update_result(result: Variant) -> void:
+	var has_result: bool = typeof(result) == TYPE_DICTIONARY \
+		and not (result as Dictionary).is_empty()
+	var key: String = JSON.stringify(result) if has_result else ""
+	if _cache.get("result_key", null) == key:
+		return
+	_cache["result_key"] = key
+	_result_panel.visible = has_result
+	if not has_result:
+		return
+	var data: Dictionary = result
+	_result_title.text = str(data.get("title", ""))
+	_result_body.text = str(data.get("body", ""))
+	(_result_buttons["between_puzzle"] as Button).visible = \
+		bool(data.get("show_between_puzzle", false))
+	(_result_buttons["next"] as Button).visible = \
+		bool(data.get("show_next", false))
 
 
 func _set_label(label: Label, key: String, text: String) -> void:
@@ -185,6 +295,7 @@ func _set_label(label: Label, key: String, text: String) -> void:
 func refresh_fps_visibility() -> void:
 	if _fps_counter != null:
 		_fps_counter.refresh_visibility()
+
 
 func _make_panel(pos: Vector2, size: Vector2) -> PanelContainer:
 	var panel := PanelContainer.new()

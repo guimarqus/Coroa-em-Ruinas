@@ -28,7 +28,7 @@ func _ready() -> void:
 	_sprite.texture = TEX_BACKGROUND
 	_sprite.centered = false
 	add_child(_sprite)
-	if GameSettings.is_high():
+	if GameSettings.rich_effects():
 		_fireflies = Fireflies.new()
 		_fireflies.view_size = view_size
 		add_child(_fireflies)

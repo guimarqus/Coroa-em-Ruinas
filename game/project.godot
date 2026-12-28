@@ -15,10 +15,12 @@ config/description="Puzzle de construção com física, magia e puzzles. Quatro 
 run/main_scene="res://ui/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
+config/version="0.4.0-fase3-etapa-b"
 
 [autoload]
 
 NetSessionAutoload="*res://multiplayer/net_session.gd"
+AudioDirectorAutoload="*res://audio/audio_director.gd"
 
 [display]
 

@@ -29,7 +29,7 @@ func setup(p_center_x: float, p_base_top_y: float, p_base_width: float,
 	base_top_y = p_base_top_y
 	base_width = p_base_width
 	goal_y = p_goal_y
-	_pulse = GameSettings.is_high()
+	_pulse = GameSettings.rich_effects()
 	set_process(_pulse)
 	queue_redraw()
 

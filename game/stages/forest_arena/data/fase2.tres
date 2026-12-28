@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="StageDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://stages/stage_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fase2"
+display_name = "2 · Bosque Elástico"
+subtitle = "Cogumelos rebeldes quicam — use com carinho"
+description = "Pedestal mais estreito e peças de cogumelo elástico na fila: leves e quicantes. Estável por 3 s."
+base_width = 480.0
+goal_height = 360.0
+stability_seconds = 3.0
+lost_piece_limit = 4
+piece_queue = Array[String](["tabua:madeira", "bloco:cogumelo", "bloco:pedra", "tabua:cogumelo", "pilar:madeira", "ele:madeira", "bloco:madeira", "triangulo:cogumelo", "tabua:pedra", "bloco:pedra", "pilar:cogumelo", "ele:pedra", "tabua:madeira", "bloco:cogumelo", "tabua_longa:madeira"])
+star2_score = 1400
+star3_score = 1750
+during_puzzle_path = "res://puzzles/data/durante_fase2.tres"
+between_puzzle_path = "res://puzzles/data/entre_fase2.tres"

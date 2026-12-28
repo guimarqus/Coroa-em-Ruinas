@@ -25,8 +25,11 @@ const CONNECT_TIMEOUT_SEC: float = 8.0
 const MAX_MESSAGE_BYTES: int = 8192
 const MAX_INTENTS_PER_SECOND: int = 90
 const CODE_ALPHABET: String = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+# Índices espelham ForestArena.Intent. "ability" é a intenção genérica
+# com id do mago (Etapa B); "freeze" continua aceito por compatibilidade.
 const INTENT_NAMES: Array[String] = [
-	"move_to", "move_by", "rotate", "drop", "freeze", "restart"]
+	"move_to", "move_by", "rotate", "drop", "freeze", "restart",
+	"menu", "ability", "puzzle"]
 
 var mode: int = Mode.SOLO
 var server_requested: bool = false
@@ -285,15 +288,23 @@ func _handle_intent(peer_id: int, msg: Dictionary) -> void:
 				print("[SERVIDOR] Jogador %d soltou uma peça." % (slot + 1))
 			else:
 				_server_arena.apply_intent(INTENT_NAMES.find(intent_name), value)
-		"freeze":
+		"freeze", "ability":
+			# Habilidade é do jogador fora da vez (regra da Fase 2).
+			# Etapa C: cada jogador terá seu mago; hoje o servidor só
+			# aceita a habilidade do mago da sala (Gelo).
+			var mage_id: String = str(msg.get("mage_id", "gelo"))
+			if intent_name == "ability" and mage_id != _server_arena.mage_id:
+				_reject(peer_id, intent_name,
+					"habilidade de outro mago ainda não sincronizada")
+				return
 			if both_connected and slot == _turn_slot:
 				_reject(peer_id, intent_name,
-					"Congelar é do jogador fora da vez")
+					"Habilidade é do jogador fora da vez")
 				return
-			if not _server_arena.cast_freeze():
-				_reject(peer_id, intent_name, "Congelar indisponível (recarga/sem alvo)")
+			if not _server_arena.cast_ability(mage_id):
+				_reject(peer_id, intent_name, "Habilidade indisponível (recarga/sem alvo)")
 				return
-			print("[SERVIDOR] Jogador %d usou Congelar." % (slot + 1))
+			print("[SERVIDOR] Jogador %d usou a habilidade (%s)." % [slot + 1, mage_id])
 		"restart":
 			_server_arena.restart_match()
 			_turn_slot = 0
@@ -454,6 +465,14 @@ func send_intent(intent: int, value: float) -> void:
 	_intent_seq += 1
 	_send_client_text(JSON.stringify({"type": "intent",
 		"intent": INTENT_NAMES[intent], "value": value, "seq": _intent_seq}))
+
+
+## Intenção genérica de habilidade com o id do mago (GDD §14.3).
+func send_ability(mage_id: String) -> void:
+	_intent_seq += 1
+	_send_client_text(JSON.stringify({"type": "intent",
+		"intent": "ability", "mage_id": mage_id, "value": 0.0,
+		"seq": _intent_seq}))
 
 
 ## Só para o teste de trapaça simples: envia uma mensagem crua qualquer.

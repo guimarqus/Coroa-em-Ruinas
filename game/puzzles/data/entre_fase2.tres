@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://puzzles/puzzle_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"entre_fase2"
+kind = "ordem"
+title = "O Caminho do Vento"
+instruction = "Toque nas runas na ordem do caminho. Acertar dá +500 pontos de bônus na próxima fase."
+clue = "O vento nasce no ◆ Losango da pedra, brinca com a ★ Estrela da copa, descansa no ● Círculo do lago, sobe pelo ▲ Triângulo da montanha e dorme na ☾ Lua."
+sequence = Array[String](["losango", "estrela", "circulo", "triangulo", "lua"])
+reward_points = 500

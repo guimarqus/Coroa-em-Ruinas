@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://puzzles/puzzle_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"entre_fase1"
+kind = "ordem"
+title = "A Ordem da Floresta"
+instruction = "Toque nas runas na ordem do ciclo. Acertar dá +500 pontos de bônus na próxima fase."
+clue = "O ciclo da floresta: primeiro o ● Círculo-semente dorme na terra, depois o ▲ Triângulo-broto aponta para o céu, o ■ Quadrado-cogumelo abre o chapéu e por fim a ☾ Lua guarda a clareira."
+sequence = Array[String](["circulo", "triangulo", "quadrado", "lua"])
+reward_points = 500

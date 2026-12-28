@@ -10,10 +10,12 @@ extends Node2D
 const TEXTURES: Dictionary = {
 	&"madeira": preload("res://entities/pieces/art/madeira.png"),
 	&"pedra": preload("res://entities/pieces/art/pedra.png"),
+	&"cogumelo": preload("res://entities/pieces/art/cogumelo.png"),
 }
 const TEX_ICE: Texture2D = preload("res://entities/pieces/art/gelo.png")
 const OUTLINE: Color = Color(0.23, 0.13, 0.07)
 const OUTLINE_FROZEN: Color = Color(0.62, 0.88, 1.0)
+const OUTLINE_ROOTED: Color = Color(0.24, 0.55, 0.26)
 
 var _body: Polygon2D
 var _ice_overlay: Polygon2D
@@ -74,3 +76,11 @@ func set_frozen(frozen: bool, slippery: bool = false) -> void:
 	_ice_overlay.modulate.a = 0.68 if frozen else 0.38
 	_outline.default_color = OUTLINE_FROZEN if frozen else OUTLINE
 	_outline.width = 6.0 if frozen else 5.0
+
+
+## Estado enraizado (Natureza): contorno verde grosso de raiz.
+func set_rooted(rooted: bool) -> void:
+	if _outline == null:
+		return
+	_outline.default_color = OUTLINE_ROOTED if rooted else OUTLINE
+	_outline.width = 7.0 if rooted else 5.0

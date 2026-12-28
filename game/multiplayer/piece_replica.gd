@@ -10,6 +10,7 @@ var definition: PieceDefinition
 var material_def: MaterialDefinition
 var is_frozen: bool = false
 var is_slippery: bool = false
+var is_rooted: bool = false
 
 var _visual: PieceVisual
 var _target_position: Vector2 = Vector2.ZERO
@@ -32,7 +33,8 @@ func setup(p_id: int, p_definition: PieceDefinition,
 	add_child(_visual)
 
 
-func set_target(pos: Vector2, rot: float, frozen: bool, slippery: bool) -> void:
+func set_target(pos: Vector2, rot: float, frozen: bool, slippery: bool,
+		rooted: bool = false) -> void:
 	_target_position = pos
 	_target_rotation = rot
 	if frozen != is_frozen or slippery != is_slippery:
@@ -40,6 +42,10 @@ func set_target(pos: Vector2, rot: float, frozen: bool, slippery: bool) -> void:
 		is_slippery = slippery
 		if _visual != null:
 			_visual.set_frozen(frozen, slippery and not frozen)
+	if rooted != is_rooted:
+		is_rooted = rooted
+		if _visual != null:
+			_visual.set_rooted(rooted)
 	set_process(true)
 
 

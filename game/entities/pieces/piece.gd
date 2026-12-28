@@ -8,6 +8,7 @@ signal impacted(piece: Piece, strength: float)
 var definition: PieceDefinition
 var material_def: MaterialDefinition
 var is_frozen: bool = false
+var is_rooted: bool = false
 var is_lost: bool = false
 var net_id: int = 0  # id autoritativo do servidor (Fase 2)
 
@@ -67,6 +68,16 @@ func release_freeze(ability: FreezeAbilityDefinition) -> void:
 
 func is_slippery() -> bool:
 	return is_frozen or _slippery_timer > 0.0
+
+
+## Raízes da Natureza: junta física é da arena; aqui fica o estado,
+## o visual e a contrapartida (amortecimento alto = assenta devagar).
+func set_rooted(rooted: bool) -> void:
+	is_rooted = rooted
+	linear_damp = 1.2 if rooted else 0.05
+	angular_damp = 1.6 if rooted else 0.15
+	if _visual != null:
+		_visual.set_rooted(rooted)
 
 
 func _process(delta: float) -> void:

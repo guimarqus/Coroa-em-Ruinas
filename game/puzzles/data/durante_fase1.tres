@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://puzzles/puzzle_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"durante_fase1"
+kind = "memoria"
+title = "Runas da Clareira"
+instruction = "Memorize a sequência e toque nas runas na mesma ordem. Acertar recarrega sua habilidade e dá +300 pontos."
+clue = ""
+sequence = Array[String](["losango", "circulo", "triangulo"])
+reward_points = 300

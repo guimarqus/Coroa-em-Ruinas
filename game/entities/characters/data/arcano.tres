@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MageDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/characters/mage_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"arcano"
+display_name = "Mago Arcano"
+element_label = "Arcano"
+personality = "Arrogante, rápido e dramático"
+ability_name = "Teleporte de Retorno"
+ability_icon = "✦"
+ability_description = "A última peça solta volta a ser a peça ativa (até 6 s após soltar)."
+drawback = "Janela curta e recarga longa de 20 s."
+cooldown_seconds = 20.0
+duration_seconds = 6.0
+effect_radius = 0.0
+effect_strength = 0.0
+color = Color(0.50, 0.24, 0.72, 1)
+texture_path = "res://entities/characters/art/mago_arcano.png"
+display_height = 258.0
+cast_tip = Vector2(76, -216)

@@ -14,7 +14,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	# v4: coroa estática na qualidade Baixa; brilho a 15 Hz na Alta.
-	if not GameSettings.is_high():
+	if not GameSettings.rich_effects():
 		set_process(false)
 		return
 	_time += delta

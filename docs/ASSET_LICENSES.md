@@ -63,3 +63,13 @@ fundo e fontes CC0 da v3 (GDQuest, Drummyfish, Kenney — seção acima
 fica como registro histórico), `pedra_tijolos.png`, textura de gelo do
 mago procedural e `compose_background.py`. O crédito na tela inicial
 foi atualizado para a arte v4.
+
+## Áudio e textura do cogumelo — Etapa B da Fase 3 (2026-12-28)
+
+| Item | Origem | Arquivos no repo | Uso |
+|---|---|---|---|
+| Efeitos sonoros (soltar, colisão, magia dos 4 magos, puzzle certo/errado, vitória, derrota, clique de UI) e loop musical da floresta (16 s) | **Síntese original por script** (`game/audio/generate_audio.py`: senoides, ruído filtrado e envelopes; conversão OGG Vorbis com ffmpeg). Nenhum sample ou asset de terceiros | `game/audio/sound/*.ogg` (12 arquivos, ~86 KB no total) | Canais Música/Efeitos/UI via `AudioDirector` |
+| Textura do cogumelo elástico (256×256) | Derivada da textura v4 de madeira do próprio projeto (matiz deslocado para vermelho-cogumelo + manchas creme, via Pillow) | `game/entities/pieces/art/cogumelo.png` | Peças de cogumelo das fases 2–3, mesma linguagem pintada v4 |
+
+Sem custo, sem assets pagos. A linha "Áudio | Nenhum recurso ainda" da
+tabela inicial fica como registro histórico das Fases 0–2.

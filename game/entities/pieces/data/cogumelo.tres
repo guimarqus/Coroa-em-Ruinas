@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MaterialDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/pieces/data/material_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cogumelo"
+display_name = "Cogumelo"
+density = 0.35
+friction = 0.6
+bounce = 0.55
+fill_color = Color(0.78, 0.30, 0.28, 1)
+edge_color = Color(0.45, 0.16, 0.14, 1)
+detail_color = Color(0.96, 0.88, 0.74, 1)
