@@ -11,6 +11,7 @@ const INTENT_ROTATE: int = 2
 const INTENT_DROP: int = 3
 const INTENT_FREEZE: int = 4
 const INTENT_RESTART: int = 5
+const INTENT_MENU: int = 6
 
 var _next_label: Label
 var _objective_label: Label
@@ -19,6 +20,9 @@ var _message_panel: PanelContainer
 var _message_label: Label
 var _freeze_button: Button
 var _pieces_label: Label
+var _net_panel: PanelContainer
+var _net_label: Label
+var _control_buttons: Array[Button] = []
 
 
 func _ready() -> void:
@@ -90,6 +94,27 @@ func _ready() -> void:
 	var restart := _make_button("↻ Reiniciar", Control.PRESET_TOP_RIGHT,
 		Vector2(-196, 12), Vector2(182, 58), MedievalUI.WOOD)
 	restart.pressed.connect(func() -> void: intent_requested.emit(INTENT_RESTART, 0.0))
+	var menu := _make_button("⌂ Menu", Control.PRESET_TOP_RIGHT,
+		Vector2(-196, 78), Vector2(182, 52), MedievalUI.WOOD)
+	menu.pressed.connect(func() -> void: intent_requested.emit(INTENT_MENU, 0.0))
+
+	# Indicador multiplayer (sala/jogadores/vez/RTT), oculto no solo.
+	_net_panel = PanelContainer.new()
+	_net_panel.add_theme_stylebox_override("panel", MedievalUI.parchment_panel(0.94))
+	_net_panel.anchor_left = 0.5
+	_net_panel.anchor_right = 0.5
+	_net_panel.anchor_top = 1.0
+	_net_panel.anchor_bottom = 1.0
+	_net_panel.offset_left = -262
+	_net_panel.offset_right = 262
+	_net_panel.offset_top = -64
+	_net_panel.offset_bottom = -12
+	_net_panel.visible = false
+	add_child(_net_panel)
+	_net_label = _make_label(18)
+	_net_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_net_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_net_panel.add_child(_net_label)
 
 	var left := _make_button("◀", Control.PRESET_BOTTOM_LEFT, Vector2(16, -94),
 		Vector2(86, 78), MedievalUI.WOOD)
@@ -107,6 +132,7 @@ func _ready() -> void:
 	var drop := _make_button("⬇ SOLTAR", Control.PRESET_BOTTOM_RIGHT,
 		Vector2(-182, -94), Vector2(166, 78), MedievalUI.NATURE)
 	drop.pressed.connect(func() -> void: intent_requested.emit(INTENT_DROP, 0.0))
+	_control_buttons = [left, right, rotate, drop]
 
 
 func update_state(state: Dictionary) -> void:
@@ -125,6 +151,12 @@ func update_state(state: Dictionary) -> void:
 	else:
 		_freeze_button.text = "❄ Congelar"
 		_freeze_button.disabled = not bool(state.get("can_freeze", false))
+	var can_control: bool = bool(state.get("can_control", true))
+	for button: Button in _control_buttons:
+		button.disabled = not can_control
+	var net_status: String = str(state.get("net_status", ""))
+	_net_label.text = net_status
+	_net_panel.visible = not net_status.is_empty()
 
 
 func _make_panel(pos: Vector2, size: Vector2) -> PanelContainer:

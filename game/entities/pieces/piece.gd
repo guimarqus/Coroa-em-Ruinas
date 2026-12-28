@@ -9,6 +9,7 @@ var definition: PieceDefinition
 var material_def: MaterialDefinition
 var is_frozen: bool = false
 var is_lost: bool = false
+var net_id: int = 0  # id autoritativo do servidor (Fase 2)
 
 var _has_contacted: bool = false
 var _flash: float = 0.0

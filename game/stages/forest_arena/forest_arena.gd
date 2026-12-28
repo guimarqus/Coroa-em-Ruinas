@@ -1,11 +1,14 @@
 class_name ForestArena
 extends Node2D
-## Protótipo da Fase 1: uma arena, Mago do Gelo, madeira/pedra, altura + estabilidade.
-## Entrada (teclado/mouse/toque/HUD) só produz intenções; esta simulação decide o estado.
-## Na Fase 2 o servidor autoritativo receberá as mesmas intenções (sem rede aqui).
+## Arena da Floresta: simulação + apresentação.
+## Fase 1 (SOLO): entrada produz intenções e a simulação local decide.
+## Fase 2: SERVER roda a mesma simulação sem HUD/input local e replica
+## snapshots; CLIENT não simula física — envia intenções ao servidor e
+## exibe réplicas interpoladas (multiplayer/net_session.gd, ADR-0006).
 
-enum Intent { MOVE_TO, MOVE_BY, ROTATE, DROP, FREEZE, RESTART }
+enum Intent { MOVE_TO, MOVE_BY, ROTATE, DROP, FREEZE, RESTART, MENU }
 enum Phase { PLAYING, WON, LOST }
+enum Mode { SOLO, SERVER, CLIENT }
 
 const PIECE_SCENE_PATH: String = "res://entities/pieces/piece.gd"
 const DATA_DIR: String = "res://entities/pieces/data/"
@@ -46,29 +49,62 @@ var _impacts: Array[Dictionary] = []
 var _time: float = 0.0
 var _center_x: float = 640.0
 var _base_top_y: float = 640.0
+var mode: int = Mode.SOLO
+var _next_piece_id: int = 1
+var _replicas: Dictionary = {}  # id -> PieceReplica (só CLIENT)
+var _net_state: Dictionary = {}  # último snapshot aplicado (só CLIENT)
+var _pending_move_to: float = -1.0
+var _pending_move_by: float = 0.0
+var _move_flush_timer: float = 0.0
 
 
 func _ready() -> void:
+	# Servidor pode ser iniciado direto nesta cena (-- --server --port=8910).
+	if NetSession.current.server_requested and NetSession.current.mode != NetSession.Mode.SERVER:
+		if not NetSession.current.start_server(NetSession.current.server_port):
+			get_tree().quit(1)
+			return
+	mode = NetSession.current.mode
 	var view: Vector2 = get_viewport_rect().size
-	_center_x = view.x * 0.5
-	_base_top_y = view.y - 80.0
+	if mode == Mode.SOLO:
+		_center_x = view.x * 0.5
+		_base_top_y = view.y - 80.0
+	else:
+		# Multiplayer: coordenadas autoritativas fixas do espaço de design
+		# 1280x720, independente do viewport do servidor/cliente (headless,
+		# navegador, 19,5:9). O fundo continua usando o viewport real.
+		_center_x = 640.0
+		_base_top_y = 640.0
 	_load_catalog()
-	_background = ForestBackground.new()
-	_background.view_size = view
-	_background.z_index = -10
-	add_child(_background)
+	if mode != Mode.SERVER:
+		_background = ForestBackground.new()
+		_background.view_size = view
+		_background.z_index = -10
+		add_child(_background)
 	_build_base()
-	_mage = IceMage.new()
-	_mage.position = Vector2(_center_x - rules.base_width * 0.5 - 72.0, _base_top_y + 8.0)
-	_mage.z_index = 5
-	add_child(_mage)
+	if mode != Mode.SERVER:
+		_mage = IceMage.new()
+		_mage.position = Vector2(_center_x - rules.base_width * 0.5 - 72.0, _base_top_y + 8.0)
+		_mage.z_index = 5
+		add_child(_mage)
 	_pieces_root = Node2D.new()
 	add_child(_pieces_root)
-	_hud = Hud.new()
-	_hud.intent_requested.connect(apply_intent)
-	add_child(_hud)
-	restart_match()
-	print("[Coroa em Ruínas] Protótipo Fase 1 carregado. Peças na fila: ", rules.piece_queue.size())
+	if mode != Mode.SERVER:
+		_hud = Hud.new()
+		_hud.intent_requested.connect(apply_intent)
+		add_child(_hud)
+	if mode == Mode.CLIENT:
+		NetSession.current.snapshot_received.connect(_apply_snapshot)
+		NetSession.current.disconnected.connect(_push_hud)
+		if not NetSession.current.last_snapshot.is_empty():
+			_apply_snapshot(NetSession.current.last_snapshot)
+		_push_hud()
+	else:
+		restart_match()
+		if mode == Mode.SERVER:
+			NetSession.current.register_server_arena(self)
+	print("[Coroa em Ruínas] Arena carregada (modo %s). Peças na fila: %d" % [
+		["SOLO", "SERVER", "CLIENT"][mode], rules.piece_queue.size()])
 
 
 func _load_catalog() -> void:
@@ -111,12 +147,22 @@ func restart_match() -> void:
 	_freeze_timer = 0.0
 	_last_dropped = null
 	_pending_spawn_timer = -1.0
+	_next_piece_id = 1
 	_message = ""
 	_spawn_ghost()
 	_push_hud()
 
 
 func apply_intent(intent: int, value: float) -> void:
+	if intent == Intent.MENU:
+		if mode == Mode.CLIENT:
+			NetSession.current.leave_room()
+		NetSession.current.mode = NetSession.Mode.SOLO
+		get_tree().change_scene_to_file("res://ui/main_menu/main_menu.tscn")
+		return
+	if mode == Mode.CLIENT:
+		_send_client_intent(intent, value)
+		return
 	match intent:
 		Intent.MOVE_TO:
 			if _has_ghost and _phase == Phase.PLAYING:
@@ -136,10 +182,107 @@ func apply_intent(intent: int, value: float) -> void:
 	_push_hud()
 
 
+## CLIENT: intenções vão ao servidor (com espelho local da regra de vez só
+## para não spammar; quem valida de verdade é o servidor). MOVE é limitado
+## a 20 Hz com o valor mais recente, igual à taxa de snapshots.
+func _send_client_intent(intent: int, value: float) -> void:
+	var can_control: bool = _client_can_control()
+	match intent:
+		Intent.MOVE_TO:
+			if can_control:
+				_pending_move_to = value
+		Intent.MOVE_BY:
+			if can_control:
+				_pending_move_by += value
+		Intent.ROTATE, Intent.DROP:
+			if can_control:
+				_flush_pending_move()
+				NetSession.current.send_intent(intent, value)
+		Intent.FREEZE:
+			if _client_can_freeze():
+				NetSession.current.send_intent(intent, value)
+		Intent.RESTART:
+			NetSession.current.send_intent(intent, value)
+
+
+func _flush_pending_move() -> void:
+	if _pending_move_to >= 0.0:
+		NetSession.current.send_intent(Intent.MOVE_TO, _pending_move_to)
+		_pending_move_to = -1.0
+	if _pending_move_by != 0.0:
+		NetSession.current.send_intent(Intent.MOVE_BY, _pending_move_by)
+		_pending_move_by = 0.0
+
+
+func _client_can_control() -> bool:
+	return NetSession.current.is_connected and not _net_state.is_empty() \
+		and int(_net_state.get("turn", -1)) == NetSession.current.my_slot
+
+
+func _client_players_connected() -> int:
+	var count: int = 0
+	for player: Dictionary in _net_state.get("players", []):
+		if bool(player.get("connected", false)):
+			count += 1
+	return count
+
+
+func _client_can_freeze() -> bool:
+	if not NetSession.current.is_connected or _net_state.is_empty():
+		return false
+	return not _client_can_control() or _client_players_connected() < 2
+
+
+## CLIENT: aplica o snapshot autoritativo (fantasma, réplicas, HUD, feixe).
+func _apply_snapshot(snapshot: Dictionary) -> void:
+	_net_state = snapshot
+	_phase = int(snapshot.get("phase", Phase.PLAYING)) as Phase
+	_message = str(snapshot.get("message", ""))
+	_freeze_cooldown = float(snapshot.get("freeze_cooldown", 0.0))
+	var ghost: Dictionary = snapshot.get("ghost", {})
+	if ghost.is_empty():
+		_has_ghost = false
+	else:
+		_has_ghost = true
+		_ghost_def = _definitions[str(ghost["shape"])]
+		_ghost_material = _materials[str(ghost["material"])]
+		_ghost_pos = Vector2(float(ghost["x"]), float(ghost["y"]))
+		_ghost_rotation = float(ghost["rot"])
+	var cast: Dictionary = snapshot.get("cast", {})
+	if not cast.is_empty() and float(cast.get("timer", 0.0)) > 0.05:
+		_cast_target = Vector2(float(cast["x"]), float(cast["y"]))
+		_cast_beam_timer = float(cast["timer"])
+	var seen: Dictionary = {}
+	for entry: Dictionary in snapshot.get("pieces", []):
+		var piece_id: int = int(entry["id"])
+		seen[piece_id] = true
+		var pos := Vector2(float(entry["x"]), float(entry["y"]))
+		var rot: float = float(entry["rot"])
+		if _replicas.has(piece_id):
+			(_replicas[piece_id] as PieceReplica).set_target(pos, rot,
+				bool(entry.get("frozen", false)), bool(entry.get("slippery", false)))
+		else:
+			var replica := PieceReplica.new()
+			replica.setup(piece_id, _definitions[str(entry["shape"])],
+				_materials[str(entry["material"])], pos, rot)
+			replica.set_target(pos, rot, bool(entry.get("frozen", false)),
+				bool(entry.get("slippery", false)))
+			_pieces_root.add_child(replica)
+			_replicas[piece_id] = replica
+	for piece_id: int in _replicas.keys():
+		if not seen.has(piece_id):
+			(_replicas[piece_id] as PieceReplica).queue_free()
+			_replicas.erase(piece_id)
+	queue_redraw()
+	_push_hud()
+
+
 func drop_ghost() -> Piece:
 	if not _has_ghost or _phase != Phase.PLAYING:
 		return null
 	var piece := Piece.new()
+	piece.net_id = _next_piece_id
+	_next_piece_id += 1
 	piece.setup(_ghost_def, _ghost_material)
 	piece.position = _ghost_pos
 	piece.rotation = _ghost_rotation
@@ -166,7 +309,8 @@ func cast_freeze() -> bool:
 	_freeze_cooldown = freeze_ability.cooldown_seconds
 	_cast_target = target.global_position
 	_cast_beam_timer = 0.6
-	_mage.play_cast()
+	if _mage != null:
+		_mage.play_cast()
 	_push_hud()
 	return true
 
@@ -208,18 +352,33 @@ func _on_piece_impacted(piece: Piece, strength: float) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	_background.parallax_offset = clampf((_center_x - _ghost_pos.x) * 0.04, -14.0, 14.0)
+	if _background != null:
+		_background.parallax_offset = clampf((_center_x - _ghost_pos.x) * 0.04, -14.0, 14.0)
 	_cast_beam_timer = maxf(0.0, _cast_beam_timer - delta)
 	for impact: Dictionary in _impacts:
 		impact["age"] = float(impact["age"]) + delta
 	_impacts = _impacts.filter(func(i: Dictionary) -> bool: return float(i["age"]) < 0.45)
+	if mode == Mode.CLIENT:
+		if _phase == Phase.PLAYING and _has_ghost:
+			var move: float = Input.get_axis("ui_left", "ui_right")
+			if move != 0.0:
+				apply_intent(Intent.MOVE_BY, move * KEY_MOVE_SPEED * delta)
+		_move_flush_timer += delta
+		if _move_flush_timer >= 0.05:
+			_move_flush_timer = 0.0
+			_flush_pending_move()
+		queue_redraw()
+		_push_hud()
+		return
 	if _phase == Phase.PLAYING:
-		var move: float = Input.get_axis("ui_left", "ui_right")
-		if move != 0.0 and _has_ghost:
-			apply_intent(Intent.MOVE_BY, move * KEY_MOVE_SPEED * delta)
+		if mode == Mode.SOLO:
+			var move: float = Input.get_axis("ui_left", "ui_right")
+			if move != 0.0 and _has_ghost:
+				apply_intent(Intent.MOVE_BY, move * KEY_MOVE_SPEED * delta)
 		_update_timers(delta)
-	queue_redraw()
-	_push_hud()
+	if mode != Mode.SERVER:
+		queue_redraw()
+		_push_hud()
 
 
 func _update_timers(delta: float) -> void:
@@ -238,7 +397,7 @@ func _update_timers(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _phase != Phase.PLAYING:
+	if mode == Mode.CLIENT or _phase != Phase.PLAYING:
 		return
 	_check_lost_pieces()
 	if _phase != Phase.PLAYING:
@@ -272,11 +431,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _check_lost_pieces() -> void:
-	var view_h: float = get_viewport_rect().size.y
 	for piece: Piece in _pieces.duplicate():
 		if not is_instance_valid(piece) or piece.is_lost:
 			continue
-		if piece.global_position.y > view_h + 90.0 \
+		if piece.global_position.y > _base_top_y + 170.0 \
 				or absf(piece.global_position.x - _center_x) > 720.0:
 			piece.is_lost = true
 			_lost_count += 1
@@ -296,6 +454,8 @@ func _finish(won: bool, message: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if mode == Mode.SERVER:
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key: InputEventKey = event
 		match key.keycode:
@@ -322,9 +482,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		apply_intent(Intent.MOVE_TO, (event as InputEventScreenDrag).position.x)
 
 
-func _push_hud() -> void:
-	if _hud == null:
-		return
+func _hud_state() -> Dictionary:
 	var next_text: String = "—"
 	if _has_ghost:
 		next_text = "%s de %s" % [_ghost_def.display_name, _ghost_material.display_name.to_lower()]
@@ -337,17 +495,87 @@ func _push_hud() -> void:
 	var height_ratio: float = 0.0
 	if highest != null:
 		height_ratio = clampf((_base_top_y - highest.top_y()) / rules.goal_height, 0.0, 1.0)
-	_hud.update_state({
+	return {
 		"next_piece": next_text,
 		"pieces_left": rules.piece_queue.size() - _queue_index + (1 if _has_ghost else 0),
 		"lost": _lost_count,
 		"lost_limit": rules.lost_piece_limit,
 		"objective": "Alcance a runa · estável 3 s · altura %d%%" % int(height_ratio * 100.0),
+		"height_ratio": height_ratio,
 		"stability_ratio": clampf(_stable_timer / rules.stability_seconds, 0.0, 1.0),
 		"message": _message,
 		"freeze_cooldown": _freeze_cooldown,
-		"can_freeze": _phase == Phase.PLAYING and _highest_piece() != null,
-	})
+		"can_freeze": _phase == Phase.PLAYING and _freeze_cooldown <= 0.0 \
+			and _highest_piece() != null,
+		"can_control": true,
+		"net_status": "",
+	}
+
+
+func _push_hud() -> void:
+	if _hud == null:
+		return
+	if mode == Mode.CLIENT:
+		if _net_state.is_empty():
+			_hud.update_state({"next_piece": "—", "pieces_left": 0, "lost": 0,
+				"lost_limit": rules.lost_piece_limit,
+				"objective": "Conectando à sala…", "stability_ratio": 0.0,
+				"message": "", "freeze_cooldown": 0.0, "can_freeze": false,
+				"can_control": false, "net_status": NetSession.current.status_text})
+			return
+		var state: Dictionary = (_net_state.get("hud", {}) as Dictionary).duplicate()
+		state["can_control"] = _client_can_control()
+		state["can_freeze"] = bool(state.get("can_freeze", false)) and _client_can_freeze()
+		state["net_status"] = _net_status_text()
+		_hud.update_state(state)
+		return
+	_hud.update_state(_hud_state())
+
+
+func _net_status_text() -> String:
+	if not NetSession.current.is_connected:
+		return "● Desconectado — menu e entre de novo com o código %s" % NetSession.current.room_code
+	var turn: int = int(_net_state.get("turn", 0))
+	var connected: int = _client_players_connected()
+	var rtt: float = NetSession.current.rtt_last_ms()
+	var rtt_text: String = " · RTT %.0f ms" % rtt if rtt >= 0.0 else ""
+	var waiting: String = " · aguardando J2…" if connected < 2 else ""
+	return "Sala %s · Você: J%d · Vez: J%d%s · ● %d/2%s%s" % [
+		NetSession.current.room_code, NetSession.current.my_slot + 1, turn + 1,
+		" (sua vez!)" if turn == NetSession.current.my_slot else "",
+		connected, waiting, rtt_text]
+
+
+## SERVER: estado autoritativo serializável p/ snapshot (20 Hz).
+func snapshot_state() -> Dictionary:
+	var pieces: Array[Dictionary] = []
+	for piece: Piece in _pieces:
+		if not is_instance_valid(piece) or piece.is_lost:
+			continue
+		pieces.append({
+			"id": piece.net_id, "shape": str(piece.definition.id),
+			"material": str(piece.material_def.id),
+			"x": piece.global_position.x, "y": piece.global_position.y,
+			"rot": piece.rotation,
+			"vx": piece.linear_velocity.x, "vy": piece.linear_velocity.y,
+			"av": piece.angular_velocity,
+			"frozen": piece.is_frozen, "slippery": piece.is_slippery(),
+		})
+	var ghost: Dictionary = {}
+	if _has_ghost and _phase == Phase.PLAYING:
+		ghost = {"shape": str(_ghost_def.id), "material": str(_ghost_material.id),
+			"x": _ghost_pos.x, "y": _ghost_pos.y, "rot": _ghost_rotation}
+	var cast: Dictionary = {}
+	if _cast_beam_timer > 0.0:
+		cast = {"x": _cast_target.x, "y": _cast_target.y, "timer": _cast_beam_timer}
+	return {
+		"phase": int(_phase), "message": _message, "pieces": pieces,
+		"ghost": ghost, "cast": cast, "hud": _hud_state(),
+		"lost": _lost_count, "queue_index": _queue_index,
+		"freeze_cooldown": _freeze_cooldown,
+		"stable_timer": _stable_timer, "goal_y": goal_y(),
+		"center_x": _center_x, "base_top_y": _base_top_y,
+	}
 
 
 # --- API de teste (harness headless e screenshot usam as mesmas intenções) ---
@@ -355,10 +583,20 @@ func _push_hud() -> void:
 func debug_state() -> Dictionary:
 	return {
 		"phase": int(_phase), "pieces": _pieces.size(), "lost": _lost_count,
-		"has_ghost": _has_ghost, "queue_index": _queue_index,
+		"has_ghost": _has_ghost, "queue_index": _queue_index, "mode": mode,
 		"freeze_cooldown": _freeze_cooldown, "stable_timer": _stable_timer,
 		"goal_y": goal_y(), "base_top_y": _base_top_y, "center_x": _center_x,
 	}
+
+
+## CLIENT (teste): posições atuais das réplicas interpoladas por id.
+func replica_positions() -> Dictionary:
+	var result: Dictionary = {}
+	for piece_id: int in _replicas.keys():
+		var replica: PieceReplica = _replicas[piece_id]
+		result[str(piece_id)] = [replica.position.x, replica.position.y,
+			rad_to_deg(replica.rotation)]
+	return result
 
 
 func force_spawn_next() -> void:
@@ -565,6 +803,8 @@ func _draw_ghost() -> void:
 
 
 func _draw_cast_beam() -> void:
+	if _mage == null:
+		return
 	var alpha: float = clampf(_cast_beam_timer / 0.6, 0.0, 1.0)
 	var from: Vector2 = _mage.staff_tip()
 	var to: Vector2 = _cast_target

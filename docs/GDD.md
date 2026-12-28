@@ -102,3 +102,35 @@ Definidas antes de codificar, conforme auditoria independente. Gate da Fase 0 ap
 - **Habilidade — Congelar (Mago do Gelo):** congela a **peça solta mais alta** por **6 s** (fica fixa no lugar), **cooldown de 12 s** a partir da ativação. **Contrapartida:** a superfície congelada é escorregadia (atrito quase zero) durante o efeito e por 3 s após o degelo — peças apoiadas sobre ela deslizam fácil. Estado comunicado por overlay translúcido + símbolo de floco, nunca só por cor.
 - **Controles:** desktop — mouse move, clique/Espaço solta, Q/E ou setas rotacionam/movem, F congela, R reinicia. Toque — arrastar move, botões grandes rotacionam, soltam, congelam e reiniciam.
 - Fora do protótipo: multiplayer, puzzles, campanha, outros magos/biomas/chefes, save, rankings, Party Mode, arte/áudio finais.
+
+## 13. Regras do multiplayer — Fase 2 (prova técnica, 2 jogadores) [implementado nesta fase]
+
+Autorizada pelo usuário em 2026-12-28 após o playtest solo (física aprovada;
+estética melhorada na Entrega A). O playtest com 5 pessoas continua pendente e
+não bloqueia esta prova técnica; ele segue como critério antes de conteúdo
+maior. Fora desta fase: 4 jogadores, puzzles em rede, campanha, outros
+magos/biomas, rankings, contas/login e hospedagem pública ou paga.
+
+- **Autoridade:** servidor Godot headless roda a mesma simulação da arena;
+  clientes enviam só intenções (mover/girar/soltar/congelar/reiniciar) e
+  exibem snapshots interpolados. Cliente nunca dita posição/estado.
+- **Sala:** código curto de 5 caracteres gerado ao criar; o segundo jogador
+  entra com o código. Nesta prova há **uma sala ativa por processo de
+  servidor** (limitação documentada em `MULTIPLAYER.md` e ADR-0006); novas
+  criações são recusadas enquanto a sala existe e a sala reseta quando os
+  dois jogadores saem.
+- **Modelo de controle — turnos alternados por peça:** os dois constroem a
+  **mesma estrutura**. O jogador da vez move, gira e solta a peça ativa; ao
+  nascer a próxima peça, a vez passa ao outro. O jogador fora da vez pode
+  usar **Congelar** (mesmos 6 s/cooldown 12 s/escorregadio da Fase 1). Com
+  apenas um jogador conectado, ele controla e também pode congelar.
+  Reiniciar pode ser pedido por qualquer jogador conectado e devolve a vez
+  ao Jogador 1. O servidor valida a vez: intenção fora de turno ou fora de
+  regra é ignorada/recusada, sem alterar o estado.
+- **Desconexão/reconexão:** se o jogador da vez cai, a vez transfere ao
+  outro e a partida continua; o slot fica reservado e ele pode reconectar
+  com o mesmo código enquanto o parceiro estiver na sala. Se os dois saem,
+  a sala é encerrada e o código deixa de valer.
+- **Transporte:** WebSocket (nada de ENet/UDP, que não funciona no
+  navegador). Em LAN, página servida por HTTP local + `ws://IP-do-PC:8910`;
+  página HTTPS exige `wss://` com certificado (fora desta prova, sem custo).
