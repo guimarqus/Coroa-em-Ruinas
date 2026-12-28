@@ -4,17 +4,19 @@ Puzzle de construção com física, magia e puzzles de raciocínio. Quatro magos
 
 ## Estado atual
 
-**Fase 3 — MVP: Etapa A (performance + coesão visual v4) implementada em 2026-12-28.** O usuário autorizou a Fase 3 após testar a v3 no iPhone XR ("muito lagado, inviável e injogável; sprites destoantes"). A Etapa A corrigiu as causas do lag (fundo assado em 1 sprite, visual em cache sem redesenho por frame, HUD com cache, qualidade Baixa/Alta com padrão Baixa, contador de FPS ligável no menu ou F3) e unificou a arte numa linguagem pintada original gerada por IA a partir do conceito dos magos (fundo, 4 magos como sprites — Gelo jogável, tela de seleção no menu —, peças/pedestal/UI). Draw calls no ambiente: 632→77 (arena vazia), 988→104 (estresse); `index.pck` 1,25 MB→0,71 MB. Relatório: `docs/RELATORIO_FASE_3_ETAPA_A.md`. Pendentes: FPS real e aprovação estética no iPhone XR/Safari, conteúdo do MVP (etapa seguinte: fases, puzzles, 4 magos jogáveis, multiplayer até 4), partida LAN com 2 pessoas e playtest com 5 pessoas.
-## Como jogar o protótipo
+**Fase 3 — MVP: Etapas A (performance + arte v4) e B (MVP solo) implementadas em 2026-12-28; Etapa C (multiplayer até 4 + fechamento) é a próxima.** A Etapa B entregou o loop solo completo: menu com mapa da floresta, seleção funcional dos 4 magos, 3 fases da Floresta dos Cogumelos Rebeldes (cogumelo elástico na fase 2, vento leve na fase 3), puzzles de runas durante e entre fases, os 4 magos com 1 habilidade cada (Fogo explosão, Gelo congelar, Natureza raízes, Arcano teleporte de retorno), pontuação/estrelas/recordes, save JSON versionado, áudio sintetizado original e configurações completas (qualidade Baixa padrão, FPS, reduzir efeitos, volumes/mudo). Testes: harness expandido 65/65, multiplayer 2 clientes 13/13 sessões sem regressão, performance sem regressão relevante no ambiente. Relatórios: `docs/RELATORIO_FASE_3_ETAPA_A.md` e `docs/RELATORIO_FASE_3_ETAPA_B.md`. Pendentes: FPS/toque/áudio/estética no iPhone XR/Safari real, partida LAN com 2 pessoas, playtest com 5 pessoas e a Etapa C.
 
-Objetivo: empilhe as peças até passar da linha dourada da runa e mantenha a estrutura estável por 3 segundos. Você perde se 4 peças caírem da arena ou se as 14 peças acabarem abaixo da linha.
+## Como jogar (MVP solo)
+
+No menu: escolha seu mago, abra o mapa da floresta e jogue as 3 fases em sequência. Objetivo de cada fase: empilhe as peças até passar da linha dourada da runa e mantenha a estrutura estável pelo tempo da fase (3 s; 3,5 s na fase 3). Você perde se peças demais caírem da arena ou se a fila acabar abaixo da linha. Ao atingir 40% da altura, o botão ✦ Runas libera o puzzle de memória (recompensa: recarregar a habilidade + 300 pts); vencendo, o Puzzle da Floresta dá +500 pts na fase seguinte.
 
 | Ação | Desktop | Toque |
 |---|---|---|
 | Mover a peça | Mouse ou ←/→ (A/D) | Arrastar na tela ou botões ◀ ▶ |
 | Girar | Q / E ou clique direito | Botão ⟳ Girar |
 | Soltar | Clique esquerdo ou Espaço | Botão ⬇ SOLTAR |
-| Congelar (peça mais alta, 6 s; recarga 12 s; superfície escorregadia) | F | Botão ❄ Congelar |
+| Habilidade do mago escolhido | F | Botão da habilidade (ícone + nome) |
+| Puzzle de runas (após 40% da altura) | P | Botão ✦ Runas |
 | Reiniciar | R | Botão ↻ Reiniciar |
 | Contador de FPS (para relatar desempenho) | F3 ou menu | Botão FPS no menu |
 

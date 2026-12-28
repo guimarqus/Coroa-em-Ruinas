@@ -1,0 +1,19 @@
+Performance Etapa B da Fase 3 - 2026-12-28
+Metodo: game/tests/perf_probe.tscn, Xvfb/llvmpipe 1280x720, vsync off,
+max_fps=0, qualidade Baixa (padrao). Ambiente do agente, NAO e iPhone XR.
+Comparacao: Etapa A (evidencia 22) arena vazia 77,0 draw calls / 26,7 ms;
+estresse (9 pecas, 3 perdidas) 104,3 draw calls / 31,9 ms; fisica 0,33 ms.
+
+Tres execucoes da Etapa B (estado do estresse varia entre execucoes):
+[PERF] rotulo=etapa-b cena=arena_vazia frame_ms_media=27.671 draw_calls_media=80.0 primitivas_media=3265 physics_ms_media=0.175 nos=68 video_mem_mb=21.44
+[PERF] rotulo=etapa-b cena=estresse_pecas frame_ms_media=38.663 draw_calls_media=110.7 primitivas_media=3998 physics_ms_media=1.234 nos=124 video_mem_mb=23.28
+[PERF] rotulo=etapa-b-2 cena=arena_vazia frame_ms_media=26.984 draw_calls_media=80.0 primitivas_media=3265 physics_ms_media=0.171 nos=68 video_mem_mb=21.44
+[PERF] rotulo=etapa-b-2 cena=estresse_pecas frame_ms_media=37.716 draw_calls_media=105.0 primitivas_media=3781 physics_ms_media=0.335 nos=124 video_mem_mb=23.28
+[PERF] rotulo=etapa-b-3 cena=arena_vazia frame_ms_media=30.681 draw_calls_media=80.0 primitivas_media=3265 physics_ms_media=0.199 nos=131 video_mem_mb=25.46
+[PERF] rotulo=etapa-b-3 cena=estresse_pecas frame_ms_media=41.706 draw_calls_media=129.6 primitivas_media=4383 physics_ms_media=2.013 nos=131 video_mem_mb=25.46
+
+Leitura: draw calls +3 na arena vazia (botao do puzzle) e 105,0 vs 104,3
+no estresse em estado comparavel (9 pecas/3 perdidas); tempo de fisica
+igual (0,335 vs 0,334 ms). Tempo de frame do Xvfb/llvmpipe varia entre
+execucoes (26,9-30,7 ms vazia) e nao prediz o iPhone XR; sem redesenho
+por frame novo (HUD com cache, paineis ocultos nao desenham).

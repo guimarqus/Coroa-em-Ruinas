@@ -1,6 +1,6 @@
 # Design de puzzles — especificação proporcional (pré-MVP)
 
-Regras oficiais: `GDD.md` (seção 6). Puzzles são um dos três pilares e **não** são minijogos desconectados: a solução altera a construção. Nenhum puzzle é implementado no protótipo (Fase 1); os primeiros entram no MVP (Fase 3.2: 1 durante + 1 entre fases).
+Regras oficiais: `GDD.md` (seções 6 e 14.4). Puzzles são um dos três pilares e **não** são minijogos desconectados: a solução altera a construção. Implementados na Etapa B da Fase 3 (solo): memória de runas durante a fase (recompensa ligada à construção) e ordem da floresta entre fases (bônus de pontuação), em arquitetura modular (`PuzzleDefinition` em Resource + `PuzzleSession` + painel reutilizável). Em multiplayer, o momento sincronizado é decisão da Etapa C — nunca pausa injusta.
 
 ## Puzzles durante as fases [aprovado]
 

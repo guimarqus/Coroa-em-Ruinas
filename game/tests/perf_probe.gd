@@ -18,6 +18,9 @@ func _ready() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	var arena := ForestArena.new()
+	arena.requested_stage_index = 0
+	arena.requested_mage_id = "gelo"
+	arena.progress_enabled = false
 	add_child(arena)
 	await get_tree().create_timer(0.6).timeout
 	await _measure(arena, "arena_vazia")

@@ -1,4 +1,4 @@
-# Backlog até o fim da Fase 2 — esforço, dependências, responsável e critério
+# Backlog até a Fase 3 (Etapa B) — esforço, dependências, responsável e critério
 
 Correção do gate da Fase 0 (achado A09). Origem das tarefas: `FASE_0_PLANEJAMENTO.md` seção 7 (ordem por dependência). Faixas de esforço são **estimativas grosseiras de planejamento** (horas de trabalho focado do agente, sem contar espera do usuário/playtesters), a revisar ao fim de cada fase — não são prazos prometidos. Responsável: **A** = agente (Muse), **U** = usuário, **A+U** = ambos.
 
@@ -47,3 +47,15 @@ Correção do gate da Fase 0 (achado A09). Origem das tarefas: `FASE_0_PLANEJAME
 ## Leitura das estimativas
 
 Somando as faixas: Fase 1 ≈ 43–92 h de agente + testes do usuário e playtesters; Fase 2 ≈ 34–68 h + aparelhos. São ordens de grandeza para priorizar e fatiar entregas, não compromisso de prazo. Cada etapa termina com commit coerente, testes e documentação atualizada.
+
+## Fase 3 — MVP jogável (autorizada pelo usuário em 2026-12-28 após reprovar lag/estética da v3)
+
+| # | Tarefa | Depende de | Resp. | Critério de conclusão | Estado |
+|---|---|---|---|---|---|
+| 28 | Etapa A: performance (fundo assado, cache visual, qualidade/FPS) + arte v4 coesa | 27 | A | Draw calls/frame medidos antes/depois; screenshots conferidas | ✔ feito: 988→104 draw calls no estresse (Xvfb), relatório `RELATORIO_FASE_3_ETAPA_A.md`; FPS/estética no iPhone XR pendentes do usuário |
+| 29 | Etapa B (3.1): loop solo — menu completo, seleção de mago, 3 fases da floresta, pontuação, progressão, save JSON versionado, vitória/derrota, mapa | 28 | A | Loop menu→fase→resultado→progresso salvo; testes de save/progressão/pontuação | ✔ feito: 65/65 no harness expandido; relatório `RELATORIO_FASE_3_ETAPA_B.md` |
+| 30 | Etapa B (3.2): puzzles durante (memória de runas, recompensa na construção) e entre fases (ordem do ciclo, bônus), arquitetura modular | 29 | A | Acerto/erro/recompensa/desbloqueio testados | ✔ feito (solo; em rede é da Etapa C) |
+| 31 | Etapa B (3.3): 4 magos com 1 habilidade cada (cooldown/contrapartida), intenções genéricas com id do mago | 29 | A | Efeito/cooldown/contrapartida testados; multiplayer 2 clientes sem regressão | ✔ feito: 13/13 sessões; sincronização das habilidades novas é da Etapa C |
+| 32 | Etapa B (3.5 solo): áudio sintetizado original, canais/volumes/mudo, configurações completas, créditos | 29 | A | Sons carregam/tocam; configurações persistem | ✔ feito; áudio no aparelho pendente do usuário |
+| 33 | Etapa C: multiplayer até 4 nas fases do MVP (magos por jogador, habilidades e puzzles sincronizados), medições com 4, pacotes finais e relatório da Fase 3 | 29–32 | A | Sessões 1–4 jogadores; gate da Fase 3 com o usuário | Pendente (próxima etapa) |
+| 34 | Playtests reais: loop no iPhone XR, LAN com 2 pessoas, 5 pessoas, balanceamento dos magos | 29, 33 | A+U | Relatos registrados com aparelho/iOS/FPS | Pendente do usuário |

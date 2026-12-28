@@ -1,0 +1,12 @@
+Build Web Etapa B da Fase 3 - 2026-12-28
+Export: godot --headless --path game --export-release "Web" ../builds/web/index.html (exit 0)
+HTTP local (python3 -m http.server): index.html/js/wasm/pck todos 200.
+NAO e teste de navegador nem de aparelho.
+
+index.html 5447 bytes
+index.js 279815 bytes
+index.wasm 39514754 bytes (10142423 gzip)
+index.pck 919464 bytes (829364 gzip) - Etapa A: 712952 bytes
+Crescimento do pck: audio sintetizado OGG (~86 KB), textura do cogumelo
+e os novos scripts/Resources do MVP. Testes fora do export (preset).
+Sem pacotes finais da Fase 3 nesta etapa (fechamento e da Etapa C).

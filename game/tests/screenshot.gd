@@ -92,6 +92,7 @@ func _setup_arena(scene: String, stage_index: int, mage_id: String) -> void:
 			await get_tree().create_timer(0.4).timeout
 		"victory":
 			_arena._finish(true)
+			print("[SCREENSHOT] resultado=", _arena._result)
 			await get_tree().create_timer(0.4).timeout
 		"between":
 			_arena._finish(true)

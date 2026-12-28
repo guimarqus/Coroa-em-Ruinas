@@ -1,0 +1,78 @@
+Testes Etapa B da Fase 3 - 2026-12-28 (ambiente do agente, headless/Xvfb; NAO e iPhone XR)
+
+== Harness solo expandido (game/tests/test_runner.tscn) ==
+[TESTES] PASS save: roundtrip mantém mago/progresso/bônus
+[TESTES] PASS save: bônus pendente consumido uma vez
+[TESTES] PASS save: recorde/estrelas só melhoram
+[TESTES] PASS save: corrompido volta ao padrão e preserva cópia
+[TESTES] PASS save: versão antiga migra com padrões
+[TESTES] PASS save: versão futura volta ao padrão
+[TESTES] PASS save: valores inválidos sanitizados
+[TESTES] PASS pontuação: vitória com bônus = 1930
+[TESTES] PASS pontuação: derrota nunca negativa
+[TESTES] PASS pontuação: estrelas por limiar
+[TESTES] PASS fases: 3 fases com parâmetros distintos
+[TESTES] PASS fases: fase 2 tem cogumelo elástico, fase 3 tem vento
+[TESTES] PASS material cogumelo: leve e quicante
+[TESTES] PASS magos: 4 jogáveis com cooldown/contrapartida
+[TESTES] PASS puzzle durante fase1: definição válida
+[TESTES] PASS puzzle durante fase2: definição válida
+[TESTES] PASS puzzle durante fase3: definição válida
+[TESTES] PASS puzzle entre fases: fases 1-2 têm, fase 3 não
+[TESTES] PASS configurações: qualidade/efeitos/volumes/mudo persistem
+[TESTES] PASS áudio: 3 canais e 12 sons sintetizados carregados
+[TESTES] PASS áudio: efeito toca num canal de efeitos
+[TESTES] PASS puzzle: erro zera progresso e conta tentativa
+[TESTES] PASS puzzle: sequência certa resolve
+[TESTES] PASS puzzle entre fases: recompensa de 500 e pista presente
+[TESTES] PASS spawn: fantasma inicial existe
+[TESTES] PASS mover/girar: fantasma responde
+[TESTES] PASS soltar: peça vira corpo físico
+[TESTES] PASS colisão: peça assenta sobre a base
+[TESTES] PASS materiais: pedra mais densa que madeira
+[TESTES] PASS materiais: atritos distintos
+[TESTES] PASS materiais: mesma forma, massa da pedra maior
+[TESTES] PASS empilhamento: 3 peças formam estrutura acima da base
+[TESTES] PASS habilidade: mago errado não conjura
+[TESTES] PASS habilidade gelo: congelar ativa na peça mais alta
+[TESTES] PASS habilidade gelo: cooldown iniciado
+[TESTES] PASS habilidade gelo: contrapartida escorregadia ativa
+[TESTES] PASS habilidade gelo: não recasta durante cooldown
+[TESTES] PASS habilidade gelo: degelo libera mantendo escorregadio temporário
+[TESTES] PASS vitória: altura + estabilidade vence, com pontuação
+[TESTES] PASS derrota: peças perdidas no limite encerram a partida
+[TESTES] PASS habilidade fogo: sem peça solta não conjura
+[TESTES] PASS habilidade fogo: detona a peça mais alta
+[TESTES] PASS habilidade fogo: empurrão nas vizinhas (risco real)
+[TESTES] PASS habilidade fogo: cooldown de 14 s e sem recaste
+[TESTES] PASS habilidade natureza: uma peça só não liga
+[TESTES] PASS habilidade natureza: raízes ligam as duas mais altas
+[TESTES] PASS habilidade natureza: cooldown de 16 s
+[TESTES] PASS habilidade natureza: raízes expiram e soltam as peças
+[TESTES] PASS habilidade arcano: sem peça solta não conjura
+[TESTES] PASS habilidade arcano: última peça volta a ser a ativa
+[TESTES] PASS habilidade arcano: cooldown de 20 s
+[TESTES] PASS habilidade arcano: fora da janela de 6 s não volta
+[TESTES] PASS puzzle durante: fechado antes do marco de altura
+[TESTES] PASS puzzle durante: abre no marco e pausa a construção
+[TESTES] PASS puzzle durante: erro mostra de novo; acerto recompensa
+[TESTES] PASS puzzle durante: recompensa uma vez por partida
+[TESTES] PASS puzzle entre fases: +500 guardado p/ próxima fase
+[TESTES] PASS fase 1 vencível por roteiro automatizado
+[TESTES] PASS progressão: vitória na fase 1 registra recorde
+[TESTES] PASS fase 2 vencível por roteiro automatizado
+[TESTES] PASS progressão: vitória na fase 2 registra recorde
+[TESTES] PASS fase 3 vencível por roteiro automatizado
+[TESTES] PASS progressão: vitória na fase 3 registra recorde
+[TESTES] PASS progressão: vencer desbloqueou as 3 fases em sequência
+[TESTES] PASS reinícios consecutivos: estado limpo e jogável
+[TESTES] Resultado: 65 passaram, 0 falharam
+
+== Multiplayer 2 clientes (game/tests/run_net_tests.py) ==
+sessoes 13/13 em 164.9 s
+divergencia maxima entre replicas: 0.0 px
+snapshot medio 1260 bytes a 21.1 Hz; entrada 26.0 KB/s por cliente
+servidor CPU media 2.26% de 1 nucleo, RSS medio 129 MB
+
+== Validacoes ==
+import headless: exit 0, 0 erros; check-only: 34 scripts sem SCRIPT ERROR; menu e arena isolados headless OK

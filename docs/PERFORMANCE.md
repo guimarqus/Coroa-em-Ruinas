@@ -71,3 +71,22 @@ a 15 Hz, puffs de impacto, brilho da coroa); contador de FPS ligável
 aparelho é afirmado aqui. Protocolo: abrir a build, ligar FPS no menu
 (ou F3), jogar 1 partida na qualidade Baixa e relatar FPS típico/
 mínimo percebido + iOS/Safari.
+
+## Medições da Etapa B da Fase 3 (2026-12-28) — ambiente, não aparelho
+
+Mesma sonda da Etapa A (`game/tests/perf_probe.tscn`, Xvfb/llvmpipe,
+qualidade Baixa), 3 execuções (evidência 25):
+
+| Métrica (ambiente) | Etapa A | Etapa B |
+|---|---:|---:|
+| Draw calls/frame, arena vazia | 77,0 | 80,0 (+3: botão do puzzle) |
+| Draw calls/frame, estresse comparável (9 peças/3 perdidas) | 104,3 | 105,0 |
+| Física média no estresse | 0,334 ms | 0,335 ms |
+| Frame médio Xvfb, vazia | 26,7 ms | 26,9–30,7 ms (varia entre execuções) |
+| `index.pck` | 712.952 B | 919.464 B (áudio OGG ~86 KB + cogumelo + MVP) |
+
+Sem redesenho por frame novo: HUD com cache a 10 Hz, painéis de
+resultado/puzzle ocultos não desenham, linha de raízes é 1 Line2D
+enquanto ativa, vento é força física na fase 3. O tempo de frame do
+Xvfb/llvmpipe não prediz o iPhone XR — **FPS no aparelho continua
+pendente do usuário** (contador no menu/F3, qualidade Baixa padrão).

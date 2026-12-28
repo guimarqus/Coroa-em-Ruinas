@@ -238,7 +238,7 @@ func _build_mages_screen() -> VBoxContainer:
 		card.add_child(card_box)
 		var portrait := TextureRect.new()
 		portrait.texture = load(mage.texture_path)
-		portrait.custom_minimum_size = Vector2(200, 262)
+		portrait.custom_minimum_size = Vector2(200, 206)
 		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		card_box.add_child(portrait)
@@ -257,7 +257,7 @@ func _build_mages_screen() -> VBoxContainer:
 		desc.text = mage.ability_description + "\n⚠ " + mage.drawback
 		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc.custom_minimum_size = Vector2(208, 92)
+		desc.custom_minimum_size = Vector2(208, 84)
 		MedievalUI.style_label(desc, 16, MedievalUI.INK.lightened(0.12))
 		card_box.add_child(desc)
 		var select := Button.new()
@@ -287,9 +287,20 @@ func _refresh_mage_cards() -> void:
 		var card: PanelContainer = entry["card"]
 		var button: Button = entry["button"]
 		var is_selected: bool = mage_id == selected
-		card.add_theme_stylebox_override("panel",
-			MedievalUI.wood_panel(0.96) if is_selected
-			else MedievalUI.parchment_panel(0.55))
+		if is_selected:
+			var highlight := StyleBoxFlat.new()
+			highlight.bg_color = Color(0.99, 0.92, 0.72, 0.95)
+			highlight.border_color = MedievalUI.GOLD
+			highlight.set_border_width_all(5)
+			highlight.set_corner_radius_all(16)
+			highlight.content_margin_left = 10.0
+			highlight.content_margin_right = 10.0
+			highlight.content_margin_top = 8.0
+			highlight.content_margin_bottom = 8.0
+			card.add_theme_stylebox_override("panel", highlight)
+		else:
+			card.add_theme_stylebox_override(
+				"panel", MedievalUI.parchment_panel(0.55))
 		button.text = "★ Selecionado" if is_selected else "Selecionar"
 		button.disabled = is_selected
 		MedievalUI.style_button(button,

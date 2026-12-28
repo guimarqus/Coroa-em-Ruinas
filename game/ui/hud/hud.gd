@@ -154,7 +154,7 @@ func _ready() -> void:
 	_puzzle_button.visible = false
 
 	_ability_button = _make_button("❄ Congelar", Control.PRESET_BOTTOM_RIGHT,
-		Vector2(-410, -94), Vector2(216, 78), MedievalUI.ICE)
+		Vector2(-442, -94), Vector2(248, 78), MedievalUI.ICE)
 	_ability_button.pressed.connect(
 		func() -> void: intent_requested.emit(INTENT_ABILITY, 0.0))
 	var drop := _make_button("⬇ SOLTAR", Control.PRESET_BOTTOM_RIGHT,
@@ -185,9 +185,12 @@ func _build_result_panel() -> void:
 	_result_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	MedievalUI.style_title(_result_title, 42)
 	box.add_child(_result_title)
-	_result_body = _make_label(22)
+	_result_body = _make_label(20)
+	_result_body.clip_text = false
 	_result_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_result_body.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_result_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_result_body.custom_minimum_size = Vector2(740, 96)
 	box.add_child(_result_body)
 	var actions: Array = [
 		["between_puzzle", "✦ Puzzle da Floresta (+500)", Color(0.50, 0.24, 0.72)],
@@ -242,7 +245,7 @@ func update_state(state: Dictionary) -> void:
 	var ability_color: Color = state.get("ability_color", MedievalUI.ICE)
 	if _cache.get("ability_color", null) != ability_color:
 		_cache["ability_color"] = ability_color
-		MedievalUI.style_button(_ability_button, ability_color, 23)
+		MedievalUI.style_button(_ability_button, ability_color, 21)
 	# Puzzle durante a fase.
 	var show_puzzle: bool = bool(state.get("show_puzzle", false))
 	var puzzle_available: bool = bool(state.get("puzzle_available", false))

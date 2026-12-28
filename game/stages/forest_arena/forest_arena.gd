@@ -582,9 +582,10 @@ func _sync_roots_line() -> void:
 		and is_instance_valid(_roots_pieces[1])
 	_roots_line.visible = valid
 	if valid:
-		_roots_line.points = PackedVector2Array([
-			_roots_pieces[0].global_position,
-			_roots_pieces[1].global_position])
+		var a: Vector2 = _roots_pieces[0].global_position
+		var b: Vector2 = _roots_pieces[1].global_position
+		var sag: Vector2 = (a + b) * 0.5 + Vector2(0, 22)
+		_roots_line.points = PackedVector2Array([a, sag, b])
 
 
 ## Arcano: a última peça solta (janela de 6 s) volta a ser a peça ativa.

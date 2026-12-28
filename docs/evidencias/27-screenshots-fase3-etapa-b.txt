@@ -1,0 +1,12 @@
+Screenshots Etapa B da Fase 3 - Xvfb 1280x720, conferidas visualmente
+docs/art/menu-etapa-b.png - menu completo (jogar/mapa/mago/multiplayer/config/creditos)
+docs/art/selecao-magos-etapa-b.png - selecao funcional dos 4 magos
+docs/art/mapa-floresta-etapa-b.png - mapa com 3 fases, estrelas e recordes
+docs/art/configuracoes-etapa-b.png - qualidade/FPS/efeitos/volumes/mudo
+docs/art/fase3-gameplay-etapa-b.png - fase 2 (Bosque Elastico), Natureza com raizes, pecas de cogumelo
+docs/art/puzzle-durante-etapa-b.png - puzzle de memoria durante a fase
+docs/art/puzzle-entre-fases-etapa-b.png - puzzle de ordem entre fases
+docs/art/vitoria-etapa-b.png - vitoria com pontuacao detalhada e proximos passos
+Iteracoes apos conferencia: card selecionado com contraste, botao Voltar
+visivel, corpo da vitoria exibido, nome da habilidade sem corte, textura
+do cogumelo suavizada, linha de raizes curvada, runas coloridas ao memorizar.

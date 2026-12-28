@@ -31,12 +31,12 @@ Demais materiais da visão completa (gelo, metal, cristal, cogumelo, raízes, ar
 - **Efeito [hipótese]:** congelar/estabilizar temporariamente um bloco (ou pequeno grupo) já solto, reduzindo movimento e ajudando a segurar a estrutura.
 - **Cooldown e contrapartida [hipótese]:** duração curta, cooldown visível no HUD com ícone; o gelo derrete (efeito expira) e o bloco congelado fica mais escorregadio para peças colocadas sobre ele — usar cedo demais ou no lugar errado cobra preço.
 - Limites a definir antes de codificar: alvo válido (só peças soltas?), alcance, se pode mirar durante a queda, feedback visual/sonoro de início/fim e o que acontece se a estrutura cair durante o efeito.
-- Os outros três magos e suas habilidades são visão aprovada para o MVP (Fase 3.3), não para o protótipo.
+- Os quatro magos jogáveis com 1 habilidade cada foram implementados na Etapa B da Fase 3 (números e contrapartidas no GDD §14.3).
 
 ## Estados e feedback
 
 Estados de peça (congelado, reforçado, instável) comunicados por **overlay + ícone + forma**, nunca só por cor. HUD mínimo: próxima peça, objetivo/altura, indicador de estabilidade, cooldown com ícone, reinício. Nada cobrindo a arena; áreas seguras e alvos de toque grandes no iPhone XR (19,5:9) e em 16:9/4:3.
 
-## Pontuação e eventos [planejado, fora do protótipo]
+## Pontuação e eventos [implementado na Etapa B da Fase 3]
 
-Pontuação por altura/estabilidade/tempo/combos, eventos ambientais e recordes entram do MVP em diante, com fórmula registrada no GDD quando existirem. O protótipo mede diversão, não pontos.
+Fórmula, estrelas e recordes no GDD §14.2; eventos das fases do MVP: cogumelo elástico (fase 2) e vento leve (fase 3), GDD §14.1.

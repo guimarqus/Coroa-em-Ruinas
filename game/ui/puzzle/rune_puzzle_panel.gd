@@ -105,7 +105,9 @@ func _refresh() -> void:
 				slots.append("?")
 		_sequence_label.text = "   ".join(slots)
 	for button: Button in _rune_buttons:
-		button.disabled = _showing_sequence or _session.solved
+		button.disabled = _session.solved
+		button.modulate = Color(1, 1, 1, 0.72) if _showing_sequence \
+			else Color.WHITE
 
 
 func _build() -> void:
@@ -122,8 +124,8 @@ func _build() -> void:
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.offset_left = -470
 	panel.offset_right = 470
-	panel.offset_top = -300
-	panel.offset_bottom = 300
+	panel.offset_top = -254
+	panel.offset_bottom = 254
 	_root.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)

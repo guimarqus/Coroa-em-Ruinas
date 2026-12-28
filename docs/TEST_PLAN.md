@@ -94,3 +94,15 @@ Cada fase gera `docs/RELATORIO_FASE_<N>.md` com comandos, saídas resumidas, evi
 | Regressão solo + validações + export Web/HTTP | Automatizado headless/curl | 16/16 PASS; check-only 18 scripts; HTTP 200 — evidências 15/16. **Não é teste de navegador** |
 | Desktop×iPhone XR/Safari, mobile×mobile, 2 pessoas em LAN | Dispositivo físico | **Pendente do usuário** (procedimento no README) |
 | Playtest com 5 pessoas | Playtest | **Pendente** (herdado da Fase 1) |
+
+## Resultados da Fase 3, Etapa B (2026-12-28) — medido × pendente
+
+| Item | Tipo | Resultado |
+|---|---|---|
+| Harness solo expandido (regressão Fase 1, save roundtrip/corrompido/versão antiga/futura, pontuação, catálogos, configurações/áudio, lógica de puzzle, habilidades dos 4 magos com cooldown/contrapartida, puzzle durante com pausa e recompensa, puzzle entre fases, 3 fases vencíveis por roteiro automatizado com posicionamento assistido, progressão/desbloqueio, reinícios) | Automatizado headless | **65/65 PASS**, exit 0 — `docs/evidencias/24-testes-fase3-etapa-b.txt` |
+| Multiplayer 2 clientes (regressão da Fase 2, sem mudanças de regra) | Automatizado, rede local real | **13/13 sessões**, divergência 0,0 px, snapshot médio ~1.260 B a ~21 Hz, servidor CPU média 2,26% de 1 núcleo, RSS ~129 MB — evidência 24 |
+| Import, `--check-only` nos 34 scripts, menu/arena isolados | Automatizado headless | Exit 0, sem SCRIPT ERROR — evidência 24 |
+| Sonda de performance (arena vazia/estresse, 3 execuções) | Xvfb/llvmpipe (ambiente) | Draw calls 80,0 vazia (Etapa A: 77,0; +3 do botão de puzzle) e 105,0 no estresse em estado comparável (Etapa A: 104,3); física 0,335 ms (Etapa A: 0,334 ms); frame do Xvfb varia entre execuções e **não prediz o iPhone** — evidência 25 |
+| Screenshots menu/seleção/mapa/configurações/gameplay fase 2/puzzles/vitória | Xvfb 1280×720 | Conferidas visualmente, com iterações de legibilidade — evidência 27 |
+| Export Web + HTTP local | Automatizado (curl) | HTTP 200; `index.pck` 919.464 B (Etapa A: 712.952 B), wasm 39.514.754 B — evidência 26. **Não é teste de navegador** |
+| Loop completo no iPhone XR/Safari, FPS, toque, áudio no aparelho, balanceamento dos magos com pessoas | Dispositivo físico / playtest | **Pendente do usuário** (protocolo no relatório da Etapa B) |
