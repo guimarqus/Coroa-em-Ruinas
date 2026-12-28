@@ -1,0 +1,21 @@
+Performance final da Fase 3 (MVP 0.5.0) — 2026-12-28
+Sonda game/tests/perf_probe.tscn, Xvfb/llvmpipe 1280×720, qualidade Baixa,
+3 execuções. Ambiente do agente — NÃO prediz FPS no iPhone XR.
+
+Execução 1: vazia draw_calls=80,0 frame=28,2ms física=0,145ms
+            estresse (9 peças/3 perdidas) draw_calls=107,0 física=0,367ms
+Execução 2: vazia draw_calls=80,0 frame=29,4ms física=0,159ms
+            estresse (11 peças/1 perdida) draw_calls=110,9 física=0,989ms
+Execução 3: vazia draw_calls=80,0 frame=29,1ms física=0,211ms
+            estresse (9 peças/3 perdidas) draw_calls=108,0 física=0,471ms
+Memória de vídeo: 21,3 MB (vazia) / 21,6–23,5 MB (estresse).
+
+Comparativo draw calls/frame (mesma sonda):
+- v3 (reprovada pelo usuário): 632 vazia / 988 estresse
+- Etapa A (v4):                77 vazia / 104 estresse
+- Etapa B (MVP solo):          80 vazia / 105 estresse comparável
+- Final Etapa C:               80 vazia / 107–111 estresse
+Sem regressão relevante; o multiplayer não adiciona desenho por frame
+(réplicas são sprites em cache; lobby com refresh cacheado).
+FPS real no iPhone XR/Safari: PENDENTE do usuário (contador no menu/F3,
+qualidade Baixa padrão).

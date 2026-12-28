@@ -1,0 +1,6139 @@
+{
+ "suite": "fase3",
+ "total_duration_sec": 151.4551281929016,
+ "sessions_total": 7,
+ "sessions_success": 7,
+ "server": {
+  "samples": 298,
+  "cpu_pct_avg": 3.498075238238575,
+  "cpu_pct_max": 9.990838821862011,
+  "rss_mb_avg": 134.37067428691276,
+  "rss_mb_max": 134.41015625,
+  "method": "/proc/<pid>/stat+status a cada 0,5 s (CPU% de 1 núcleo)"
+ },
+ "rtt_ms_all_clients": {
+  "avg": 24.967825679079795,
+  "min": 16.2758620689655,
+  "max": 173.014084507042,
+  "count": 20
+ },
+ "snapshot_avg_bytes": {
+  "avg": 1979.7333477157486,
+  "min": 1408.49618320611,
+  "max": 2716.22077922078,
+  "count": 20
+ },
+ "snapshot_rate_hz": {
+  "avg": 20.457069197544165,
+  "min": 13.9442231075697,
+  "max": 21.1952264663871,
+  "count": 20
+ },
+ "bytes_in_per_sec_per_client": {
+  "avg": 40536.52820926027,
+  "min": 25212.1694173792,
+  "max": 55873.858965462,
+  "count": 20
+ },
+ "bytes_out_per_sec_per_client": {
+  "avg": 76.58099906136692,
+  "min": 53.6886060847087,
+  "max": 127.330677290837,
+  "count": 20
+ },
+ "max_divergence_px": 1.7029511809781106,
+ "sessions": [
+  {
+   "label": "party-1-jogador",
+   "scenario": "party",
+   "players": 1,
+   "duration_sec": 7.388158559799194,
+   "exits": [
+    0
+   ],
+   "success": true,
+   "bots": [
+    {
+     "checks": [
+      {
+       "detail": "código=YS6FW slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=1",
+       "name": "sala cheia p/ iniciar (1)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "ocupados=1 conectados=1",
+       "name": "sala com 1 jogador(es) ocupando slots",
+       "ok": true
+      },
+      {
+       "detail": "stage=0",
+       "name": "fase da sala é a escolhida pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "meus=3 total=3 alvo=3 turnos=1",
+       "name": "cada jogador soltou suas peças em rotação",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do próprio mago em rede (gelo)",
+       "ok": true
+      }
+     ],
+     "code": "YS6FW",
+     "dropped_total": 3,
+     "duration_sec": 6.275,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 639.7,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 4.0,
+       "slot": 0.0,
+       "x": 639.7,
+       "y": 110.3
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.4,
+     "max_piece_speed": 0.0,
+     "name": "Solo",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 10.2,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Solo",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [],
+     "replicas": {
+      "1": [
+       639.799987792969,
+       622.200012207031,
+       -0.0572957822344858
+      ],
+      "2": [
+       639.700012207031,
+       562.5,
+       -0.0572957822344858
+      ],
+      "3": [
+       639.700012207031,
+       110.800003051758,
+       0.0
+      ]
+     },
+     "role": "host",
+     "scenario": "party",
+     "score_total": 0,
+     "settle_wait_sec": 1.2,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       639.8,
+       622.2,
+       -0.0572957795130823
+      ],
+      "2": [
+       639.7,
+       562.5,
+       -0.0572957795130823
+      ],
+      "3": [
+       639.7,
+       110.8,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 184945,
+      "bytes_in_per_sec": 29473.3067729084,
+      "bytes_out": 799,
+      "bytes_out_per_sec": 127.330677290837,
+      "duration_sec": 6.275,
+      "rejected_received": 0,
+      "rtt_avg_ms": 16.5454545454545,
+      "rtt_count": 11,
+      "rtt_max_ms": 17.0,
+      "rtt_min_ms": 15.0,
+      "snapshot_avg_bytes": 1408.49618320611,
+      "snapshot_rate_hz": 20.8902458621244,
+      "snapshots_received": 131
+     },
+     "success": true,
+     "turn_order": [
+      0
+     ],
+     "wind_max_abs": 0.0
+    }
+   ],
+   "divergence": {
+    "common_pieces": 3,
+    "max_replica_divergence_px": 0.0,
+    "max_replica_divergence_deg": 0.0,
+    "max_replica_vs_snapshot_px": 1.7263348764196272e-05
+   },
+   "probes": []
+  },
+  {
+   "label": "party-2-jogadores",
+   "scenario": "party",
+   "players": 2,
+   "duration_sec": 15.531662702560425,
+   "exits": [
+    0,
+    0
+   ],
+   "success": true,
+   "bots": [
+    {
+     "checks": [
+      {
+       "detail": "código=MUSRU slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=2",
+       "name": "sala cheia p/ iniciar (2)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "ocupados=2 conectados=2",
+       "name": "sala com 2 jogador(es) ocupando slots",
+       "ok": true
+      },
+      {
+       "detail": "stage=1",
+       "name": "fase da sala é a escolhida pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "meus=3 total=6 alvo=6 turnos=6",
+       "name": "cada jogador soltou suas peças em rotação",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do próprio mago em rede (fogo)",
+       "ok": true
+      }
+     ],
+     "code": "MUSRU",
+     "dropped_total": 5,
+     "duration_sec": 12.416,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 640.6,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 470.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 5.0,
+       "slot": -1.0,
+       "x": 470.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 6.0,
+       "slot": -1.0,
+       "x": 535.5,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "fogo",
+       "seq": 7.0,
+       "slot": 0.0,
+       "x": 535.5,
+       "y": 110.3
+      }
+     ],
+     "lost": 1,
+     "mage_id": "fogo",
+     "max_height_ratio": 0.731,
+     "max_piece_speed": 0.0,
+     "name": "Ana",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 11.9,
+       "host": true,
+       "mage_id": "fogo",
+       "name": "Ana",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Beto",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {
+      "active": true,
+      "attempts": 1.0,
+      "clue": "",
+      "deadline": 52.3503059999997,
+      "done": false,
+      "expired": false,
+      "kind": "memoria",
+      "length": 4.0,
+      "progress": 0.0,
+      "reward": 300.0,
+      "sequence": [
+       "estrela",
+       "circulo",
+       "quadrado",
+       "circulo"
+      ],
+      "title": "Runas do Bosque Elástico"
+     },
+     "puzzle_presses": 0,
+     "rejected": [],
+     "replicas": {
+      "1": [
+       643.400024414062,
+       622.200012207031,
+       0.0
+      ],
+      "3": [
+       631.599975585938,
+       562.400024414062,
+       0.171887340033351
+      ],
+      "4": [
+       427.299987792969,
+       622.0,
+       0.0572957822344858
+      ],
+      "5": [
+       538.5,
+       535.5,
+       46.8679487072109
+      ]
+     },
+     "role": "host",
+     "scenario": "party",
+     "score_total": 0,
+     "settle_wait_sec": 1.566,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       643.4,
+       622.2,
+       0.0
+      ],
+      "3": [
+       631.6,
+       562.4,
+       0.171887338539247
+      ],
+      "4": [
+       427.3,
+       622.0,
+       0.0572957795130823
+      ],
+      "5": [
+       538.5,
+       535.5,
+       46.8679476417013
+      ]
+     },
+     "stage_index": 1,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 454546,
+      "bytes_in_per_sec": 36609.6971649485,
+      "bytes_out": 1092,
+      "bytes_out_per_sec": 87.951030927835,
+      "duration_sec": 12.416,
+      "rejected_received": 0,
+      "rtt_avg_ms": 16.6086956521739,
+      "rtt_count": 23,
+      "rtt_max_ms": 17.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1765.84046692607,
+      "snapshot_rate_hz": 20.7321023647554,
+      "snapshots_received": 257
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "MUSRU",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=MUSRU slot=1 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "ocupados=2 conectados=2",
+       "name": "sala com 2 jogador(es) ocupando slots",
+       "ok": true
+      },
+      {
+       "detail": "stage=1",
+       "name": "fase da sala é a escolhida pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "meus=3 total=6 alvo=6 turnos=6",
+       "name": "cada jogador soltou suas peças em rotação",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do próprio mago em rede (gelo)",
+       "ok": true
+      }
+     ],
+     "code": "MUSRU",
+     "dropped_total": 5,
+     "duration_sec": 13.547,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 640.6,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 470.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 5.0,
+       "slot": -1.0,
+       "x": 470.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 6.0,
+       "slot": -1.0,
+       "x": 535.5,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "fogo",
+       "seq": 7.0,
+       "slot": 0.0,
+       "x": 535.5,
+       "y": 110.3
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 8.0,
+       "slot": 1.0,
+       "x": 538.5,
+       "y": 535.5
+      }
+     ],
+     "lost": 1,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.731,
+     "max_piece_speed": 0.0,
+     "name": "Beto",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": false,
+       "cooldown": 9.9,
+       "host": false,
+       "mage_id": "fogo",
+       "name": "Ana",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 10.2,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Beto",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {
+      "active": true,
+      "attempts": 1.0,
+      "clue": "",
+      "deadline": 50.4003839999996,
+      "done": false,
+      "expired": false,
+      "kind": "memoria",
+      "length": 4.0,
+      "progress": 0.0,
+      "reward": 300.0,
+      "sequence": [
+       "estrela",
+       "circulo",
+       "quadrado",
+       "circulo"
+      ],
+      "title": "Runas do Bosque Elástico"
+     },
+     "puzzle_presses": 0,
+     "rejected": [],
+     "replicas": {
+      "1": [
+       643.400024414062,
+       622.200012207031,
+       0.0
+      ],
+      "3": [
+       631.599975585938,
+       562.400024414062,
+       0.171887340033351
+      ],
+      "4": [
+       427.299987792969,
+       622.0,
+       0.0572957822344858
+      ],
+      "5": [
+       538.5,
+       535.5,
+       46.8679487072109
+      ]
+     },
+     "role": "guest",
+     "scenario": "party",
+     "score_total": 0,
+     "settle_wait_sec": 1.2,
+     "settled": true,
+     "slot": 1,
+     "snapshot_pieces": {
+      "1": [
+       643.4,
+       622.2,
+       0.0
+      ],
+      "3": [
+       631.6,
+       562.4,
+       0.171887338539247
+      ],
+      "4": [
+       427.3,
+       622.0,
+       0.0572957795130823
+      ],
+      "5": [
+       538.5,
+       535.5,
+       46.8679476417013
+      ]
+     },
+     "stage_index": 1,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 543862,
+      "bytes_in_per_sec": 40146.3054550823,
+      "bytes_out": 1096,
+      "bytes_out_per_sec": 80.9035210747767,
+      "duration_sec": 13.547,
+      "rejected_received": 0,
+      "rtt_avg_ms": 17.08,
+      "rtt_count": 25,
+      "rtt_max_ms": 32.0,
+      "rtt_min_ms": 15.0,
+      "snapshot_avg_bytes": 1932.69039145907,
+      "snapshot_rate_hz": 20.7745956373349,
+      "snapshots_received": 281
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    }
+   ],
+   "divergence": {
+    "common_pieces": 4,
+    "max_replica_divergence_px": 0.0,
+    "max_replica_divergence_deg": 0.0,
+    "max_replica_vs_snapshot_px": 3.4526697689170015e-05
+   },
+   "probes": []
+  },
+  {
+   "label": "party-3-jogadores",
+   "scenario": "party",
+   "players": 3,
+   "duration_sec": 16.74222731590271,
+   "exits": [
+    0,
+    0,
+    0
+   ],
+   "success": true,
+   "bots": [
+    {
+     "checks": [
+      {
+       "detail": "código=AEW7N slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=3",
+       "name": "sala cheia p/ iniciar (3)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "ocupados=3 conectados=3",
+       "name": "sala com 3 jogador(es) ocupando slots",
+       "ok": true
+      },
+      {
+       "detail": "stage=2",
+       "name": "fase da sala é a escolhida pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "meus=2 total=6 alvo=6 turnos=6",
+       "name": "cada jogador soltou suas peças em rotação",
+       "ok": true
+      },
+      {
+       "detail": "ordem=[0, 1, 2, 0, 1, 2]",
+       "name": "ordem de turnos observada começa em rotação",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do próprio mago em rede (fogo)",
+       "ok": true
+      }
+     ],
+     "code": "AEW7N",
+     "dropped_total": 5,
+     "duration_sec": 13.712,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 663.1,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 683.6,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 678.8,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 5.0,
+       "slot": -1.0,
+       "x": 649.2,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 6.0,
+       "slot": -1.0,
+       "x": 590.6,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "fogo",
+       "seq": 7.0,
+       "slot": 0.0,
+       "x": 590.6,
+       "y": 110.3
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 8.0,
+       "slot": 1.0,
+       "x": 634.3,
+       "y": 418.2
+      }
+     ],
+     "lost": 0,
+     "mage_id": "fogo",
+     "max_height_ratio": 0.955,
+     "max_piece_speed": 0.0,
+     "name": "Ana",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 11.4,
+       "host": true,
+       "mage_id": "fogo",
+       "name": "Ana",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": false,
+       "cooldown": 9.4,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Beto",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "natureza",
+       "name": "Cris",
+       "occupied": true,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {
+      "active": true,
+      "attempts": 1.0,
+      "clue": "",
+      "deadline": 53.8002479999997,
+      "done": false,
+      "expired": false,
+      "kind": "memoria",
+      "length": 4.0,
+      "progress": 0.0,
+      "reward": 300.0,
+      "sequence": [
+       "lua",
+       "triangulo",
+       "estrela",
+       "losango"
+      ],
+      "title": "Runas do Vento na Copa"
+     },
+     "puzzle_presses": 0,
+     "rejected": [],
+     "replicas": {
+      "1": [
+       663.099975585938,
+       622.299987792969,
+       0.0
+      ],
+      "2": [
+       683.299987792969,
+       562.5,
+       0.114591564468972
+      ],
+      "3": [
+       682.099975585938,
+       445.5,
+       0.114591564468972
+      ],
+      "4": [
+       633.299987792969,
+       422.899993896484,
+       -93.9077859550742
+      ],
+      "5": [
+       487.600006103516,
+       598.200012207031,
+       -179.908753681645
+      ]
+     },
+     "role": "host",
+     "scenario": "party",
+     "score_total": 0,
+     "settle_wait_sec": 2.033,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       663.1,
+       622.3,
+       0.0
+      ],
+      "2": [
+       683.3,
+       562.5,
+       0.114591559026165
+      ],
+      "3": [
+       682.1,
+       445.5,
+       0.114591559026165
+      ],
+      "4": [
+       633.3,
+       422.9,
+       -93.9077826219419
+      ],
+      "5": [
+       487.6,
+       598.2,
+       -179.908747671078
+      ]
+     },
+     "stage_index": 2,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 500416,
+      "bytes_in_per_sec": 36494.7491248541,
+      "bytes_out": 1007,
+      "bytes_out_per_sec": 73.4393232205368,
+      "duration_sec": 13.712,
+      "rejected_received": 0,
+      "rtt_avg_ms": 16.5,
+      "rtt_count": 24,
+      "rtt_max_ms": 17.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1753.21052631579,
+      "snapshot_rate_hz": 20.8593463092178,
+      "snapshots_received": 285
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      2,
+      0,
+      1,
+      2
+     ],
+     "wind_max_abs": 55.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "AEW7N",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=AEW7N slot=1 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "ocupados=3 conectados=3",
+       "name": "sala com 3 jogador(es) ocupando slots",
+       "ok": true
+      },
+      {
+       "detail": "stage=2",
+       "name": "fase da sala é a escolhida pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "meus=2 total=6 alvo=6 turnos=6",
+       "name": "cada jogador soltou suas peças em rotação",
+       "ok": true
+      },
+      {
+       "detail": "ordem=[0, 1, 2, 0, 1, 2]",
+       "name": "ordem de turnos observada começa em rotação",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do próprio mago em rede (gelo)",
+       "ok": true
+      }
+     ],
+     "code": "AEW7N",
+     "dropped_total": 5,
+     "duration_sec": 12.805,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 663.1,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 683.6,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 678.8,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 5.0,
+       "slot": -1.0,
+       "x": 649.2,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 6.0,
+       "slot": -1.0,
+       "x": 590.6,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "fogo",
+       "seq": 7.0,
+       "slot": 0.0,
+       "x": 590.6,
+       "y": 110.3
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 8.0,
+       "slot": 1.0,
+       "x": 634.3,
+       "y": 418.2
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.955,
+     "max_piece_speed": 0.0,
+     "name": "Beto",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 11.4,
+       "host": true,
+       "mage_id": "fogo",
+       "name": "Ana",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 9.4,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Beto",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "natureza",
+       "name": "Cris",
+       "occupied": true,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {
+      "active": true,
+      "attempts": 1.0,
+      "clue": "",
+      "deadline": 53.8169139999997,
+      "done": false,
+      "expired": false,
+      "kind": "memoria",
+      "length": 4.0,
+      "progress": 0.0,
+      "reward": 300.0,
+      "sequence": [
+       "lua",
+       "triangulo",
+       "estrela",
+       "losango"
+      ],
+      "title": "Runas do Vento na Copa"
+     },
+     "puzzle_presses": 0,
+     "rejected": [],
+     "replicas": {
+      "1": [
+       663.099975585938,
+       622.299987792969,
+       0.0
+      ],
+      "2": [
+       683.299987792969,
+       562.5,
+       0.114591564468972
+      ],
+      "3": [
+       682.099975585938,
+       445.5,
+       0.114591564468972
+      ],
+      "4": [
+       633.299987792969,
+       422.899993896484,
+       -93.9077859550742
+      ],
+      "5": [
+       487.600006103516,
+       598.200012207031,
+       -179.908753681645
+      ]
+     },
+     "role": "guest",
+     "scenario": "party",
+     "score_total": 0,
+     "settle_wait_sec": 2.033,
+     "settled": true,
+     "slot": 1,
+     "snapshot_pieces": {
+      "1": [
+       663.1,
+       622.3,
+       0.0
+      ],
+      "2": [
+       683.3,
+       562.5,
+       0.114591559026165
+      ],
+      "3": [
+       682.1,
+       445.5,
+       0.114591559026165
+      ],
+      "4": [
+       633.3,
+       422.9,
+       -93.9077826219419
+      ],
+      "5": [
+       487.6,
+       598.2,
+       -179.908747671078
+      ]
+     },
+     "stage_index": 2,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 486844,
+      "bytes_in_per_sec": 38022.8053733208,
+      "bytes_out": 936,
+      "bytes_out_per_sec": 73.1021555763824,
+      "duration_sec": 12.804,
+      "rejected_received": 0,
+      "rtt_avg_ms": 17.2173913043478,
+      "rtt_count": 23,
+      "rtt_max_ms": 32.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1820.66292134831,
+      "snapshot_rate_hz": 20.8300704776821,
+      "snapshots_received": 267
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      2,
+      0,
+      1,
+      2
+     ],
+     "wind_max_abs": 55.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "AEW7N",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=AEW7N slot=2 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "ocupados=3 conectados=3",
+       "name": "sala com 3 jogador(es) ocupando slots",
+       "ok": true
+      },
+      {
+       "detail": "stage=2",
+       "name": "fase da sala é a escolhida pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "meus=2 total=6 alvo=6 turnos=6",
+       "name": "cada jogador soltou suas peças em rotação",
+       "ok": true
+      },
+      {
+       "detail": "ordem=[0, 1, 2, 0, 1, 2]",
+       "name": "ordem de turnos observada começa em rotação",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do próprio mago em rede (natureza)",
+       "ok": true
+      }
+     ],
+     "code": "AEW7N",
+     "dropped_total": 5,
+     "duration_sec": 14.081,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 663.1,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 683.6,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 678.8,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 5.0,
+       "slot": -1.0,
+       "x": 649.2,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 6.0,
+       "slot": -1.0,
+       "x": 590.6,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "fogo",
+       "seq": 7.0,
+       "slot": 0.0,
+       "x": 590.6,
+       "y": 110.3
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 8.0,
+       "slot": 1.0,
+       "x": 634.3,
+       "y": 418.2
+      },
+      {
+       "kind": "cast",
+       "mage_id": "natureza",
+       "seq": 9.0,
+       "slot": 2.0,
+       "x": 657.7,
+       "y": 434.2
+      }
+     ],
+     "lost": 0,
+     "mage_id": "natureza",
+     "max_height_ratio": 0.955,
+     "max_piece_speed": 0.0,
+     "name": "Cris",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": false,
+       "cooldown": 9.4,
+       "host": false,
+       "mage_id": "fogo",
+       "name": "Ana",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": false,
+       "cooldown": 7.4,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Beto",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": true,
+       "cooldown": 14.2,
+       "host": true,
+       "mage_id": "natureza",
+       "name": "Cris",
+       "occupied": true,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {
+      "active": true,
+      "attempts": 1.0,
+      "clue": "",
+      "deadline": 51.8669919999996,
+      "done": false,
+      "expired": false,
+      "kind": "memoria",
+      "length": 4.0,
+      "progress": 0.0,
+      "reward": 300.0,
+      "sequence": [
+       "lua",
+       "triangulo",
+       "estrela",
+       "losango"
+      ],
+      "title": "Runas do Vento na Copa"
+     },
+     "puzzle_presses": 0,
+     "rejected": [],
+     "replicas": {
+      "1": [
+       663.099975585938,
+       622.299987792969,
+       0.0
+      ],
+      "2": [
+       683.299987792969,
+       562.5,
+       0.114591564468972
+      ],
+      "3": [
+       682.099975585938,
+       445.5,
+       0.114591564468972
+      ],
+      "4": [
+       633.299987792969,
+       422.899993896484,
+       -93.9077859550742
+      ],
+      "5": [
+       487.600006103516,
+       598.200012207031,
+       -179.908753681645
+      ]
+     },
+     "role": "p3",
+     "scenario": "party",
+     "score_total": 0,
+     "settle_wait_sec": 1.2,
+     "settled": true,
+     "slot": 2,
+     "snapshot_pieces": {
+      "1": [
+       663.1,
+       622.3,
+       0.0
+      ],
+      "2": [
+       683.3,
+       562.5,
+       0.114591559026165
+      ],
+      "3": [
+       682.1,
+       445.5,
+       0.114591559026165
+      ],
+      "4": [
+       633.3,
+       422.9,
+       -93.9077826219419
+      ],
+      "5": [
+       487.6,
+       598.2,
+       -179.908747671078
+      ]
+     },
+     "stage_index": 2,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 588302,
+      "bytes_in_per_sec": 41782.8125,
+      "bytes_out": 994,
+      "bytes_out_per_sec": 70.5965909090909,
+      "duration_sec": 14.08,
+      "rejected_received": 0,
+      "rtt_avg_ms": 18.12,
+      "rtt_count": 25,
+      "rtt_max_ms": 56.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1998.37074829932,
+      "snapshot_rate_hz": 20.9121404610663,
+      "snapshots_received": 294
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      2,
+      0,
+      1,
+      2
+     ],
+     "wind_max_abs": 55.0
+    }
+   ],
+   "divergence": {
+    "common_pieces": 5,
+    "max_replica_divergence_px": 0.0,
+    "max_replica_divergence_deg": 0.0,
+    "max_replica_vs_snapshot_px": 2.7295751170041234e-05
+   },
+   "probes": []
+  },
+  {
+   "label": "entrada-rapida",
+   "scenario": "quick",
+   "players": 2,
+   "duration_sec": 16.38887333869934,
+   "exits": [
+    0,
+    0
+   ],
+   "success": true,
+   "bots": [
+    {
+     "checks": [
+      {
+       "detail": "código=VKFFQ slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=2",
+       "name": "sala cheia p/ iniciar (2)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "ocupados=2 conectados=2",
+       "name": "sala com 2 jogador(es) ocupando slots",
+       "ok": true
+      },
+      {
+       "detail": "stage=0",
+       "name": "fase da sala é a escolhida pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "meus=2 total=4 alvo=4 turnos=4",
+       "name": "cada jogador soltou suas peças em rotação",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do próprio mago em rede (natureza)",
+       "ok": true
+      }
+     ],
+     "code": "VKFFQ",
+     "dropped_total": 4,
+     "duration_sec": 15.366,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 639.7,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 639.9,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "arcano",
+       "seq": 5.0,
+       "slot": 1.0,
+       "x": 636.6,
+       "y": 418.8
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 6.0,
+       "slot": -1.0,
+       "x": 638.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "natureza",
+       "seq": 7.0,
+       "slot": 0.0,
+       "x": 636.5,
+       "y": 448.4
+      }
+     ],
+     "lost": 0,
+     "mage_id": "natureza",
+     "max_height_ratio": 0.803,
+     "max_piece_speed": 0.5,
+     "name": "Ana",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 14.2,
+       "host": true,
+       "mage_id": "natureza",
+       "name": "Ana",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": false,
+       "cooldown": 13.0,
+       "host": false,
+       "mage_id": "arcano",
+       "name": "Beto",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {
+      "active": true,
+      "attempts": 1.0,
+      "clue": "",
+      "deadline": 50.9836939999996,
+      "done": false,
+      "expired": false,
+      "kind": "memoria",
+      "length": 3.0,
+      "progress": 0.0,
+      "reward": 300.0,
+      "sequence": [
+       "losango",
+       "circulo",
+       "triangulo"
+      ],
+      "title": "Runas da Clareira"
+     },
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "ability",
+       "reason": "Habilidade indisponível (recarga/sem alvo)"
+      },
+      {
+       "intent": "ability",
+       "reason": "Habilidade indisponível (recarga/sem alvo)"
+      }
+     ],
+     "replicas": {
+      "1": [
+       639.799987792969,
+       622.200012207031,
+       0.0
+      ],
+      "2": [
+       639.0,
+       562.299987792969,
+       0.0
+      ],
+      "3": [
+       636.299987792969,
+       478.299987792969,
+       0.229183128937943
+      ],
+      "5": [
+       636.799987792969,
+       418.600006103516,
+       0.401070468971294
+      ]
+     },
+     "role": "host",
+     "scenario": "quick",
+     "score_total": 0,
+     "settle_wait_sec": 1.2,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       639.8,
+       622.2,
+       0.0
+      ],
+      "2": [
+       639.0,
+       562.3,
+       0.0
+      ],
+      "3": [
+       636.3,
+       478.3,
+       0.229183118052329
+      ],
+      "5": [
+       636.8,
+       418.6,
+       0.401070456591576
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 589259,
+      "bytes_in_per_sec": 38348.2363660029,
+      "bytes_out": 1404,
+      "bytes_out_per_sec": 91.3705583756345,
+      "duration_sec": 15.366,
+      "rejected_received": 2,
+      "rtt_avg_ms": 16.2758620689655,
+      "rtt_count": 29,
+      "rtt_max_ms": 17.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1849.66666666667,
+      "snapshot_rate_hz": 20.6986614430297,
+      "snapshots_received": 318
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1,
+      0
+     ],
+     "wind_max_abs": 0.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "código=VKFFQ slot=1 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "ocupados=2 conectados=2",
+       "name": "sala com 2 jogador(es) ocupando slots",
+       "ok": true
+      },
+      {
+       "detail": "stage=0",
+       "name": "fase da sala é a escolhida pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "meus=2 total=4 alvo=4 turnos=4",
+       "name": "cada jogador soltou suas peças em rotação",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do próprio mago em rede (arcano)",
+       "ok": true
+      }
+     ],
+     "code": "VKFFQ",
+     "dropped_total": 3,
+     "duration_sec": 9.512,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 639.7,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 639.9,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "arcano",
+       "seq": 5.0,
+       "slot": 1.0,
+       "x": 636.6,
+       "y": 418.8
+      }
+     ],
+     "lost": 0,
+     "mage_id": "arcano",
+     "max_height_ratio": 0.803,
+     "max_piece_speed": 0.0,
+     "name": "Beto",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "natureza",
+       "name": "Ana",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 18.1,
+       "host": false,
+       "mage_id": "arcano",
+       "name": "Beto",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {
+      "active": true,
+      "attempts": 1.0,
+      "clue": "",
+      "deadline": 56.0834899999998,
+      "done": false,
+      "expired": false,
+      "kind": "memoria",
+      "length": 3.0,
+      "progress": 0.0,
+      "reward": 300.0,
+      "sequence": [
+       "losango",
+       "circulo",
+       "triangulo"
+      ],
+      "title": "Runas da Clareira"
+     },
+     "puzzle_presses": 0,
+     "rejected": [],
+     "replicas": {
+      "1": [
+       640.0,
+       622.200012207031,
+       0.0
+      ],
+      "2": [
+       639.5,
+       562.400024414062,
+       0.0
+      ],
+      "3": [
+       638.0,
+       478.399993896484,
+       -0.286478891162109
+      ]
+     },
+     "role": "guest",
+     "scenario": "quick",
+     "score_total": 0,
+     "settle_wait_sec": 1.267,
+     "settled": true,
+     "slot": 1,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.2,
+       0.0
+      ],
+      "2": [
+       639.5,
+       562.4,
+       0.0
+      ],
+      "3": [
+       638.0,
+       478.4,
+       -0.286478897565412
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 331603,
+      "bytes_in_per_sec": 34865.2087057092,
+      "bytes_out": 775,
+      "bytes_out_per_sec": 81.4845967826727,
+      "duration_sec": 9.511,
+      "rejected_received": 0,
+      "rtt_avg_ms": 16.5882352941176,
+      "rtt_count": 17,
+      "rtt_max_ms": 17.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1680.32994923858,
+      "snapshot_rate_hz": 20.7188160676533,
+      "snapshots_received": 197
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1,
+      0
+     ],
+     "wind_max_abs": 0.0
+    }
+   ],
+   "divergence": {
+    "common_pieces": 3,
+    "max_replica_divergence_px": 1.7029511809781106,
+    "max_replica_divergence_deg": 0.515662020100052,
+    "max_replica_vs_snapshot_px": 2.4414062067990017e-05
+   },
+   "probes": []
+  },
+  {
+   "label": "duas-salas",
+   "scenario": "party",
+   "players": 4,
+   "duration_sec": 20.284226894378662,
+   "exits": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "success": true,
+   "bots": [
+    {
+     "checks": [
+      {
+       "detail": "código=RS5RV slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=2",
+       "name": "sala cheia p/ iniciar (2)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "ocupados=2 conectados=2",
+       "name": "sala com 2 jogador(es) ocupando slots",
+       "ok": true
+      },
+      {
+       "detail": "stage=0",
+       "name": "fase da sala é a escolhida pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "meus=2 total=4 alvo=4 turnos=4",
+       "name": "cada jogador soltou suas peças em rotação",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do próprio mago em rede (fogo)",
+       "ok": true
+      }
+     ],
+     "code": "RS5RV",
+     "dropped_total": 3,
+     "duration_sec": 9.232,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 639.7,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 639.9,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "fogo",
+       "seq": 5.0,
+       "slot": 0.0,
+       "x": 639.9,
+       "y": 110.3
+      }
+     ],
+     "lost": 0,
+     "mage_id": "fogo",
+     "max_height_ratio": 0.678,
+     "max_piece_speed": 0.0,
+     "name": "Ana",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 12.2,
+       "host": true,
+       "mage_id": "fogo",
+       "name": "Ana",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Beto",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {
+      "active": true,
+      "attempts": 1.0,
+      "clue": "",
+      "deadline": 57.5166666666668,
+      "done": false,
+      "expired": false,
+      "kind": "memoria",
+      "length": 3.0,
+      "progress": 0.0,
+      "reward": 300.0,
+      "sequence": [
+       "losango",
+       "circulo",
+       "triangulo"
+      ],
+      "title": "Runas da Clareira"
+     },
+     "puzzle_presses": 0,
+     "rejected": [],
+     "replicas": {
+      "1": [
+       640.0,
+       622.200012207031,
+       0.0
+      ],
+      "2": [
+       639.900024414062,
+       562.400024414062,
+       -0.0572957822344858
+      ],
+      "3": [
+       639.900024414062,
+       478.700012207031,
+       -0.0572957822344858
+      ]
+     },
+     "role": "host",
+     "scenario": "party",
+     "score_total": 0,
+     "settle_wait_sec": 1.216,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.2,
+       0.0
+      ],
+      "2": [
+       639.9,
+       562.4,
+       -0.0572957795130823
+      ],
+      "3": [
+       639.9,
+       478.7,
+       -0.0572957795130823
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 284022,
+      "bytes_in_per_sec": 30764.9480069324,
+      "bytes_out": 807,
+      "bytes_out_per_sec": 87.4133448873484,
+      "duration_sec": 9.232,
+      "rejected_received": 0,
+      "rtt_avg_ms": 17.6875,
+      "rtt_count": 16,
+      "rtt_max_ms": 33.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1476.41145833333,
+      "snapshot_rate_hz": 20.8424268878219,
+      "snapshots_received": 192
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "RS5RV",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=RS5RV slot=1 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "ocupados=2 conectados=2",
+       "name": "sala com 2 jogador(es) ocupando slots",
+       "ok": true
+      },
+      {
+       "detail": "stage=0",
+       "name": "fase da sala é a escolhida pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "meus=2 total=4 alvo=4 turnos=4",
+       "name": "cada jogador soltou suas peças em rotação",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do próprio mago em rede (gelo)",
+       "ok": true
+      }
+     ],
+     "code": "RS5RV",
+     "dropped_total": 3,
+     "duration_sec": 10.357,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 639.7,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 639.9,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "fogo",
+       "seq": 5.0,
+       "slot": 0.0,
+       "x": 639.9,
+       "y": 110.3
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 6.0,
+       "slot": 1.0,
+       "x": 639.9,
+       "y": 478.7
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.678,
+     "max_piece_speed": 0.0,
+     "name": "Beto",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": false,
+       "cooldown": 10.2,
+       "host": false,
+       "mage_id": "fogo",
+       "name": "Ana",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 10.2,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Beto",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {
+      "active": true,
+      "attempts": 1.0,
+      "clue": "",
+      "deadline": 55.5666666666669,
+      "done": false,
+      "expired": false,
+      "kind": "memoria",
+      "length": 3.0,
+      "progress": 0.0,
+      "reward": 300.0,
+      "sequence": [
+       "losango",
+       "circulo",
+       "triangulo"
+      ],
+      "title": "Runas da Clareira"
+     },
+     "puzzle_presses": 0,
+     "rejected": [],
+     "replicas": {
+      "1": [
+       640.0,
+       622.200012207031,
+       0.0
+      ],
+      "2": [
+       639.900024414062,
+       562.400024414062,
+       -0.0572957822344858
+      ],
+      "3": [
+       639.900024414062,
+       478.700012207031,
+       -0.0572957822344858
+      ]
+     },
+     "role": "guest",
+     "scenario": "party",
+     "score_total": 0,
+     "settle_wait_sec": 1.2,
+     "settled": true,
+     "slot": 1,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.2,
+       0.0
+      ],
+      "2": [
+       639.9,
+       562.4,
+       -0.0572957795130823
+      ],
+      "3": [
+       639.9,
+       478.7,
+       -0.0572957795130823
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 362399,
+      "bytes_in_per_sec": 34990.7309066332,
+      "bytes_out": 811,
+      "bytes_out_per_sec": 78.3045283383219,
+      "duration_sec": 10.357,
+      "rejected_received": 0,
+      "rtt_avg_ms": 18.0555555555556,
+      "rtt_count": 18,
+      "rtt_max_ms": 40.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1682.77674418605,
+      "snapshot_rate_hz": 20.800933125972,
+      "snapshots_received": 215
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "código=J4TK5 slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=2",
+       "name": "sala cheia p/ iniciar (2)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "ocupados=2 conectados=2",
+       "name": "sala com 2 jogador(es) ocupando slots",
+       "ok": true
+      },
+      {
+       "detail": "stage=2",
+       "name": "fase da sala é a escolhida pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "meus=2 total=4 alvo=4 turnos=4",
+       "name": "cada jogador soltou suas peças em rotação",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do próprio mago em rede (natureza)",
+       "ok": true
+      }
+     ],
+     "code": "J4TK5",
+     "dropped_total": 4,
+     "duration_sec": 17.276,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 659.2,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 682.6,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 684.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "arcano",
+       "seq": 5.0,
+       "slot": 1.0,
+       "x": 643.9,
+       "y": 353.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 6.0,
+       "slot": -1.0,
+       "x": 686.9,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "natureza",
+       "seq": 7.0,
+       "slot": 0.0,
+       "x": 687.8,
+       "y": 399.2
+      }
+     ],
+     "lost": 0,
+     "mage_id": "natureza",
+     "max_height_ratio": 0.831,
+     "max_piece_speed": 0.899999976158142,
+     "name": "Cris",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 10.4,
+       "host": true,
+       "mage_id": "natureza",
+       "name": "Cris",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 11.1,
+       "host": false,
+       "mage_id": "arcano",
+       "name": "Duda",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {
+      "active": true,
+      "attempts": 1.0,
+      "clue": "",
+      "deadline": 49.1500000000006,
+      "done": false,
+      "expired": false,
+      "kind": "memoria",
+      "length": 4.0,
+      "progress": 0.0,
+      "reward": 300.0,
+      "sequence": [
+       "lua",
+       "triangulo",
+       "estrela",
+       "losango"
+      ],
+      "title": "Runas do Vento na Copa"
+     },
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "ability",
+       "reason": "Habilidade indisponível (recarga/sem alvo)"
+      }
+     ],
+     "replicas": {
+      "1": [
+       659.299987792969,
+       622.299987792969,
+       0.0
+      ],
+      "2": [
+       683.099975585938,
+       562.5,
+       -0.0572957822344858
+      ],
+      "3": [
+       685.700012207031,
+       445.600006103516,
+       0.0572957822344858
+      ],
+      "5": [
+       685.299987792969,
+       445.899993896484,
+       178.934714064488
+      ]
+     },
+     "role": "p1",
+     "scenario": "party",
+     "score_total": 0,
+     "settle_wait_sec": 4.982,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       659.3,
+       622.3,
+       0.0
+      ],
+      "2": [
+       683.1,
+       562.5,
+       -0.0572957795130823
+      ],
+      "3": [
+       685.7,
+       445.6,
+       0.0572957795130823
+      ],
+      "5": [
+       685.3,
+       445.9,
+       178.934719419356
+      ]
+     },
+     "stage_index": 2,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 684340,
+      "bytes_in_per_sec": 39614.4717800289,
+      "bytes_out": 1404,
+      "bytes_out_per_sec": 81.273516642547,
+      "duration_sec": 17.275,
+      "rejected_received": 1,
+      "rtt_avg_ms": 16.90625,
+      "rtt_count": 32,
+      "rtt_max_ms": 32.0,
+      "rtt_min_ms": 15.0,
+      "snapshot_avg_bytes": 1924.76338028169,
+      "snapshot_rate_hz": 20.552717138876,
+      "snapshots_received": 355
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 55.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "J4TK5",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=J4TK5 slot=1 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "ocupados=2 conectados=2",
+       "name": "sala com 2 jogador(es) ocupando slots",
+       "ok": true
+      },
+      {
+       "detail": "stage=2",
+       "name": "fase da sala é a escolhida pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "meus=2 total=4 alvo=4 turnos=4",
+       "name": "cada jogador soltou suas peças em rotação",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do próprio mago em rede (arcano)",
+       "ok": true
+      }
+     ],
+     "code": "J4TK5",
+     "dropped_total": 4,
+     "duration_sec": 16.411,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 659.2,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 682.6,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 684.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "arcano",
+       "seq": 5.0,
+       "slot": 1.0,
+       "x": 643.9,
+       "y": 353.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 6.0,
+       "slot": -1.0,
+       "x": 686.9,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "natureza",
+       "seq": 7.0,
+       "slot": 0.0,
+       "x": 687.8,
+       "y": 399.2
+      }
+     ],
+     "lost": 0,
+     "mage_id": "arcano",
+     "max_height_ratio": 0.831,
+     "max_piece_speed": 0.899999976158142,
+     "name": "Duda",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 10.4,
+       "host": true,
+       "mage_id": "natureza",
+       "name": "Cris",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 11.1,
+       "host": false,
+       "mage_id": "arcano",
+       "name": "Duda",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {
+      "active": true,
+      "attempts": 1.0,
+      "clue": "",
+      "deadline": 49.1500000000006,
+      "done": false,
+      "expired": false,
+      "kind": "memoria",
+      "length": 4.0,
+      "progress": 0.0,
+      "reward": 300.0,
+      "sequence": [
+       "lua",
+       "triangulo",
+       "estrela",
+       "losango"
+      ],
+      "title": "Runas do Vento na Copa"
+     },
+     "puzzle_presses": 0,
+     "rejected": [],
+     "replicas": {
+      "1": [
+       659.299987792969,
+       622.299987792969,
+       0.0
+      ],
+      "2": [
+       683.099975585938,
+       562.5,
+       -0.0572957822344858
+      ],
+      "3": [
+       685.700012207031,
+       445.600006103516,
+       0.0572957822344858
+      ],
+      "5": [
+       685.299987792969,
+       445.899993896484,
+       178.934714064488
+      ]
+     },
+     "role": "p3",
+     "scenario": "party",
+     "score_total": 0,
+     "settle_wait_sec": 8.271,
+     "settled": true,
+     "slot": 1,
+     "snapshot_pieces": {
+      "1": [
+       659.3,
+       622.3,
+       0.0
+      ],
+      "2": [
+       683.1,
+       562.5,
+       -0.0572957795130823
+      ],
+      "3": [
+       685.7,
+       445.6,
+       0.0572957795130823
+      ],
+      "5": [
+       685.3,
+       445.9,
+       178.934719419356
+      ]
+     },
+     "stage_index": 2,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 672477,
+      "bytes_in_per_sec": 40977.2104076534,
+      "bytes_out": 1115,
+      "bytes_out_per_sec": 67.9422338675279,
+      "duration_sec": 16.411,
+      "rejected_received": 0,
+      "rtt_avg_ms": 16.5666666666667,
+      "rtt_count": 30,
+      "rtt_max_ms": 17.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1992.79821958457,
+      "snapshot_rate_hz": 20.5378973105134,
+      "snapshots_received": 337
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 55.0
+    }
+   ],
+   "divergence": {
+    "common_pieces": 3,
+    "max_replica_divergence_px": 0.0,
+    "max_replica_divergence_deg": 0.0,
+    "max_replica_vs_snapshot_px": 3.4526697689170015e-05,
+    "rooms": 2
+   },
+   "probes": []
+  },
+  {
+   "label": "quad-4-jogadores",
+   "scenario": "quad",
+   "players": 4,
+   "duration_sec": 23.734605073928833,
+   "exits": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "success": true,
+   "bots": [
+    {
+     "checks": [
+      {
+       "detail": "código=V9K8Q slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "ocupados=4",
+       "name": "lobby com 4 jogadores",
+       "ok": true
+      },
+      {
+       "detail": "magos=[\"fogo\", \"gelo\", \"natureza\", \"arcano\"]",
+       "name": "4 magos distintos no lobby",
+       "ok": true
+      },
+      {
+       "detail": "[\"Ana\", \"Beto\", \"Cris\", \"Duda\"]",
+       "name": "nomes dos jogadores no lobby",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "anfitrião escolheu a fase 3 (vento)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=4",
+       "name": "sala cheia p/ iniciar (4)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida na fase 3 com 4 jogadores",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do jogador da vez recusada",
+       "ok": true
+      },
+      {
+       "detail": "altura_max=65% soltadas=3",
+       "name": "puzzle coletivo abriu no marco de 40%",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "erro no puzzle coletivo conta tentativa",
+       "ok": true
+      },
+      {
+       "detail": "meus toques=2 bônus=300",
+       "name": "puzzle coletivo resolvido pela equipe",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "recompensa coletiva de 300 pts no snapshot",
+       "ok": true
+      },
+      {
+       "detail": "soltadas=4",
+       "name": "drop fresco pós-puzzle p/ o Arcano",
+       "ok": true
+      },
+      {
+       "detail": "cooldown=20.0",
+       "name": "habilidade arcano observada (cooldown individual)",
+       "ok": true
+      },
+      {
+       "detail": "cooldown=12.0",
+       "name": "habilidade gelo observada (cooldown individual)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar replicado (peça congelada)",
+       "ok": true
+      },
+      {
+       "detail": "cooldown=16.0",
+       "name": "habilidade natureza observada (cooldown individual)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "raízes replicadas (peças ligadas)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade fogo conjurada em rede",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "explosão replicada (evento + cooldown do Fogo)",
+       "ok": true
+      },
+      {
+       "detail": "4",
+       "name": "eventos das 4 magias recebidos",
+       "ok": true
+      },
+      {
+       "detail": "vento_max=55.0 px/s²",
+       "name": "vento da fase 3 sincronizado (aceleração varia)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "queda do Jogador 4 detectada",
+       "ok": true
+      },
+      {
+       "detail": "vez=0 conectados=3",
+       "name": "rotação pula o desconectado (soltei sem ele)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "Jogador 4 reconectou ao slot",
+       "ok": true
+      },
+      {
+       "detail": "ordem=[0, 1, 2, 3, 0, 1, 2, 0, 1]",
+       "name": "rotação de turnos entre 4 observada",
+       "ok": true
+      },
+      {
+       "detail": "altura_max=100% fase=2",
+       "name": "progresso mensurável na fase 3 (altura/puzzle/habilidades)",
+       "ok": true
+      }
+     ],
+     "code": "V9K8Q",
+     "dropped_total": 6,
+     "duration_sec": 22.72,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 664.6,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 660.6,
+       "y": 110.0
+      },
+      {
+       "kind": "puzzle_wrong",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": 0.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 5.0,
+       "slot": 0.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 6.0,
+       "slot": 1.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 7.0,
+       "slot": 2.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_solved",
+       "mage_id": "",
+       "seq": 8.0,
+       "slot": 3.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 9.0,
+       "slot": -1.0,
+       "x": 625.5,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "arcano",
+       "seq": 10.0,
+       "slot": 3.0,
+       "x": 607.8,
+       "y": 350.8
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 11.0,
+       "slot": 1.0,
+       "x": 619.6,
+       "y": 443.5
+      },
+      {
+       "kind": "cast",
+       "mage_id": "natureza",
+       "seq": 12.0,
+       "slot": 2.0,
+       "x": 639.8,
+       "y": 503.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 13.0,
+       "slot": -1.0,
+       "x": 619.4,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "fogo",
+       "seq": 14.0,
+       "slot": 0.0,
+       "x": 616.9,
+       "y": 348.7
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 15.0,
+       "slot": -1.0,
+       "x": 619.4,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 16.0,
+       "slot": -1.0,
+       "x": 677.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 17.0,
+       "slot": -1.0,
+       "x": 619.4,
+       "y": 110.0
+      },
+      {
+       "kind": "lost",
+       "mage_id": "",
+       "seq": 18.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 220.0
+      }
+     ],
+     "lost": 3,
+     "mage_id": "fogo",
+     "max_height_ratio": 1.0,
+     "max_piece_speed": 0.0,
+     "name": "Ana",
+     "pending_bonus": 0,
+     "phase": 2,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 8.5,
+       "host": true,
+       "mage_id": "fogo",
+       "name": "Ana",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": false,
+       "cooldown": 5.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Beto",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": true,
+       "cooldown": 9.1,
+       "host": false,
+       "mage_id": "natureza",
+       "name": "Cris",
+       "occupied": true,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 13.0,
+       "host": false,
+       "mage_id": "arcano",
+       "name": "Duda",
+       "occupied": true,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {
+      "active": false,
+      "attempts": 2.0,
+      "clue": "",
+      "deadline": 59.50002,
+      "done": true,
+      "expired": false,
+      "kind": "memoria",
+      "length": 4.0,
+      "progress": 4.0,
+      "reward": 300.0,
+      "sequence": [
+       "lua",
+       "triangulo",
+       "estrela",
+       "losango"
+      ],
+      "title": "Runas do Vento na Copa"
+     },
+     "puzzle_presses": 2,
+     "rejected": [
+      {
+       "intent": "start_match",
+       "reason": "só o anfitrião inicia a partida, a partir do lobby"
+      },
+      {
+       "intent": "ability",
+       "reason": "Habilidade é do jogador fora da vez"
+      }
+     ],
+     "replicas": {
+      "1": [
+       665.099975585938,
+       622.200012207031,
+       0.0
+      ],
+      "2": [
+       659.299987792969,
+       562.400024414062,
+       -0.114591564468972
+      ],
+      "3": [
+       597.5,
+       550.599975585938,
+       -133.212690099992
+      ]
+     },
+     "role": "p1",
+     "scenario": "quad",
+     "score_total": 940,
+     "settle_wait_sec": 1.2,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       665.1,
+       622.2,
+       0.0
+      ],
+      "2": [
+       659.3,
+       562.4,
+       -0.114591559026165
+      ],
+      "3": [
+       597.5,
+       550.6,
+       -133.212687367916
+      ]
+     },
+     "stage_index": 2,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 926049,
+      "bytes_in_per_sec": 40760.9930014525,
+      "bytes_out": 1913,
+      "bytes_out_per_sec": 84.2026497645143,
+      "duration_sec": 22.719,
+      "rejected_received": 2,
+      "rtt_avg_ms": 17.8536585365854,
+      "rtt_count": 41,
+      "rtt_max_ms": 52.0,
+      "rtt_min_ms": 15.0,
+      "snapshot_avg_bytes": 1926.41875,
+      "snapshot_rate_hz": 21.180632323679,
+      "snapshots_received": 480
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      0,
+      1
+     ],
+     "wind_max_abs": 55.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "V9K8Q",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=V9K8Q slot=1 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "ocupados=4",
+       "name": "lobby com 4 jogadores",
+       "ok": true
+      },
+      {
+       "detail": "magos=[\"fogo\", \"gelo\", \"natureza\", \"arcano\"]",
+       "name": "4 magos distintos no lobby",
+       "ok": true
+      },
+      {
+       "detail": "[\"Ana\", \"Beto\", \"Cris\", \"Duda\"]",
+       "name": "nomes dos jogadores no lobby",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "convidado não troca a fase da sala",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "anfitrião escolheu a fase 3 (vento)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida na fase 3 com 4 jogadores",
+       "ok": true
+      },
+      {
+       "detail": "recusadas=3",
+       "name": "intenções fora de turno/trapaça recusadas",
+       "ok": true
+      },
+      {
+       "detail": "x antes=640.0 depois=640.0",
+       "name": "fantasma não se moveu com intenção inválida",
+       "ok": true
+      },
+      {
+       "detail": "peças=0",
+       "name": "nenhuma peça criada por trapaça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade de outro mago recusada",
+       "ok": true
+      },
+      {
+       "detail": "altura_max=64% soltadas=3",
+       "name": "puzzle coletivo abriu no marco de 40%",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "erro no puzzle coletivo conta tentativa",
+       "ok": true
+      },
+      {
+       "detail": "meus toques=1 bônus=300",
+       "name": "puzzle coletivo resolvido pela equipe",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "recompensa coletiva de 300 pts no snapshot",
+       "ok": true
+      },
+      {
+       "detail": "soltadas=4",
+       "name": "drop fresco pós-puzzle p/ o Arcano",
+       "ok": true
+      },
+      {
+       "detail": "cooldown=20.0",
+       "name": "habilidade arcano observada (cooldown individual)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade gelo conjurada em rede",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar replicado (peça congelada)",
+       "ok": true
+      },
+      {
+       "detail": "cooldown=16.0",
+       "name": "habilidade natureza observada (cooldown individual)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "raízes replicadas (peças ligadas)",
+       "ok": true
+      },
+      {
+       "detail": "cooldown=14.0",
+       "name": "habilidade fogo observada (cooldown individual)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "explosão replicada (evento + cooldown do Fogo)",
+       "ok": true
+      },
+      {
+       "detail": "4",
+       "name": "eventos das 4 magias recebidos",
+       "ok": true
+      },
+      {
+       "detail": "vento_max=55.0 px/s²",
+       "name": "vento da fase 3 sincronizado (aceleração varia)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "queda do Jogador 4 detectada",
+       "ok": true
+      },
+      {
+       "detail": "vez=1 conectados=3",
+       "name": "rotação pula o desconectado (soltei sem ele)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "Jogador 4 reconectou ao slot",
+       "ok": true
+      },
+      {
+       "detail": "ordem=[0, 1, 2, 3, 0, 1, 2, 0, 1]",
+       "name": "rotação de turnos entre 4 observada",
+       "ok": true
+      },
+      {
+       "detail": "altura_max=100% fase=2",
+       "name": "progresso mensurável na fase 3 (altura/puzzle/habilidades)",
+       "ok": true
+      }
+     ],
+     "code": "V9K8Q",
+     "dropped_total": 6,
+     "duration_sec": 21.739,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 664.6,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 660.6,
+       "y": 110.0
+      },
+      {
+       "kind": "puzzle_wrong",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": 0.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 5.0,
+       "slot": 0.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 6.0,
+       "slot": 1.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 7.0,
+       "slot": 2.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_solved",
+       "mage_id": "",
+       "seq": 8.0,
+       "slot": 3.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 9.0,
+       "slot": -1.0,
+       "x": 625.5,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "arcano",
+       "seq": 10.0,
+       "slot": 3.0,
+       "x": 607.8,
+       "y": 350.8
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 11.0,
+       "slot": 1.0,
+       "x": 619.6,
+       "y": 443.5
+      },
+      {
+       "kind": "cast",
+       "mage_id": "natureza",
+       "seq": 12.0,
+       "slot": 2.0,
+       "x": 639.8,
+       "y": 503.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 13.0,
+       "slot": -1.0,
+       "x": 619.4,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "fogo",
+       "seq": 14.0,
+       "slot": 0.0,
+       "x": 616.9,
+       "y": 348.7
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 15.0,
+       "slot": -1.0,
+       "x": 619.4,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 16.0,
+       "slot": -1.0,
+       "x": 677.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 17.0,
+       "slot": -1.0,
+       "x": 619.4,
+       "y": 110.0
+      },
+      {
+       "kind": "lost",
+       "mage_id": "",
+       "seq": 18.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 220.0
+      }
+     ],
+     "lost": 3,
+     "mage_id": "gelo",
+     "max_height_ratio": 1.0,
+     "max_piece_speed": 0.0,
+     "name": "Beto",
+     "pending_bonus": 0,
+     "phase": 2,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 8.5,
+       "host": true,
+       "mage_id": "fogo",
+       "name": "Ana",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 5.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Beto",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": true,
+       "cooldown": 9.1,
+       "host": false,
+       "mage_id": "natureza",
+       "name": "Cris",
+       "occupied": true,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 13.0,
+       "host": false,
+       "mage_id": "arcano",
+       "name": "Duda",
+       "occupied": true,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {
+      "active": false,
+      "attempts": 2.0,
+      "clue": "",
+      "deadline": 59.50002,
+      "done": true,
+      "expired": false,
+      "kind": "memoria",
+      "length": 4.0,
+      "progress": 4.0,
+      "reward": 300.0,
+      "sequence": [
+       "lua",
+       "triangulo",
+       "estrela",
+       "losango"
+      ],
+      "title": "Runas do Vento na Copa"
+     },
+     "puzzle_presses": 1,
+     "rejected": [
+      {
+       "intent": "set_stage",
+       "reason": "só o anfitrião escolhe a fase, no lobby"
+      },
+      {
+       "intent": "drop",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "move_to",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "set_state",
+       "reason": "tipo de mensagem não aceito; cliente só envia intenções"
+      },
+      {
+       "intent": "ability",
+       "reason": "habilidade de outro mago (o seu é gelo)"
+      }
+     ],
+     "replicas": {
+      "1": [
+       665.099975585938,
+       622.200012207031,
+       0.0
+      ],
+      "2": [
+       659.299987792969,
+       562.400024414062,
+       -0.114591564468972
+      ],
+      "3": [
+       597.5,
+       550.599975585938,
+       -133.212690099992
+      ]
+     },
+     "role": "p2",
+     "scenario": "quad",
+     "score_total": 940,
+     "settle_wait_sec": 1.214,
+     "settled": true,
+     "slot": 1,
+     "snapshot_pieces": {
+      "1": [
+       665.1,
+       622.2,
+       0.0
+      ],
+      "2": [
+       659.3,
+       562.4,
+       -0.114591559026165
+      ],
+      "3": [
+       597.5,
+       550.6,
+       -133.212687367916
+      ]
+     },
+     "stage_index": 2,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 908023,
+      "bytes_in_per_sec": 41771.2301039654,
+      "bytes_out": 1744,
+      "bytes_out_per_sec": 80.228171864937,
+      "duration_sec": 21.738,
+      "rejected_received": 5,
+      "rtt_avg_ms": 17.2,
+      "rtt_count": 40,
+      "rtt_max_ms": 31.0,
+      "rtt_min_ms": 12.0,
+      "snapshot_avg_bytes": 1966.19522776573,
+      "snapshot_rate_hz": 21.1952264663871,
+      "snapshots_received": 461
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      0,
+      1
+     ],
+     "wind_max_abs": 55.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "V9K8Q",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=V9K8Q slot=2 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "ocupados=4",
+       "name": "lobby com 4 jogadores",
+       "ok": true
+      },
+      {
+       "detail": "magos=[\"fogo\", \"gelo\", \"natureza\", \"arcano\"]",
+       "name": "4 magos distintos no lobby",
+       "ok": true
+      },
+      {
+       "detail": "[\"Ana\", \"Beto\", \"Cris\", \"Duda\"]",
+       "name": "nomes dos jogadores no lobby",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "anfitrião escolheu a fase 3 (vento)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida na fase 3 com 4 jogadores",
+       "ok": true
+      },
+      {
+       "detail": "altura_max=64% soltadas=3",
+       "name": "puzzle coletivo abriu no marco de 40%",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "erro no puzzle coletivo conta tentativa",
+       "ok": true
+      },
+      {
+       "detail": "meus toques=1 bônus=300",
+       "name": "puzzle coletivo resolvido pela equipe",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "recompensa coletiva de 300 pts no snapshot",
+       "ok": true
+      },
+      {
+       "detail": "soltadas=4",
+       "name": "drop fresco pós-puzzle p/ o Arcano",
+       "ok": true
+      },
+      {
+       "detail": "cooldown=20.0",
+       "name": "habilidade arcano observada (cooldown individual)",
+       "ok": true
+      },
+      {
+       "detail": "cooldown=12.0",
+       "name": "habilidade gelo observada (cooldown individual)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar replicado (peça congelada)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade natureza conjurada em rede",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "raízes replicadas (peças ligadas)",
+       "ok": true
+      },
+      {
+       "detail": "cooldown=14.0",
+       "name": "habilidade fogo observada (cooldown individual)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "explosão replicada (evento + cooldown do Fogo)",
+       "ok": true
+      },
+      {
+       "detail": "4",
+       "name": "eventos das 4 magias recebidos",
+       "ok": true
+      },
+      {
+       "detail": "vento_max=55.0 px/s²",
+       "name": "vento da fase 3 sincronizado (aceleração varia)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "queda do Jogador 4 detectada",
+       "ok": true
+      },
+      {
+       "detail": "vez=2 conectados=3",
+       "name": "rotação pula o desconectado (soltei sem ele)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "Jogador 4 reconectou ao slot",
+       "ok": true
+      },
+      {
+       "detail": "ordem=[0, 1, 2, 3, 0, 1, 2, 0, 1]",
+       "name": "rotação de turnos entre 4 observada",
+       "ok": true
+      },
+      {
+       "detail": "altura_max=100% fase=2",
+       "name": "progresso mensurável na fase 3 (altura/puzzle/habilidades)",
+       "ok": true
+      }
+     ],
+     "code": "V9K8Q",
+     "dropped_total": 6,
+     "duration_sec": 21.158,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 664.6,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 660.6,
+       "y": 110.0
+      },
+      {
+       "kind": "puzzle_wrong",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": 0.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 5.0,
+       "slot": 0.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 6.0,
+       "slot": 1.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 7.0,
+       "slot": 2.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_solved",
+       "mage_id": "",
+       "seq": 8.0,
+       "slot": 3.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 9.0,
+       "slot": -1.0,
+       "x": 625.5,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "arcano",
+       "seq": 10.0,
+       "slot": 3.0,
+       "x": 607.8,
+       "y": 350.8
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 11.0,
+       "slot": 1.0,
+       "x": 619.6,
+       "y": 443.5
+      },
+      {
+       "kind": "cast",
+       "mage_id": "natureza",
+       "seq": 12.0,
+       "slot": 2.0,
+       "x": 639.8,
+       "y": 503.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 13.0,
+       "slot": -1.0,
+       "x": 619.4,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "fogo",
+       "seq": 14.0,
+       "slot": 0.0,
+       "x": 616.9,
+       "y": 348.7
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 15.0,
+       "slot": -1.0,
+       "x": 619.4,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 16.0,
+       "slot": -1.0,
+       "x": 677.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 17.0,
+       "slot": -1.0,
+       "x": 619.4,
+       "y": 110.0
+      },
+      {
+       "kind": "lost",
+       "mage_id": "",
+       "seq": 18.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 220.0
+      }
+     ],
+     "lost": 3,
+     "mage_id": "natureza",
+     "max_height_ratio": 1.0,
+     "max_piece_speed": 0.0,
+     "name": "Cris",
+     "pending_bonus": 0,
+     "phase": 2,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 8.5,
+       "host": true,
+       "mage_id": "fogo",
+       "name": "Ana",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": false,
+       "cooldown": 5.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Beto",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": true,
+       "cooldown": 9.1,
+       "host": false,
+       "mage_id": "natureza",
+       "name": "Cris",
+       "occupied": true,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 13.0,
+       "host": false,
+       "mage_id": "arcano",
+       "name": "Duda",
+       "occupied": true,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {
+      "active": false,
+      "attempts": 2.0,
+      "clue": "",
+      "deadline": 59.50002,
+      "done": true,
+      "expired": false,
+      "kind": "memoria",
+      "length": 4.0,
+      "progress": 4.0,
+      "reward": 300.0,
+      "sequence": [
+       "lua",
+       "triangulo",
+       "estrela",
+       "losango"
+      ],
+      "title": "Runas do Vento na Copa"
+     },
+     "puzzle_presses": 1,
+     "rejected": [],
+     "replicas": {
+      "1": [
+       665.099975585938,
+       622.200012207031,
+       0.0
+      ],
+      "2": [
+       659.299987792969,
+       562.400024414062,
+       -0.114591564468972
+      ],
+      "3": [
+       597.5,
+       550.599975585938,
+       -133.212690099992
+      ]
+     },
+     "role": "p3",
+     "scenario": "quad",
+     "score_total": 940,
+     "settle_wait_sec": 1.201,
+     "settled": true,
+     "slot": 2,
+     "snapshot_pieces": {
+      "1": [
+       665.1,
+       622.2,
+       0.0
+      ],
+      "2": [
+       659.3,
+       562.4,
+       -0.114591559026165
+      ],
+      "3": [
+       597.5,
+       550.6,
+       -133.212687367916
+      ]
+     },
+     "stage_index": 2,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 904436,
+      "bytes_in_per_sec": 42746.7624539181,
+      "bytes_out": 1397,
+      "bytes_out_per_sec": 66.0270346913697,
+      "duration_sec": 21.158,
+      "rejected_received": 0,
+      "rtt_avg_ms": 18.1578947368421,
+      "rtt_count": 38,
+      "rtt_max_ms": 34.0,
+      "rtt_min_ms": 13.0,
+      "snapshot_avg_bytes": 2020.87024608501,
+      "snapshot_rate_hz": 21.1856355690671,
+      "snapshots_received": 447
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      0,
+      1
+     ],
+     "wind_max_abs": 55.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "V9K8Q",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=V9K8Q slot=3 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "ocupados=4",
+       "name": "lobby com 4 jogadores",
+       "ok": true
+      },
+      {
+       "detail": "magos=[\"fogo\", \"gelo\", \"natureza\", \"arcano\"]",
+       "name": "4 magos distintos no lobby",
+       "ok": true
+      },
+      {
+       "detail": "[\"Ana\", \"Beto\", \"Cris\", \"Duda\"]",
+       "name": "nomes dos jogadores no lobby",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "anfitrião escolheu a fase 3 (vento)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida na fase 3 com 4 jogadores",
+       "ok": true
+      },
+      {
+       "detail": "altura_max=64% soltadas=3",
+       "name": "puzzle coletivo abriu no marco de 40%",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "erro no puzzle coletivo conta tentativa",
+       "ok": true
+      },
+      {
+       "detail": "meus toques=1 bônus=300",
+       "name": "puzzle coletivo resolvido pela equipe",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "recompensa coletiva de 300 pts no snapshot",
+       "ok": true
+      },
+      {
+       "detail": "soltadas=4",
+       "name": "drop fresco pós-puzzle p/ o Arcano",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade arcano conjurada em rede",
+       "ok": true
+      },
+      {
+       "detail": "cooldown=12.0",
+       "name": "habilidade gelo observada (cooldown individual)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar replicado (peça congelada)",
+       "ok": true
+      },
+      {
+       "detail": "cooldown=16.0",
+       "name": "habilidade natureza observada (cooldown individual)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "raízes replicadas (peças ligadas)",
+       "ok": true
+      },
+      {
+       "detail": "cooldown=14.0",
+       "name": "habilidade fogo observada (cooldown individual)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "explosão replicada (evento + cooldown do Fogo)",
+       "ok": true
+      },
+      {
+       "detail": "4",
+       "name": "eventos das 4 magias recebidos",
+       "ok": true
+      },
+      {
+       "detail": "vento_max=55.0 px/s²",
+       "name": "vento da fase 3 sincronizado (aceleração varia)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reconectou com mesmo código e nome",
+       "ok": true
+      },
+      {
+       "detail": "slot=3 mago=arcano",
+       "name": "voltou ao slot 4 com o mesmo mago (Arcano)",
+       "ok": true
+      },
+      {
+       "detail": "soltadas=6",
+       "name": "partida preservada na reconexão",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reconectado volta à rotação e solta peça",
+       "ok": true
+      },
+      {
+       "detail": "ordem=[0, 1, 2, 3, 0, 1]",
+       "name": "rotação de turnos entre 4 observada",
+       "ok": true
+      },
+      {
+       "detail": "altura_max=100% fase=2",
+       "name": "progresso mensurável na fase 3 (altura/puzzle/habilidades)",
+       "ok": true
+      }
+     ],
+     "code": "V9K8Q",
+     "dropped_total": 6,
+     "duration_sec": 20.116,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 664.6,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 660.6,
+       "y": 110.0
+      },
+      {
+       "kind": "puzzle_wrong",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": 0.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 5.0,
+       "slot": 0.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 6.0,
+       "slot": 1.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 7.0,
+       "slot": 2.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_solved",
+       "mage_id": "",
+       "seq": 8.0,
+       "slot": 3.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 9.0,
+       "slot": -1.0,
+       "x": 625.5,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "arcano",
+       "seq": 10.0,
+       "slot": 3.0,
+       "x": 607.8,
+       "y": 350.8
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 11.0,
+       "slot": 1.0,
+       "x": 619.6,
+       "y": 443.5
+      },
+      {
+       "kind": "cast",
+       "mage_id": "natureza",
+       "seq": 12.0,
+       "slot": 2.0,
+       "x": 639.8,
+       "y": 503.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 13.0,
+       "slot": -1.0,
+       "x": 619.4,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "fogo",
+       "seq": 14.0,
+       "slot": 0.0,
+       "x": 616.9,
+       "y": 348.7
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 15.0,
+       "slot": -1.0,
+       "x": 619.4,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 16.0,
+       "slot": -1.0,
+       "x": 677.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 17.0,
+       "slot": -1.0,
+       "x": 619.4,
+       "y": 110.0
+      },
+      {
+       "kind": "lost",
+       "mage_id": "",
+       "seq": 18.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 220.0
+      }
+     ],
+     "lost": 3,
+     "mage_id": "arcano",
+     "max_height_ratio": 1.0,
+     "max_piece_speed": 0.0,
+     "name": "Duda",
+     "pending_bonus": 0,
+     "phase": 2,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 8.5,
+       "host": true,
+       "mage_id": "fogo",
+       "name": "Ana",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 5.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Beto",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": true,
+       "cooldown": 9.1,
+       "host": false,
+       "mage_id": "natureza",
+       "name": "Cris",
+       "occupied": true,
+       "slot": 2.0
+      },
+      {
+       "connected": true,
+       "cooldown": 13.0,
+       "host": false,
+       "mage_id": "arcano",
+       "name": "Duda",
+       "occupied": true,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {
+      "active": false,
+      "attempts": 2.0,
+      "clue": "",
+      "deadline": 59.50002,
+      "done": true,
+      "expired": false,
+      "kind": "memoria",
+      "length": 4.0,
+      "progress": 4.0,
+      "reward": 300.0,
+      "sequence": [
+       "lua",
+       "triangulo",
+       "estrela",
+       "losango"
+      ],
+      "title": "Runas do Vento na Copa"
+     },
+     "puzzle_presses": 1,
+     "rejected": [],
+     "replicas": {
+      "1": [
+       665.099975585938,
+       622.200012207031,
+       0.0
+      ],
+      "2": [
+       659.299987792969,
+       562.400024414062,
+       -0.114591564468972
+      ],
+      "3": [
+       597.5,
+       550.599975585938,
+       -133.212690099992
+      ]
+     },
+     "role": "p4",
+     "scenario": "quad",
+     "score_total": 940,
+     "settle_wait_sec": 1.216,
+     "settled": true,
+     "slot": 3,
+     "snapshot_pieces": {
+      "1": [
+       665.1,
+       622.2,
+       0.0
+      ],
+      "2": [
+       659.3,
+       562.4,
+       -0.114591559026165
+      ],
+      "3": [
+       597.5,
+       550.6,
+       -133.212687367916
+      ]
+     },
+     "stage_index": 2,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 507168,
+      "bytes_in_per_sec": 25212.1694173792,
+      "bytes_out": 1080,
+      "bytes_out_per_sec": 53.6886060847087,
+      "duration_sec": 20.116,
+      "rejected_received": 0,
+      "rtt_avg_ms": 17.3636363636364,
+      "rtt_count": 22,
+      "rtt_max_ms": 33.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1801.7615658363,
+      "snapshot_rate_hz": 13.9442231075697,
+      "snapshots_received": 281
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1
+     ],
+     "wind_max_abs": 55.0
+    }
+   ],
+   "divergence": {
+    "common_pieces": 3,
+    "max_replica_divergence_px": 0.0,
+    "max_replica_divergence_deg": 0.0,
+    "max_replica_vs_snapshot_px": 2.7295751170041234e-05
+   },
+   "probes": [
+    {
+     "action": "join",
+     "code": "V9K8Q",
+     "exit": 0,
+     "success": true,
+     "checks": [
+      {
+       "detail": "Sala cheia (4 jogadores). Se você caiu, entre com o mesmo nome para reconectar.",
+       "name": "recusa esperada (join)",
+       "ok": true
+      }
+     ]
+    },
+    {
+     "action": "join",
+     "code": "ZZZZZ",
+     "exit": 0,
+     "success": true,
+     "checks": [
+      {
+       "detail": "Código de sala inválido ou sala encerrada.",
+       "name": "recusa esperada (join)",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "quad-vitoria",
+   "scenario": "quad_win",
+   "players": 4,
+   "duration_sec": 40.96588134765625,
+   "exits": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "success": true,
+   "bots": [
+    {
+     "checks": [
+      {
+       "detail": "código=RV54J slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=4",
+       "name": "sala cheia p/ iniciar (4)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "sala de 4 na fase 1",
+       "ok": true
+      },
+      {
+       "detail": "fase=1 altura_max=100% soltadas=14 perdidas=3",
+       "name": "vitória coletiva na fase 1",
+       "ok": true
+      },
+      {
+       "detail": "pontos=486 título=✦ Vitória! A runa brilha ✦",
+       "name": "resultado/pontuação compartilhados",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "puzzle entre fases disponível p/ a sala",
+       "ok": true
+      },
+      {
+       "detail": "meus toques=1",
+       "name": "puzzle entre fases resolvido cooperativamente",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "bônus de 500 pts da sala p/ próxima partida",
+       "ok": true
+      },
+      {
+       "detail": "stage=1",
+       "name": "anfitrião avançou p/ a fase 2 (cogumelo)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "nova partida jogável após avançar",
+       "ok": true
+      }
+     ],
+     "code": "RV54J",
+     "dropped_total": 1,
+     "duration_sec": 39.994,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 5.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 6.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 7.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 8.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 9.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 10.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 11.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 12.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 13.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 14.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "won",
+       "mage_id": "",
+       "seq": 15.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 340.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 16.0,
+       "slot": 0.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 17.0,
+       "slot": 1.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 18.0,
+       "slot": 2.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_solved",
+       "mage_id": "",
+       "seq": 19.0,
+       "slot": 3.0,
+       "x": 640.0,
+       "y": 200.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "fogo",
+     "max_height_ratio": 1.0,
+     "max_piece_speed": 0.0,
+     "name": "Ana",
+     "pending_bonus": 500,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "fogo",
+       "name": "Ana",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Beto",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "natureza",
+       "name": "Cris",
+       "occupied": true,
+       "slot": 2.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "arcano",
+       "name": "Duda",
+       "occupied": true,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 1,
+     "rejected": [],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "p1",
+     "scenario": "quad_win",
+     "score_total": 0,
+     "settle_wait_sec": 2.377,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 1,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 2127977,
+      "bytes_in_per_sec": 53207.4061109166,
+      "bytes_out": 2682,
+      "bytes_out_per_sec": 67.0600590088513,
+      "duration_sec": 39.994,
+      "rejected_received": 0,
+      "rtt_avg_ms": 16.4933333333333,
+      "rtt_count": 75,
+      "rtt_max_ms": 17.0,
+      "rtt_min_ms": 15.0,
+      "snapshot_avg_bytes": 2583.17253948967,
+      "snapshot_rate_hz": 20.6532663316583,
+      "snapshots_received": 823
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      0,
+      1,
+      2
+     ],
+     "wind_max_abs": 0.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "RV54J",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=RV54J slot=1 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "sala de 4 na fase 1",
+       "ok": true
+      },
+      {
+       "detail": "fase=1 altura_max=100% soltadas=14 perdidas=3",
+       "name": "vitória coletiva na fase 1",
+       "ok": true
+      },
+      {
+       "detail": "pontos=486 título=✦ Vitória! A runa brilha ✦",
+       "name": "resultado/pontuação compartilhados",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "puzzle entre fases disponível p/ a sala",
+       "ok": true
+      },
+      {
+       "detail": "meus toques=1",
+       "name": "puzzle entre fases resolvido cooperativamente",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "bônus de 500 pts da sala p/ próxima partida",
+       "ok": true
+      },
+      {
+       "detail": "stage=1",
+       "name": "anfitrião avançou p/ a fase 2 (cogumelo)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "nova partida jogável após avançar",
+       "ok": true
+      }
+     ],
+     "code": "RV54J",
+     "dropped_total": 1,
+     "duration_sec": 39.091,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 5.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 6.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 7.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 8.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 9.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 10.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 11.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 12.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 13.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 14.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "won",
+       "mage_id": "",
+       "seq": 15.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 340.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 16.0,
+       "slot": 0.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 17.0,
+       "slot": 1.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 18.0,
+       "slot": 2.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_solved",
+       "mage_id": "",
+       "seq": 19.0,
+       "slot": 3.0,
+       "x": 640.0,
+       "y": 200.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 1.0,
+     "max_piece_speed": 0.0,
+     "name": "Beto",
+     "pending_bonus": 500,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "fogo",
+       "name": "Ana",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Beto",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "natureza",
+       "name": "Cris",
+       "occupied": true,
+       "slot": 2.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "arcano",
+       "name": "Duda",
+       "occupied": true,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 1,
+     "rejected": [],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "p2",
+     "scenario": "quad_win",
+     "score_total": 0,
+     "settle_wait_sec": 2.38,
+     "settled": true,
+     "slot": 1,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 1,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 2116248,
+      "bytes_in_per_sec": 54136.4508454632,
+      "bytes_out": 2414,
+      "bytes_out_per_sec": 61.7533447596633,
+      "duration_sec": 39.091,
+      "rejected_received": 0,
+      "rtt_avg_ms": 17.8904109589041,
+      "rtt_count": 73,
+      "rtt_max_ms": 88.0,
+      "rtt_min_ms": 15.0,
+      "snapshot_avg_bytes": 2623.16501240695,
+      "snapshot_rate_hz": 20.6119574958392,
+      "snapshots_received": 806
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "RV54J",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=RV54J slot=2 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "sala de 4 na fase 1",
+       "ok": true
+      },
+      {
+       "detail": "fase=1 altura_max=100% soltadas=14 perdidas=3",
+       "name": "vitória coletiva na fase 1",
+       "ok": true
+      },
+      {
+       "detail": "pontos=486 título=✦ Vitória! A runa brilha ✦",
+       "name": "resultado/pontuação compartilhados",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "puzzle entre fases disponível p/ a sala",
+       "ok": true
+      },
+      {
+       "detail": "meus toques=1",
+       "name": "puzzle entre fases resolvido cooperativamente",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "bônus de 500 pts da sala p/ próxima partida",
+       "ok": true
+      },
+      {
+       "detail": "stage=1",
+       "name": "anfitrião avançou p/ a fase 2 (cogumelo)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "nova partida jogável após avançar",
+       "ok": true
+      }
+     ],
+     "code": "RV54J",
+     "dropped_total": 1,
+     "duration_sec": 38.35,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 5.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 6.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 7.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 8.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 9.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 10.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 11.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 12.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 13.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 14.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "won",
+       "mage_id": "",
+       "seq": 15.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 340.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 16.0,
+       "slot": 0.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 17.0,
+       "slot": 1.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 18.0,
+       "slot": 2.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_solved",
+       "mage_id": "",
+       "seq": 19.0,
+       "slot": 3.0,
+       "x": 640.0,
+       "y": 200.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "natureza",
+     "max_height_ratio": 1.0,
+     "max_piece_speed": 0.0,
+     "name": "Cris",
+     "pending_bonus": 500,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "fogo",
+       "name": "Ana",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Beto",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "natureza",
+       "name": "Cris",
+       "occupied": true,
+       "slot": 2.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "arcano",
+       "name": "Duda",
+       "occupied": true,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 1,
+     "rejected": [],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "p3",
+     "scenario": "quad_win",
+     "score_total": 0,
+     "settle_wait_sec": 2.382,
+     "settled": true,
+     "slot": 2,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 1,
+     "stats": {
+      "artificial_latency_ms": 150,
+      "bytes_in": 2106557,
+      "bytes_in_per_sec": 54931.2107225743,
+      "bytes_out": 2256,
+      "bytes_out_per_sec": 58.8281311116326,
+      "duration_sec": 38.349,
+      "rejected_received": 0,
+      "rtt_avg_ms": 173.014084507042,
+      "rtt_count": 71,
+      "rtt_max_ms": 214.0,
+      "rtt_min_ms": 166.0,
+      "snapshot_avg_bytes": 2670.84517766497,
+      "snapshot_rate_hz": 20.6209878160618,
+      "snapshots_received": 788
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      0,
+      1,
+      2
+     ],
+     "wind_max_abs": 0.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "RV54J",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=RV54J slot=3 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "sala de 4 na fase 1",
+       "ok": true
+      },
+      {
+       "detail": "fase=1 altura_max=100% soltadas=14 perdidas=3",
+       "name": "vitória coletiva na fase 1",
+       "ok": true
+      },
+      {
+       "detail": "pontos=486 título=✦ Vitória! A runa brilha ✦",
+       "name": "resultado/pontuação compartilhados",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "puzzle entre fases disponível p/ a sala",
+       "ok": true
+      },
+      {
+       "detail": "meus toques=1",
+       "name": "puzzle entre fases resolvido cooperativamente",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "bônus de 500 pts da sala p/ próxima partida",
+       "ok": true
+      },
+      {
+       "detail": "stage=1",
+       "name": "anfitrião avançou p/ a fase 2 (cogumelo)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "nova partida jogável após avançar",
+       "ok": true
+      }
+     ],
+     "code": "RV54J",
+     "dropped_total": 1,
+     "duration_sec": 37.466,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 5.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 6.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 7.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 8.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 9.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 10.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 11.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 12.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 13.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 14.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "won",
+       "mage_id": "",
+       "seq": 15.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 340.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 16.0,
+       "slot": 0.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 17.0,
+       "slot": 1.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_ok",
+       "mage_id": "",
+       "seq": 18.0,
+       "slot": 2.0,
+       "x": 640.0,
+       "y": 200.0
+      },
+      {
+       "kind": "puzzle_solved",
+       "mage_id": "",
+       "seq": 19.0,
+       "slot": 3.0,
+       "x": 640.0,
+       "y": 200.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "arcano",
+     "max_height_ratio": 1.0,
+     "max_piece_speed": 0.0,
+     "name": "Duda",
+     "pending_bonus": 500,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "fogo",
+       "name": "Ana",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Beto",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "natureza",
+       "name": "Cris",
+       "occupied": true,
+       "slot": 2.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "arcano",
+       "name": "Duda",
+       "occupied": true,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 1,
+     "rejected": [],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "p4",
+     "scenario": "quad_win",
+     "score_total": 0,
+     "settle_wait_sec": 2.381,
+     "settled": true,
+     "slot": 3,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 1,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 2093370,
+      "bytes_in_per_sec": 55873.858965462,
+      "bytes_out": 2200,
+      "bytes_out_per_sec": 58.7199060481503,
+      "duration_sec": 37.466,
+      "rejected_received": 0,
+      "rtt_avg_ms": 17.231884057971,
+      "rtt_count": 69,
+      "rtt_max_ms": 33.0,
+      "rtt_min_ms": 15.0,
+      "snapshot_avg_bytes": 2716.22077922078,
+      "snapshot_rate_hz": 20.5995017545739,
+      "snapshots_received": 770
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      0,
+      1,
+      2
+     ],
+     "wind_max_abs": 0.0
+    }
+   ],
+   "divergence": {
+    "common_pieces": 1,
+    "max_replica_divergence_px": 0.0,
+    "max_replica_divergence_deg": 0.0,
+    "max_replica_vs_snapshot_px": 2.4414062067990017e-05
+   },
+   "probes": []
+  }
+ ]
+}

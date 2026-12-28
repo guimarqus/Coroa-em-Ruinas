@@ -1,84 +1,94 @@
-# Multiplayer — implementado na Fase 2 (prova técnica, 2 jogadores)
+# Multiplayer — até 4 jogadores (Fase 3, Etapa C)
 
 Status: **implementado e testado com clientes reais em rede local**
-(2026-12-28). Relatório e medições: `RELATORIO_FASE_2.md`. Decisões:
-`adr/ADR-0002-multiplayer.md` (estratégia) e
-`adr/ADR-0006-protocolo-multiplayer-fase2.md` (protocolo). Regras de jogo:
-`GDD.md` seção 13.
+(2026-12-28, versão 0.5.0-fase3-mvp). Regras oficiais: `GDD.md` §13 e
+§15. Medições: `RELATORIO_FASE_3.md` e `evidencias/28-testes-fase3-etapa-c.txt`.
+Prova técnica de 2 jogadores foi a Fase 2 (`RELATORIO_FASE_2.md`,
+ADR-0006); este documento descreve o estado atual.
 
 ## Como funciona
 
 - **Servidor autoritativo headless** (mesma Godot, sem interface) roda a
-  simulação física da arena da floresta. Início:
-  `godot --headless --path game -- --server --port=8910`
-  (opcional `--room-code=ABCDE` fixa o código da sala).
-- **Clientes enviam só intenções** (mover/girar/soltar/congelar/reiniciar)
-  e exibem **snapshots de estado a 20 Hz** (mais um imediato após intenção
-  aceita), com sequência e timestamp do servidor. Peças no cliente são
-  réplicas visuais interpoladas, sem física local autoritativa; fantasma,
-  HUD, vez e feixe de Congelar vêm do snapshot.
-- **Transporte:** WebSocket (`WebSocketPeer`; servidor via
-  `TCPServer` + `accept_stream`), mensagens JSON em texto. Nada de
-  ENet/UDP (não funciona no navegador).
-- **Sala por código:** um jogador cria (código de 5 caracteres), o outro
-  entra com o código. **Uma sala ativa por processo de servidor** nesta
-  prova: criação com sala ativa, código errado e sala cheia são recusados
-  com erro legível; quando os dois saem, a sala reseta.
-- **Turnos alternados por peça** na mesma estrutura: jogador da vez
-  move/gira/solta; o outro usa Congelar; qualquer um reinicia. O servidor
-  valida a vez — intenção fora de turno/fora de regra ou tentativa de
-  ditar estado recebe `rejected` e não altera nada (testado).
-- **Desconexão/reconexão:** se o jogador da vez cai, a vez transfere e a
-  partida continua; o slot fica reservado e ele reconecta com o mesmo
-  código enquanto o parceiro estiver na sala (testado). Indicadores na
-  arena: sala, seu jogador, vez, conectados e RTT.
-- **Ping/RTT** medido no cliente a cada 0,5 s (`ping`/`pong` do protocolo).
-- **Coordenadas** autoritativas fixas do espaço de design 1280×720,
-  independente do viewport de servidor/cliente.
+  simulação física de cada sala em mundo físico isolado (SubViewport
+  próprio). Início: `godot --headless --path game -- --server --port=8910`.
+- **Salas por código de 5 caracteres, até 4 jogadores por sala, até 8
+  salas simultâneas por processo** (limite de segurança; sala vazia
+  encerra e o código deixa de valer). **Entrada rápida**: entra na sala
+  em lobby com vaga mais cheia; se não houver, cria uma sala nova.
+- **Lobby antes da partida**: cada jogador escolhe nome (até 16
+  caracteres, sanitizado no servidor) e mago — **repetir mago é
+  permitido**, cooldown é individual. Só o **anfitrião** escolhe a fase
+  (entre as 3 da floresta) e começa a partida; se o anfitrião cai, o
+  papel passa ao próximo conectado. Entrar com a partida em andamento
+  coloca o jogador direto na arena e na rotação.
+- **Turnos em rotação por peça** (J1→J2→J3→J4, pulando desconectados):
+  quem está na vez move/gira/solta; fora da vez, cada um usa a
+  **habilidade do próprio mago** com cooldown individual (Fogo/Gelo/
+  Natureza/Arcano sincronizadas, com eventos visuais/sonoros replicados).
+  Sozinho na sala, o jogador controla e também usa a habilidade.
+  Qualquer conectado reinicia a mesma fase (trava anti-abuso de 5 s
+  durante a partida; imediato na tela de resultado). Após vitória/
+  derrota, o anfitrião decide próxima fase, jogar de novo ou voltar ao
+  lobby. Pontuação/estrelas são compartilhadas; multiplayer não grava no
+  save solo.
+- **Puzzles em rede sem pausa injusta**: *Runas Coletivas* durante a fase
+  (abre a 40% da altura, 60 s sincronizados, painel não modal, construção
+  **não pausa**, qualquer um toca a próxima runa, erro zera o progresso;
+  resolver dá +300 pts compartilhados e recarrega as habilidades de
+  todos, uma vez por partida) e puzzle entre fases cooperativo na tela
+  de resultado (+500 pts de bônus da sala na próxima partida; opcional).
+- **Clientes enviam só intenções** e exibem **snapshots de estado a
+  20 Hz** (JSON sobre WebSocket; ações discretas replicam na hora,
+  movimento do fantasma vai no snapshot periódico). Peças no cliente são
+  réplicas visuais interpoladas, sem física local autoritativa. O
+  servidor valida turno, mago, cooldown, fase, anfitrião, runa e rate
+  limit (90 intenções/s por cliente, mensagem até 8 KB); intenção
+  inválida ou tentativa de ditar estado recebe `rejected` com motivo
+  legível, sem alterar nada.
+- **Desconexão/reconexão**: slot, nome e mago ficam reservados enquanto
+  houver alguém na sala; a vez pula o desconectado; reconectar exige o
+  **mesmo código e o mesmo nome** e devolve o mesmo slot. Sala cheia com
+  slot reservado só aceita o dono do slot.
+- **Indicadores**: sala, fase, sua posição (J1–J4), vez, jogadores com
+  nome/mago/conectado e RTT (ping a cada 0,5 s). Coordenadas
+  autoritativas fixas 1280×720, independente do viewport.
 
 ## Como jogar em LAN (resumo; passo a passo no README)
 
 1. No PC, suba o servidor headless (porta 8910) e sirva a build Web por
    HTTP local (porta 8000).
-2. Cada jogador abre `http://IP-do-PC:8000` no navegador (celular na mesma
-   rede Wi-Fi, horizontal). No menu, confira o endereço do servidor
-   `ws://IP-do-PC:8910`.
-3. Um clica **Criar sala** e passa o código; o outro digita o código e
-   clica **Entrar com código**.
+2. Cada jogador abre `http://IP-do-PC:8000` no navegador (celular na
+   mesma rede Wi-Fi, horizontal). No menu **Multiplayer (até 4)**,
+   confira nome, mago e endereço `ws://IP-do-PC:8910`.
+3. Um clica **Criar sala** (escolhe a fase) e passa o código; os outros
+   digitam o código e clicam **Entrar com código** — ou todos usam
+   **Entrada rápida** no mesmo servidor. No lobby, o anfitrião começa.
 
-⚠️ **HTTP × HTTPS:** se a página for servida por HTTPS, o navegador bloqueia
-`ws://` (conteúdo misto) e exige `wss://` com certificado válido — fora
-desta prova (sem custo). O procedimento que funciona em LAN é página por
-**HTTP local** + `ws://` para o IP do PC. Firewall do Windows pode pedir
+⚠️ **HTTP × HTTPS:** página servida por HTTPS bloqueia `ws://` (conteúdo
+misto) e exige `wss://` com certificado válido — fora do escopo atual
+(sem custo). O procedimento que funciona em LAN é página por **HTTP
+local** + `ws://` para o IP do PC. Firewall do Windows pode pedir
 permissão para a Godot/Python na rede privada — autorize só na rede local.
 
-## Limitações desta prova (declaradas)
+## Limitações declaradas
 
-- 2 jogadores, 1 sala por processo, sem contas/login/autenticação (o código
-  é a única credencial — adequado a LAN, não a internet pública).
-- Sem hospedagem pública/paga; servidor local/LAN (D5). Latência de LAN não
-  representa internet; rede degradada foi simulada com atraso artificial
-  configurável no cliente (`--latency-ms=`).
-- Sem 4 jogadores, puzzles em rede, campanha, rankings ou seleção de mago.
-- Snapshot JSON completo a 20 Hz (sem delta/compressão): banda medida no
-  relatório; otimizar só se a medição de 4 jogadores exigir.
-
-## O que muda para escalar a 4 jogadores (Fase 3)
-
-1. Turnos/roles para 4 (quem controla, quem usa habilidade) e HUD de vez.
-2. Múltiplas salas por processo (mundos físicos separados) ou processo por
-   partida, com medição de CPU/memória/banda por sala.
-3. Reconexão mais robusta (janela de tempo; queda do servidor não tem
-   retomada sem persistência) e tratamento de jogador ausente prolongado.
-4. Se houver exposição fora da LAN: WSS com certificado, autenticação
-   mínima, limites por IP e decisão de hospedagem com custo medido
-   (autorização do usuário antes de qualquer custo).
-5. Revalidar consistência/latência com 4 clientes reais, incluindo
-   navegador mobile físico (iPhone XR/Safari).
+- Sem contas/login/autenticação: o código da sala é a única credencial —
+  adequado a LAN, **não** à internet pública. Sem hospedagem pública/
+  paga, rankings online, Party Mode ou outros biomas (fases futuras).
+- Snapshot JSON completo a 20 Hz (sem delta/compressão): medido
+  ~1.980 B/snapshot e ~40,5 KB/s de entrada por cliente na suíte com 4
+  jogadores — confortável em LAN; otimizar só se medição futura exigir.
+- Queda do servidor encerra as partidas (sem persistência de sala).
+- Latência de LAN/localhost não representa internet; rede degradada foi
+  simulada com atraso artificial de +150 ms no cliente de teste.
+- **Partida LAN real com pessoas e iPhone XR/Safari: pendentes do
+  usuário** (procedimento no `RELATORIO_FASE_3.md`).
 
 ## Requisitos do produto completo [aprovado, fases futuras]
 
-Até 4 jogadores; salas privadas com código de convite; entrada rápida;
-seleção de personagem; indicadores de conexão; desconexão/reconexão;
-compatibilidade mobile×navegador; modos coop, competitivo, Party e Bênção
-do Rei.
+Salas privadas com código ✔, entrada rápida ✔, seleção de personagem ✔,
+indicadores de conexão ✔, desconexão/reconexão ✔; pendentes: modos
+competitivo, Party e Bênção do Rei, compatibilidade mobile×navegador
+validada em aparelho real e, se houver exposição fora da LAN, WSS com
+certificado + autenticação mínima + decisão de hospedagem com custo
+medido (autorização do usuário antes de qualquer custo).

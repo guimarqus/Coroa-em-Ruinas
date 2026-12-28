@@ -118,6 +118,7 @@ func _setup_lobby(server_url: String, code_file: String,
 		player_name: String, mage_id: String, stage_index: int) -> void:
 	var menu: Node = load("res://ui/main_menu/main_menu.tscn").instantiate()
 	add_child(menu)
+	print("[SCREENSHOT] lobby: menu pronto, conectando…")
 	await get_tree().create_timer(0.5).timeout
 	NetSession.current.connect_client(server_url, "create", "",
 		player_name, mage_id, stage_index)
@@ -131,7 +132,7 @@ func _setup_lobby(server_url: String, code_file: String,
 		file.close()
 	# Espera os outros 3 jogadores entrarem no lobby.
 	waited = 0.0
-	while waited < 60.0:
+	while waited < 40.0:
 		var connected: int = 0
 		for player: Dictionary in NetSession.current.last_snapshot.get("players", []):
 			if bool(player.get("connected", false)):
@@ -140,6 +141,7 @@ func _setup_lobby(server_url: String, code_file: String,
 			break
 		await get_tree().create_timer(0.2).timeout
 		waited += 0.2
+	print("[SCREENSHOT] lobby: espera terminou, mostrando lobby")
 	menu.show_lobby()
 	await get_tree().create_timer(0.8).timeout
 	print("[SCREENSHOT] lobby sala=", NetSession.current.room_code,
@@ -170,7 +172,7 @@ func _setup_multiplayer(server_url: String, room_code: String,
 		var snap: Dictionary = NetSession.current.last_snapshot
 		var dropped: int = (snap.get("pieces", []) as Array).size() \
 			+ int(snap.get("lost", 0))
-		if dropped >= 10:
+		if dropped >= 7:
 			break
 		if int(snap.get("turn", -1)) == NetSession.current.my_slot \
 				and not (snap.get("ghost", {}) as Dictionary).is_empty():

@@ -1,0 +1,17 @@
+Screenshots finais da Fase 3 — 2026-12-28, Xvfb 1280×720, conferidas
+visualmente uma a uma (docs/art/):
+- menu-fase3.png (975.000 B): menu final 0.5.0-fase3-mvp, botão
+  "Multiplayer (até 4)".
+- multiplayer-menu-fase3.png (1.032.781 B): tela multiplayer com nome,
+  servidor, código, escolha de mago (4) e de fase (3), criar/entrar/
+  entrada rápida.
+- lobby-fase3.png (1.015.223 B): lobby real com 4 jogadores conectados
+  (servidor headless + 3 bots + cliente de captura como anfitrião):
+  J1 Guilherme/Gelo anfitrião, J2 Cris/Natureza, J3 Ana/Fogo,
+  J4 Duda/Arcano, fase 3 selecionada, "Começar partida (4/4)".
+- multiplayer-4jogadores-fase3.png (1.353.063 B): gameplay em rede com
+  4 jogadores (3 bots + captura): 4 magos com nome/ícone, "▼ VEZ" no J4,
+  painel sala/fase/você/vez/conectados/RTT, botão Runas, habilidade do
+  próprio mago (Teleporte de Retorno), torre replicada acima da linha.
+Método: game/tests/screenshot.tscn (cenas menu/multiplayer_menu/lobby/
+multiplayer4) contra servidor real; bots do mesmo cliente do jogo.

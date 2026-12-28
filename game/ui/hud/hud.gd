@@ -111,6 +111,8 @@ func _ready() -> void:
 	_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_message_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_message_label.custom_minimum_size = Vector2(676, 98)
+	_message_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_message_panel.add_child(_message_label)
 
 	var restart := _make_button("↻ Reiniciar", Control.PRESET_TOP_RIGHT,
@@ -131,16 +133,18 @@ func _ready() -> void:
 	_net_panel.anchor_right = 0.5
 	_net_panel.anchor_top = 1.0
 	_net_panel.anchor_bottom = 1.0
-	_net_panel.offset_left = -430
-	_net_panel.offset_right = 430
-	_net_panel.offset_top = -82
-	_net_panel.offset_bottom = -10
+	_net_panel.offset_left = -330
+	_net_panel.offset_right = 330
+	_net_panel.offset_top = -180
+	_net_panel.offset_bottom = -98
 	_net_panel.visible = false
 	add_child(_net_panel)
-	_net_label = _make_label(17)
+	_net_label = _make_label(15)
 	_net_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_net_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_net_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_net_label.custom_minimum_size = Vector2(616, 56)
+	_net_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_net_panel.add_child(_net_label)
 
 	var left := _make_button("◀", Control.PRESET_BOTTOM_LEFT, Vector2(16, -94),
@@ -162,7 +166,7 @@ func _ready() -> void:
 	_puzzle_button.visible = false
 
 	_ability_button = _make_button("❄ Congelar", Control.PRESET_BOTTOM_RIGHT,
-		Vector2(-442, -94), Vector2(248, 78), MedievalUI.ICE)
+		Vector2(-474, -94), Vector2(280, 78), MedievalUI.ICE)
 	_ability_button.pressed.connect(
 		func() -> void: intent_requested.emit(INTENT_ABILITY, 0.0))
 	var drop := _make_button("⬇ SOLTAR", Control.PRESET_BOTTOM_RIGHT,
@@ -353,7 +357,7 @@ func update_state(state: Dictionary) -> void:
 	var ability_color: Color = state.get("ability_color", MedievalUI.ICE)
 	if _cache.get("ability_color", null) != ability_color:
 		_cache["ability_color"] = ability_color
-		MedievalUI.style_button(_ability_button, ability_color, 21)
+		MedievalUI.style_button(_ability_button, ability_color, 20)
 	# Puzzle durante a fase.
 	var show_puzzle: bool = bool(state.get("show_puzzle", false))
 	var puzzle_available: bool = bool(state.get("puzzle_available", false))

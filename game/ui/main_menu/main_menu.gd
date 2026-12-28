@@ -31,6 +31,7 @@ var _lobby_mage_buttons: Dictionary = {}
 var _lobby_stage_buttons: Array[Button] = []
 var _lobby_start_button: Button
 var _going_to_arena: bool = false
+var _lobby_refresh_key: String = ""
 var _quality_button: Button
 var _fps_button: Button
 var _effects_button: Button
@@ -714,6 +715,14 @@ func _refresh_lobby() -> void:
 	if _lobby_title == null:
 		return
 	var snap: Dictionary = NetSession.current.last_snapshot
+	# Snapshots chegam a 20 Hz; só redesenha o lobby quando algo muda
+	# (reestilizar botões a cada snapshot derruba o FPS no mobile).
+	var key: String = JSON.stringify([snap.get("players", []),
+		snap.get("stage_index", -1), snap.get("host_slot", -1),
+		_net_mage_id, NetSession.current.room_code])
+	if key == _lobby_refresh_key:
+		return
+	_lobby_refresh_key = key
 	var stage_index: int = int(snap.get("stage_index", _net_stage_index))
 	_net_stage_index = stage_index
 	var stage: StageDefinition = StageCatalog.get_stage(stage_index)

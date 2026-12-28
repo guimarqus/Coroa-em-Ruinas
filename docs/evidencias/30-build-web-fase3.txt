@@ -1,0 +1,19 @@
+Export Web final da Fase 3 — 2026-12-28
+Comando: godot --headless --path game --export-release "Web" ../builds/web/index.html
+Versão do jogo: 0.5.0-fase3-mvp (Godot 4.7.2-stable, Compatibility)
+
+Arquivos (builds/web/):
+- index.html                        5.447 B
+- index.js                        279.815 B
+- index.wasm                   39.514.754 B
+- index.pck                       950.072 B (Etapa B: 919.464 B; +30.608 B
+                                  de lobby/multiplayer até 4)
+- index.png                        21.443 B
+- index.icon.png                   13.029 B
+- index.apple-touch-icon.png       12.177 B
+- index.audio.worklet.js            7.298 B
+- index.audio.position.worklet.js   2.973 B
+
+HTTP local (python3 -m http.server + curl): index.html/js/wasm/pck
+todos HTTP 200 com os tamanhos acima. Isto NÃO é teste de navegador:
+navegador real desktop/iPhone XR é pendente do usuário.

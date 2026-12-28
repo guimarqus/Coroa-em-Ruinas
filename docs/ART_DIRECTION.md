@@ -135,3 +135,15 @@ gerada por IA a partir da folha de conceito dos magos
   Alta (padrão Baixa para o iPhone XR). Screenshots:
   `docs/art/fase3-gameplay-v4.png`, `docs/art/fase3-magos-v4.png`,
   `docs/art/menu-v4.png`. Aprovação do usuário pendente.
+
+## Fechamento da Fase 3 (Etapa C, 2026-12-28)
+
+A arte v4 é a arte do MVP: os 4 magos aparecem juntos no lobby e na
+arena multiplayer (sprites coerentes, slots laterais espelhados, nome +
+ícone + marcador de vez), telas de multiplayer/lobby na mesma linguagem
+pergaminho/madeira. Screenshots finais conferidas:
+`docs/art/menu-fase3.png`, `multiplayer-menu-fase3.png`,
+`lobby-fase3.png`, `multiplayer-4jogadores-fase3.png` (evidência 31).
+Nenhum asset novo de terceiros nesta etapa; origem/licenças em
+`ASSET_LICENSES.md`. Aprovação estética no iPhone XR segue pendente do
+usuário.

@@ -106,3 +106,15 @@ Cada fase gera `docs/RELATORIO_FASE_<N>.md` com comandos, saídas resumidas, evi
 | Screenshots menu/seleção/mapa/configurações/gameplay fase 2/puzzles/vitória | Xvfb 1280×720 | Conferidas visualmente, com iterações de legibilidade — evidência 27 |
 | Export Web + HTTP local | Automatizado (curl) | HTTP 200; `index.pck` 919.464 B (Etapa A: 712.952 B), wasm 39.514.754 B — evidência 26. **Não é teste de navegador** |
 | Loop completo no iPhone XR/Safari, FPS, toque, áudio no aparelho, balanceamento dos magos com pessoas | Dispositivo físico / playtest | **Pendente do usuário** (protocolo no relatório da Etapa B) |
+
+## Resultados da Fase 3, Etapa C e fechamento (2026-12-28) — medido × pendente
+
+| Item | Tipo | Resultado |
+|---|---|---|
+| Suíte multiplayer Fase 3: party 1/2/3 jogadores, entrada rápida, duas salas simultâneas, quad 4 jogadores (lobby/magos/fase 3/vento/rotação/habilidades dos 4/Runas Coletivas/desconexão+reconexão/probes sala cheia e código inválido), quad vitória coletiva + puzzle entre fases + avanço de fase com cliente a +150 ms | Automatizado, rede local real (bots = mesmo cliente do jogo, servidor headless) | **7/7 sessões**; divergência entre réplicas 0,000 px nas sessões quad/duas-salas/party e 1,703 px na entrada rápida; RTT localhost 16,3–18,2 ms (173,0 ms com atraso artificial); snapshot ~1.980 B a 20,5 Hz; ~40,5 KB/s por cliente; servidor CPU média 3,50% de 1 núcleo, RSS ~134 MB — evidência 28 |
+| Regressão multiplayer Fase 2 (13 sessões) + harness solo | Automatizado local/headless | **13/13** sessões, divergência 0,000 px; solo **65/65** — evidência 28 |
+| Import, `--check-only` nos 34 scripts, menu headless | Automatizado headless | 0 erros; versão 0.5.0-fase3-mvp — evidência 28 |
+| Sonda de performance final (3 execuções) | Xvfb/llvmpipe (ambiente) | Draw calls 80,0 vazia / 107–111 estresse (v3: 632/988); sem regressão relevante — evidência 29 |
+| Screenshots menu/multiplayer/lobby 4/gameplay 4 jogadores | Xvfb 1280×720, servidor+bots reais | Conferidas visualmente — evidência 31 |
+| Export Web final + HTTP local | Automatizado (curl) | HTTP 200; `index.pck` 950.072 B, wasm 39.514.754 B — evidência 30. **Não é teste de navegador** |
+| LAN real com até 4 pessoas, iPhone XR/Safari (FPS/toque/áudio), playtest com 5 pessoas | Dispositivo físico / playtest | **Pendente do usuário** — critérios do gate da Fase 4 no `RELATORIO_FASE_3.md` |

@@ -1,0 +1,5825 @@
+{
+ "suite": "fase2",
+ "total_duration_sec": 165.49166655540466,
+ "sessions_total": 13,
+ "sessions_success": 13,
+ "server": {
+  "samples": 326,
+  "cpu_pct_avg": 2.48188432175711,
+  "cpu_pct_max": 7.9948344227586565,
+  "rss_mb_avg": 134.73799367331287,
+  "rss_mb_max": 134.8203125,
+  "method": "/proc/<pid>/stat+status a cada 0,5 s (CPU% de 1 núcleo)"
+ },
+ "rtt_ms_all_clients": {
+  "avg": 24.333296319693375,
+  "min": 15.8666666666667,
+  "max": 200.3125,
+  "count": 26
+ },
+ "snapshot_avg_bytes": {
+  "avg": 1344.1508827646421,
+  "min": 1197.34975369458,
+  "max": 2320.8612565445,
+  "count": 26
+ },
+ "snapshot_rate_hz": {
+  "avg": 20.951584984322796,
+  "min": 15.1564714862065,
+  "max": 21.3267602614939,
+  "count": 26
+ },
+ "bytes_in_per_sec_per_client": {
+  "avg": 28074.44941525047,
+  "min": 25491.6988618565,
+  "max": 48099.4636762555,
+  "count": 26
+ },
+ "bytes_out_per_sec_per_client": {
+  "avg": 107.50075571420145,
+  "min": 62.790446341727,
+  "max": 120.089390731593,
+  "count": 26
+ },
+ "max_divergence_px": 0.0,
+ "sessions": [
+  {
+   "label": "curta-01",
+   "scenario": "short",
+   "players": 2,
+   "duration_sec": 10.812851905822754,
+   "exits": [
+    0,
+    0
+   ],
+   "success": true,
+   "bots": [
+    {
+     "checks": [
+      {
+       "detail": "código=7UHYZ slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=2",
+       "name": "sala cheia p/ iniciar (2)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "segundo jogador entrou",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do jogador da vez recusada",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "vez passou ao convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "convidado soltou peça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício aplicado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "7UHYZ",
+     "dropped_total": 1,
+     "duration_sec": 9.539,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Host",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "ability",
+       "reason": "Habilidade é do jogador fora da vez"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "host",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.936,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 243724,
+      "bytes_in_per_sec": 25550.2673236188,
+      "bytes_out": 999,
+      "bytes_out_per_sec": 104.727958905546,
+      "duration_sec": 9.539,
+      "rejected_received": 1,
+      "rtt_avg_ms": 16.2352941176471,
+      "rtt_count": 17,
+      "rtt_max_ms": 17.0,
+      "rtt_min_ms": 14.0,
+      "snapshot_avg_bytes": 1197.34975369458,
+      "snapshot_rate_hz": 21.2900505902192,
+      "snapshots_received": 203
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "7UHYZ",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=7UHYZ slot=1 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "recusadas=3",
+       "name": "intenções fora de turno/trapaça recusadas",
+       "ok": true
+      },
+      {
+       "detail": "x antes=640.0 depois=640.0",
+       "name": "fantasma não se moveu com intenção inválida",
+       "ok": true
+      },
+      {
+       "detail": "peças=0",
+       "name": "nenhuma peça criada por trapaça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "espera vez do convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar pelo jogador fora da vez",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "7UHYZ",
+     "dropped_total": 1,
+     "duration_sec": 8.736,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Guest",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "drop",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "move_to",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "set_state",
+       "reason": "tipo de mensagem não aceito; cliente só envia intenções"
+      },
+      {
+       "intent": "drop",
+       "reason": "sem peça ativa para soltar"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "guest",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.94,
+     "settled": true,
+     "slot": 1,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 233028,
+      "bytes_in_per_sec": 26674.4505494505,
+      "bytes_out": 1021,
+      "bytes_out_per_sec": 116.872710622711,
+      "duration_sec": 8.736,
+      "rejected_received": 4,
+      "rtt_avg_ms": 16.5333333333333,
+      "rtt_count": 15,
+      "rtt_max_ms": 17.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1254.88108108108,
+      "snapshot_rate_hz": 21.2618442338803,
+      "snapshots_received": 185
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    }
+   ],
+   "divergence": {
+    "common_pieces": 1,
+    "max_replica_divergence_px": 0.0,
+    "max_replica_divergence_deg": 0.0,
+    "max_replica_vs_snapshot_px": 2.4414062067990017e-05
+   },
+   "probes": []
+  },
+  {
+   "label": "curta-02",
+   "scenario": "short",
+   "players": 2,
+   "duration_sec": 10.660666942596436,
+   "exits": [
+    0,
+    0
+   ],
+   "success": true,
+   "bots": [
+    {
+     "checks": [
+      {
+       "detail": "código=KNPP4 slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=2",
+       "name": "sala cheia p/ iniciar (2)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "segundo jogador entrou",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do jogador da vez recusada",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "vez passou ao convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "convidado soltou peça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício aplicado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "KNPP4",
+     "dropped_total": 1,
+     "duration_sec": 9.578,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Host",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "ability",
+       "reason": "Habilidade é do jogador fora da vez"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "host",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.92,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 244134,
+      "bytes_in_per_sec": 25491.6988618565,
+      "bytes_out": 999,
+      "bytes_out_per_sec": 104.312415161324,
+      "duration_sec": 9.577,
+      "rejected_received": 1,
+      "rtt_avg_ms": 16.5294117647059,
+      "rtt_count": 17,
+      "rtt_max_ms": 17.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1199.36945812808,
+      "snapshot_rate_hz": 21.274354923644,
+      "snapshots_received": 203
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1,
+      0
+     ],
+     "wind_max_abs": 0.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "KNPP4",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=KNPP4 slot=1 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "recusadas=3",
+       "name": "intenções fora de turno/trapaça recusadas",
+       "ok": true
+      },
+      {
+       "detail": "x antes=640.0 depois=640.0",
+       "name": "fantasma não se moveu com intenção inválida",
+       "ok": true
+      },
+      {
+       "detail": "peças=0",
+       "name": "nenhuma peça criada por trapaça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "espera vez do convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar pelo jogador fora da vez",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "KNPP4",
+     "dropped_total": 1,
+     "duration_sec": 8.645,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Guest",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "drop",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "move_to",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "set_state",
+       "reason": "tipo de mensagem não aceito; cliente só envia intenções"
+      },
+      {
+       "intent": "drop",
+       "reason": "sem peça ativa para soltar"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "guest",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.921,
+     "settled": true,
+     "slot": 1,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 230755,
+      "bytes_in_per_sec": 26698.4843225732,
+      "bytes_out": 1021,
+      "bytes_out_per_sec": 118.130278838366,
+      "duration_sec": 8.643,
+      "rejected_received": 4,
+      "rtt_avg_ms": 17.6666666666667,
+      "rtt_count": 15,
+      "rtt_max_ms": 33.0,
+      "rtt_min_ms": 15.0,
+      "snapshot_avg_bytes": 1256.17486338798,
+      "snapshot_rate_hz": 21.1824953445065,
+      "snapshots_received": 183
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    }
+   ],
+   "divergence": {
+    "common_pieces": 1,
+    "max_replica_divergence_px": 0.0,
+    "max_replica_divergence_deg": 0.0,
+    "max_replica_vs_snapshot_px": 2.4414062067990017e-05
+   },
+   "probes": []
+  },
+  {
+   "label": "curta-03",
+   "scenario": "short",
+   "players": 2,
+   "duration_sec": 10.612810850143433,
+   "exits": [
+    0,
+    0
+   ],
+   "success": true,
+   "bots": [
+    {
+     "checks": [
+      {
+       "detail": "código=FZP67 slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=2",
+       "name": "sala cheia p/ iniciar (2)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "segundo jogador entrou",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do jogador da vez recusada",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "vez passou ao convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "convidado soltou peça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício aplicado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "FZP67",
+     "dropped_total": 1,
+     "duration_sec": 9.424,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Host",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "ability",
+       "reason": "Habilidade é do jogador fora da vez"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "host",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.92,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 240636,
+      "bytes_in_per_sec": 25537.0900986947,
+      "bytes_out": 999,
+      "bytes_out_per_sec": 106.017191977077,
+      "duration_sec": 9.423,
+      "rejected_received": 1,
+      "rtt_avg_ms": 17.5882352941176,
+      "rtt_count": 17,
+      "rtt_max_ms": 34.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1199.87,
+      "snapshot_rate_hz": 21.2720470336718,
+      "snapshots_received": 200
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "FZP67",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=FZP67 slot=1 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "recusadas=3",
+       "name": "intenções fora de turno/trapaça recusadas",
+       "ok": true
+      },
+      {
+       "detail": "x antes=640.0 depois=640.0",
+       "name": "fantasma não se moveu com intenção inválida",
+       "ok": true
+      },
+      {
+       "detail": "peças=0",
+       "name": "nenhuma peça criada por trapaça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "espera vez do convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar pelo jogador fora da vez",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "FZP67",
+     "dropped_total": 1,
+     "duration_sec": 8.628,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Guest",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "drop",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "move_to",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "set_state",
+       "reason": "tipo de mensagem não aceito; cliente só envia intenções"
+      },
+      {
+       "intent": "drop",
+       "reason": "sem peça ativa para soltar"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "guest",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.921,
+     "settled": true,
+     "slot": 1,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 229867,
+      "bytes_in_per_sec": 26645.0678103628,
+      "bytes_out": 1021,
+      "bytes_out_per_sec": 118.349368262432,
+      "duration_sec": 8.627,
+      "rejected_received": 4,
+      "rtt_avg_ms": 19.1333333333333,
+      "rtt_count": 15,
+      "rtt_max_ms": 34.0,
+      "rtt_min_ms": 5.0,
+      "snapshot_avg_bytes": 1251.32240437158,
+      "snapshot_rate_hz": 21.2244897959184,
+      "snapshots_received": 183
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    }
+   ],
+   "divergence": {
+    "common_pieces": 1,
+    "max_replica_divergence_px": 0.0,
+    "max_replica_divergence_deg": 0.0,
+    "max_replica_vs_snapshot_px": 2.4414062067990017e-05
+   },
+   "probes": []
+  },
+  {
+   "label": "curta-04",
+   "scenario": "short",
+   "players": 2,
+   "duration_sec": 10.448363780975342,
+   "exits": [
+    0,
+    0
+   ],
+   "success": true,
+   "bots": [
+    {
+     "checks": [
+      {
+       "detail": "código=GJ3GU slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=2",
+       "name": "sala cheia p/ iniciar (2)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "segundo jogador entrou",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do jogador da vez recusada",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "vez passou ao convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "convidado soltou peça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício aplicado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "GJ3GU",
+     "dropped_total": 1,
+     "duration_sec": 9.368,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Host",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "ability",
+       "reason": "Habilidade é do jogador fora da vez"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "host",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.938,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 239969,
+      "bytes_in_per_sec": 25618.5544998399,
+      "bytes_out": 999,
+      "bytes_out_per_sec": 106.651008860895,
+      "duration_sec": 9.367,
+      "rejected_received": 1,
+      "rtt_avg_ms": 16.4705882352941,
+      "rtt_count": 17,
+      "rtt_max_ms": 17.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1202.54773869347,
+      "snapshot_rate_hz": 21.3224208485893,
+      "snapshots_received": 199
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1,
+      0
+     ],
+     "wind_max_abs": 0.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "GJ3GU",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=GJ3GU slot=1 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "recusadas=3",
+       "name": "intenções fora de turno/trapaça recusadas",
+       "ok": true
+      },
+      {
+       "detail": "x antes=640.0 depois=640.0",
+       "name": "fantasma não se moveu com intenção inválida",
+       "ok": true
+      },
+      {
+       "detail": "peças=0",
+       "name": "nenhuma peça criada por trapaça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "espera vez do convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar pelo jogador fora da vez",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "GJ3GU",
+     "dropped_total": 1,
+     "duration_sec": 8.502,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Guest",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "drop",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "move_to",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "set_state",
+       "reason": "tipo de mensagem não aceito; cliente só envia intenções"
+      },
+      {
+       "intent": "drop",
+       "reason": "sem peça ativa para soltar"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "guest",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.939,
+     "settled": true,
+     "slot": 1,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 227882,
+      "bytes_in_per_sec": 26803.3403904964,
+      "bytes_out": 1021,
+      "bytes_out_per_sec": 120.089390731593,
+      "duration_sec": 8.502,
+      "rejected_received": 4,
+      "rtt_avg_ms": 16.4,
+      "rtt_count": 15,
+      "rtt_max_ms": 17.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1254.18232044199,
+      "snapshot_rate_hz": 21.2615166548547,
+      "snapshots_received": 181
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    }
+   ],
+   "divergence": {
+    "common_pieces": 1,
+    "max_replica_divergence_px": 0.0,
+    "max_replica_divergence_deg": 0.0,
+    "max_replica_vs_snapshot_px": 2.4414062067990017e-05
+   },
+   "probes": []
+  },
+  {
+   "label": "curta-05",
+   "scenario": "short",
+   "players": 2,
+   "duration_sec": 10.583842992782593,
+   "exits": [
+    0,
+    0
+   ],
+   "success": true,
+   "bots": [
+    {
+     "checks": [
+      {
+       "detail": "código=HMRTH slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=2",
+       "name": "sala cheia p/ iniciar (2)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "segundo jogador entrou",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do jogador da vez recusada",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "vez passou ao convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "convidado soltou peça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício aplicado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "HMRTH",
+     "dropped_total": 1,
+     "duration_sec": 9.46,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Host",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "ability",
+       "reason": "Habilidade é do jogador fora da vez"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "host",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.903,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 242773,
+      "bytes_in_per_sec": 25663.1078224101,
+      "bytes_out": 999,
+      "bytes_out_per_sec": 105.602536997886,
+      "duration_sec": 9.46,
+      "rejected_received": 1,
+      "rtt_avg_ms": 17.7647058823529,
+      "rtt_count": 17,
+      "rtt_max_ms": 27.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1204.53233830846,
+      "snapshot_rate_hz": 21.2585034013605,
+      "snapshots_received": 201
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "HMRTH",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=HMRTH slot=1 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "recusadas=3",
+       "name": "intenções fora de turno/trapaça recusadas",
+       "ok": true
+      },
+      {
+       "detail": "x antes=640.0 depois=640.0",
+       "name": "fantasma não se moveu com intenção inválida",
+       "ok": true
+      },
+      {
+       "detail": "peças=0",
+       "name": "nenhuma peça criada por trapaça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "espera vez do convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar pelo jogador fora da vez",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "HMRTH",
+     "dropped_total": 1,
+     "duration_sec": 8.623,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Guest",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "drop",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "move_to",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "set_state",
+       "reason": "tipo de mensagem não aceito; cliente só envia intenções"
+      },
+      {
+       "intent": "drop",
+       "reason": "sem peça ativa para soltar"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "guest",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.904,
+     "settled": true,
+     "slot": 1,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 231358,
+      "bytes_in_per_sec": 26833.449315704,
+      "bytes_out": 1021,
+      "bytes_out_per_sec": 118.418000463929,
+      "duration_sec": 8.622,
+      "rejected_received": 4,
+      "rtt_avg_ms": 16.6666666666667,
+      "rtt_count": 15,
+      "rtt_max_ms": 17.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1259.46994535519,
+      "snapshot_rate_hz": 21.234395053086,
+      "snapshots_received": 183
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    }
+   ],
+   "divergence": {
+    "common_pieces": 1,
+    "max_replica_divergence_px": 0.0,
+    "max_replica_divergence_deg": 0.0,
+    "max_replica_vs_snapshot_px": 2.4414062067990017e-05
+   },
+   "probes": []
+  },
+  {
+   "label": "curta-06",
+   "scenario": "short",
+   "players": 2,
+   "duration_sec": 10.495385885238647,
+   "exits": [
+    0,
+    0
+   ],
+   "success": true,
+   "bots": [
+    {
+     "checks": [
+      {
+       "detail": "código=9RAHD slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=2",
+       "name": "sala cheia p/ iniciar (2)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "segundo jogador entrou",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do jogador da vez recusada",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "vez passou ao convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "convidado soltou peça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício aplicado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "9RAHD",
+     "dropped_total": 1,
+     "duration_sec": 9.403,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Host",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "ability",
+       "reason": "Habilidade é do jogador fora da vez"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "host",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.92,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 240343,
+      "bytes_in_per_sec": 25562.9653265263,
+      "bytes_out": 999,
+      "bytes_out_per_sec": 106.253988513082,
+      "duration_sec": 9.402,
+      "rejected_received": 1,
+      "rtt_avg_ms": 18.7058823529412,
+      "rtt_count": 17,
+      "rtt_max_ms": 33.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1198.405,
+      "snapshot_rate_hz": 21.283422459893,
+      "snapshots_received": 200
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "9RAHD",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=9RAHD slot=1 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "recusadas=3",
+       "name": "intenções fora de turno/trapaça recusadas",
+       "ok": true
+      },
+      {
+       "detail": "x antes=640.0 depois=640.0",
+       "name": "fantasma não se moveu com intenção inválida",
+       "ok": true
+      },
+      {
+       "detail": "peças=0",
+       "name": "nenhuma peça criada por trapaça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "espera vez do convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar pelo jogador fora da vez",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "9RAHD",
+     "dropped_total": 1,
+     "duration_sec": 8.566,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Guest",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "drop",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "move_to",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "set_state",
+       "reason": "tipo de mensagem não aceito; cliente só envia intenções"
+      },
+      {
+       "intent": "drop",
+       "reason": "sem peça ativa para soltar"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "guest",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.92,
+     "settled": true,
+     "slot": 1,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 228910,
+      "bytes_in_per_sec": 26723.0912911511,
+      "bytes_out": 1021,
+      "bytes_out_per_sec": 119.19215503152,
+      "duration_sec": 8.566,
+      "rejected_received": 4,
+      "rtt_avg_ms": 18.8,
+      "rtt_count": 15,
+      "rtt_max_ms": 33.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1252.93956043956,
+      "snapshot_rate_hz": 21.2591026544515,
+      "snapshots_received": 182
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    }
+   ],
+   "divergence": {
+    "common_pieces": 1,
+    "max_replica_divergence_px": 0.0,
+    "max_replica_divergence_deg": 0.0,
+    "max_replica_vs_snapshot_px": 2.4414062067990017e-05
+   },
+   "probes": []
+  },
+  {
+   "label": "curta-07",
+   "scenario": "short",
+   "players": 2,
+   "duration_sec": 10.496008157730103,
+   "exits": [
+    0,
+    0
+   ],
+   "success": true,
+   "bots": [
+    {
+     "checks": [
+      {
+       "detail": "código=AND9R slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=2",
+       "name": "sala cheia p/ iniciar (2)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "segundo jogador entrou",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do jogador da vez recusada",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "vez passou ao convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "convidado soltou peça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício aplicado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "AND9R",
+     "dropped_total": 1,
+     "duration_sec": 9.414,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Host",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "ability",
+       "reason": "Habilidade é do jogador fora da vez"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "host",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.92,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 241012,
+      "bytes_in_per_sec": 25604.1644534155,
+      "bytes_out": 999,
+      "bytes_out_per_sec": 106.129820461064,
+      "duration_sec": 9.413,
+      "rejected_received": 1,
+      "rtt_avg_ms": 16.6470588235294,
+      "rtt_count": 17,
+      "rtt_max_ms": 17.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1201.75,
+      "snapshot_rate_hz": 21.3267602614939,
+      "snapshots_received": 200
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1,
+      0
+     ],
+     "wind_max_abs": 0.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "AND9R",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=AND9R slot=1 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "recusadas=3",
+       "name": "intenções fora de turno/trapaça recusadas",
+       "ok": true
+      },
+      {
+       "detail": "x antes=640.0 depois=640.0",
+       "name": "fantasma não se moveu com intenção inválida",
+       "ok": true
+      },
+      {
+       "detail": "peças=0",
+       "name": "nenhuma peça criada por trapaça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "espera vez do convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar pelo jogador fora da vez",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "AND9R",
+     "dropped_total": 1,
+     "duration_sec": 8.539,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Guest",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "drop",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "move_to",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "set_state",
+       "reason": "tipo de mensagem não aceito; cliente só envia intenções"
+      },
+      {
+       "intent": "drop",
+       "reason": "sem peça ativa para soltar"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "guest",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.92,
+     "settled": true,
+     "slot": 1,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 228260,
+      "bytes_in_per_sec": 26731.4673849397,
+      "bytes_out": 1021,
+      "bytes_out_per_sec": 119.569036186907,
+      "duration_sec": 8.539,
+      "rejected_received": 4,
+      "rtt_avg_ms": 16.6,
+      "rtt_count": 15,
+      "rtt_max_ms": 17.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1256.27071823204,
+      "snapshot_rate_hz": 21.2089077412513,
+      "snapshots_received": 181
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    }
+   ],
+   "divergence": {
+    "common_pieces": 1,
+    "max_replica_divergence_px": 0.0,
+    "max_replica_divergence_deg": 0.0,
+    "max_replica_vs_snapshot_px": 2.4414062067990017e-05
+   },
+   "probes": []
+  },
+  {
+   "label": "curta-08",
+   "scenario": "short",
+   "players": 2,
+   "duration_sec": 10.44775128364563,
+   "exits": [
+    0,
+    0
+   ],
+   "success": true,
+   "bots": [
+    {
+     "checks": [
+      {
+       "detail": "código=SNDKF slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=2",
+       "name": "sala cheia p/ iniciar (2)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "segundo jogador entrou",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do jogador da vez recusada",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "vez passou ao convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "convidado soltou peça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício aplicado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "SNDKF",
+     "dropped_total": 1,
+     "duration_sec": 9.432,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Host",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "ability",
+       "reason": "Habilidade é do jogador fora da vez"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "host",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.932,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 241067,
+      "bytes_in_per_sec": 25558.4181509754,
+      "bytes_out": 999,
+      "bytes_out_per_sec": 105.916030534351,
+      "duration_sec": 9.432,
+      "rejected_received": 1,
+      "rtt_avg_ms": 16.8823529411765,
+      "rtt_count": 17,
+      "rtt_max_ms": 25.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1202.025,
+      "snapshot_rate_hz": 21.2153518123667,
+      "snapshots_received": 200
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "SNDKF",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=SNDKF slot=1 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "recusadas=3",
+       "name": "intenções fora de turno/trapaça recusadas",
+       "ok": true
+      },
+      {
+       "detail": "x antes=640.0 depois=640.0",
+       "name": "fantasma não se moveu com intenção inválida",
+       "ok": true
+      },
+      {
+       "detail": "peças=0",
+       "name": "nenhuma peça criada por trapaça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "espera vez do convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar pelo jogador fora da vez",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "SNDKF",
+     "dropped_total": 1,
+     "duration_sec": 8.624,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Guest",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "drop",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "move_to",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "set_state",
+       "reason": "tipo de mensagem não aceito; cliente só envia intenções"
+      },
+      {
+       "intent": "drop",
+       "reason": "sem peça ativa para soltar"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "guest",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.932,
+     "settled": true,
+     "slot": 1,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 230281,
+      "bytes_in_per_sec": 26705.4389423634,
+      "bytes_out": 1021,
+      "bytes_out_per_sec": 118.404267656268,
+      "duration_sec": 8.623,
+      "rejected_received": 4,
+      "rtt_avg_ms": 17.5333333333333,
+      "rtt_count": 15,
+      "rtt_max_ms": 33.0,
+      "rtt_min_ms": 15.0,
+      "snapshot_avg_bytes": 1253.58469945355,
+      "snapshot_rate_hz": 21.2319178721419,
+      "snapshots_received": 183
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    }
+   ],
+   "divergence": {
+    "common_pieces": 1,
+    "max_replica_divergence_px": 0.0,
+    "max_replica_divergence_deg": 0.0,
+    "max_replica_vs_snapshot_px": 2.4414062067990017e-05
+   },
+   "probes": []
+  },
+  {
+   "label": "curta-09",
+   "scenario": "short",
+   "players": 2,
+   "duration_sec": 10.450787782669067,
+   "exits": [
+    0,
+    0
+   ],
+   "success": true,
+   "bots": [
+    {
+     "checks": [
+      {
+       "detail": "código=ZDUSN slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=2",
+       "name": "sala cheia p/ iniciar (2)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "segundo jogador entrou",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do jogador da vez recusada",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "vez passou ao convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "convidado soltou peça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício aplicado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "ZDUSN",
+     "dropped_total": 1,
+     "duration_sec": 9.386,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Host",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "ability",
+       "reason": "Habilidade é do jogador fora da vez"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "host",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.901,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 240078,
+      "bytes_in_per_sec": 25578.3081184743,
+      "bytes_out": 999,
+      "bytes_out_per_sec": 106.435116130407,
+      "duration_sec": 9.386,
+      "rejected_received": 1,
+      "rtt_avg_ms": 16.5294117647059,
+      "rtt_count": 17,
+      "rtt_max_ms": 17.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1203.09547738693,
+      "snapshot_rate_hz": 21.2127705163917,
+      "snapshots_received": 199
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "ZDUSN",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=ZDUSN slot=1 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "recusadas=3",
+       "name": "intenções fora de turno/trapaça recusadas",
+       "ok": true
+      },
+      {
+       "detail": "x antes=640.0 depois=640.0",
+       "name": "fantasma não se moveu com intenção inválida",
+       "ok": true
+      },
+      {
+       "detail": "peças=0",
+       "name": "nenhuma peça criada por trapaça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "espera vez do convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar pelo jogador fora da vez",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "ZDUSN",
+     "dropped_total": 1,
+     "duration_sec": 8.567,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Guest",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "drop",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "move_to",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "set_state",
+       "reason": "tipo de mensagem não aceito; cliente só envia intenções"
+      },
+      {
+       "intent": "drop",
+       "reason": "sem peça ativa para soltar"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "guest",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.919,
+     "settled": true,
+     "slot": 1,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 228645,
+      "bytes_in_per_sec": 26692.15503152,
+      "bytes_out": 1021,
+      "bytes_out_per_sec": 119.19215503152,
+      "duration_sec": 8.566,
+      "rejected_received": 4,
+      "rtt_avg_ms": 15.8666666666667,
+      "rtt_count": 15,
+      "rtt_max_ms": 17.0,
+      "rtt_min_ms": 5.0,
+      "snapshot_avg_bytes": 1258.39779005525,
+      "snapshot_rate_hz": 21.1391661773341,
+      "snapshots_received": 181
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    }
+   ],
+   "divergence": {
+    "common_pieces": 1,
+    "max_replica_divergence_px": 0.0,
+    "max_replica_divergence_deg": 0.0,
+    "max_replica_vs_snapshot_px": 2.4414062067990017e-05
+   },
+   "probes": []
+  },
+  {
+   "label": "curta-10",
+   "scenario": "short",
+   "players": 2,
+   "duration_sec": 10.461568355560303,
+   "exits": [
+    0,
+    0
+   ],
+   "success": true,
+   "bots": [
+    {
+     "checks": [
+      {
+       "detail": "código=XWYPG slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=2",
+       "name": "sala cheia p/ iniciar (2)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "segundo jogador entrou",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do jogador da vez recusada",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "vez passou ao convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "convidado soltou peça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício aplicado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "XWYPG",
+     "dropped_total": 1,
+     "duration_sec": 9.39,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Host",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "ability",
+       "reason": "Habilidade é do jogador fora da vez"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "host",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.937,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 240233,
+      "bytes_in_per_sec": 25586.6439450421,
+      "bytes_out": 999,
+      "bytes_out_per_sec": 106.401107679199,
+      "duration_sec": 9.389,
+      "rejected_received": 1,
+      "rtt_avg_ms": 16.5294117647059,
+      "rtt_count": 17,
+      "rtt_max_ms": 17.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1203.8743718593,
+      "snapshot_rate_hz": 21.2059548034701,
+      "snapshots_received": 199
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "XWYPG",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=XWYPG slot=1 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "recusadas=3",
+       "name": "intenções fora de turno/trapaça recusadas",
+       "ok": true
+      },
+      {
+       "detail": "x antes=640.0 depois=640.0",
+       "name": "fantasma não se moveu com intenção inválida",
+       "ok": true
+      },
+      {
+       "detail": "peças=0",
+       "name": "nenhuma peça criada por trapaça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "espera vez do convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar pelo jogador fora da vez",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "XWYPG",
+     "dropped_total": 1,
+     "duration_sec": 8.575,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Guest",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "drop",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "move_to",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "set_state",
+       "reason": "tipo de mensagem não aceito; cliente só envia intenções"
+      },
+      {
+       "intent": "drop",
+       "reason": "sem peça ativa para soltar"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "guest",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.937,
+     "settled": true,
+     "slot": 1,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 229430,
+      "bytes_in_per_sec": 26758.8056916258,
+      "bytes_out": 1021,
+      "bytes_out_per_sec": 119.080942383951,
+      "duration_sec": 8.574,
+      "rejected_received": 4,
+      "rtt_avg_ms": 17.5333333333333,
+      "rtt_count": 15,
+      "rtt_max_ms": 33.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1255.7967032967,
+      "snapshot_rate_hz": 21.2341623650868,
+      "snapshots_received": 182
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    }
+   ],
+   "divergence": {
+    "common_pieces": 1,
+    "max_replica_divergence_px": 0.0,
+    "max_replica_divergence_deg": 0.0,
+    "max_replica_vs_snapshot_px": 2.4414062067990017e-05
+   },
+   "probes": []
+  },
+  {
+   "label": "longa-10-pecas",
+   "scenario": "match",
+   "players": 2,
+   "duration_sec": 20.33413529396057,
+   "exits": [
+    0,
+    0
+   ],
+   "success": true,
+   "bots": [
+    {
+     "checks": [
+      {
+       "detail": "código=U2YPM slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=2",
+       "name": "sala cheia p/ iniciar (2)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "segundo jogador entrou",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do jogador da vez recusada",
+       "ok": true
+      },
+      {
+       "detail": "soltadas=10 alvo=10",
+       "name": "total de peças soltadas",
+       "ok": true
+      }
+     ],
+     "code": "U2YPM",
+     "dropped_total": 10,
+     "duration_sec": 19.241,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 620.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 655.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 654.6,
+       "y": 562.5
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 630.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 5.0,
+       "slot": -1.0,
+       "x": 660.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 6.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 7.0,
+       "slot": -1.0,
+       "x": 615.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 8.0,
+       "slot": -1.0,
+       "x": 650.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 9.0,
+       "slot": -1.0,
+       "x": 625.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 10.0,
+       "slot": -1.0,
+       "x": 645.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 11.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 3,
+     "mage_id": "gelo",
+     "max_height_ratio": 1.0,
+     "max_piece_speed": 0.0,
+     "name": "Host",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {
+      "active": true,
+      "attempts": 1.0,
+      "clue": "",
+      "deadline": 46.4338576666661,
+      "done": false,
+      "expired": false,
+      "kind": "memoria",
+      "length": 3.0,
+      "progress": 0.0,
+      "reward": 300.0,
+      "sequence": [
+       "losango",
+       "circulo",
+       "triangulo"
+      ],
+      "title": "Runas da Clareira"
+     },
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "ability",
+       "reason": "Habilidade é do jogador fora da vez"
+      }
+     ],
+     "replicas": {
+      "1": [
+       618.5,
+       622.299987792969,
+       0.0
+      ],
+      "2": [
+       639.599975585938,
+       562.400024414062,
+       0.171887340033351
+      ],
+      "3": [
+       434.5,
+       598.299987792969,
+       -180.023336935161
+      ],
+      "5": [
+       620.5,
+       535.099975585938,
+       100.038433980483
+      ],
+      "6": [
+       873.900024414062,
+       616.099975585938,
+       -89.7824883001699
+      ],
+      "8": [
+       919.900024414062,
+       574.599975585938,
+       0.229183128937943
+      ],
+      "9": [
+       756.099975585938,
+       598.099975585938,
+       -90.0116684675805
+      ]
+     },
+     "role": "host",
+     "scenario": "match",
+     "score_total": 0,
+     "settle_wait_sec": 4.139,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       618.5,
+       622.3,
+       0.0
+      ],
+      "2": [
+       639.6,
+       562.4,
+       0.171887338539247
+      ],
+      "3": [
+       434.5,
+       598.3,
+       -180.023339230105
+      ],
+      "5": [
+       620.5,
+       535.1,
+       100.038431029842
+      ],
+      "6": [
+       873.9,
+       616.1,
+       -89.782486497
+      ],
+      "8": [
+       919.9,
+       574.6,
+       0.229183118052329
+      ],
+      "9": [
+       756.1,
+       598.1,
+       -90.0116696150523
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 898722,
+      "bytes_in_per_sec": 46711.1226611227,
+      "bytes_out": 1643,
+      "bytes_out_per_sec": 85.3950103950104,
+      "duration_sec": 19.24,
+      "rejected_received": 1,
+      "rtt_avg_ms": 18.7222222222222,
+      "rtt_count": 36,
+      "rtt_max_ms": 33.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 2249.58646616541,
+      "snapshot_rate_hz": 20.7237698516011,
+      "snapshots_received": 399
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0
+     ],
+     "wind_max_abs": 0.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "U2YPM",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=U2YPM slot=1 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "recusadas=3",
+       "name": "intenções fora de turno/trapaça recusadas",
+       "ok": true
+      },
+      {
+       "detail": "x antes=640.0 depois=640.0",
+       "name": "fantasma não se moveu com intenção inválida",
+       "ok": true
+      },
+      {
+       "detail": "peças=0",
+       "name": "nenhuma peça criada por trapaça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar pelo jogador fora da vez",
+       "ok": true
+      },
+      {
+       "detail": "soltadas=10 alvo=10",
+       "name": "total de peças soltadas",
+       "ok": true
+      }
+     ],
+     "code": "U2YPM",
+     "dropped_total": 10,
+     "duration_sec": 18.459,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 620.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 655.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 654.6,
+       "y": 562.5
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 630.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 5.0,
+       "slot": -1.0,
+       "x": 660.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 6.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 7.0,
+       "slot": -1.0,
+       "x": 615.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 8.0,
+       "slot": -1.0,
+       "x": 650.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 9.0,
+       "slot": -1.0,
+       "x": 625.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 10.0,
+       "slot": -1.0,
+       "x": 645.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 11.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 3,
+     "mage_id": "gelo",
+     "max_height_ratio": 1.0,
+     "max_piece_speed": 0.0,
+     "name": "Guest",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {
+      "active": true,
+      "attempts": 1.0,
+      "clue": "",
+      "deadline": 46.4338576666661,
+      "done": false,
+      "expired": false,
+      "kind": "memoria",
+      "length": 3.0,
+      "progress": 0.0,
+      "reward": 300.0,
+      "sequence": [
+       "losango",
+       "circulo",
+       "triangulo"
+      ],
+      "title": "Runas da Clareira"
+     },
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "drop",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "move_to",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "set_state",
+       "reason": "tipo de mensagem não aceito; cliente só envia intenções"
+      }
+     ],
+     "replicas": {
+      "1": [
+       618.5,
+       622.299987792969,
+       0.0
+      ],
+      "2": [
+       639.599975585938,
+       562.400024414062,
+       0.171887340033351
+      ],
+      "3": [
+       434.5,
+       598.299987792969,
+       -180.023336935161
+      ],
+      "5": [
+       620.5,
+       535.099975585938,
+       100.038433980483
+      ],
+      "6": [
+       873.900024414062,
+       616.099975585938,
+       -89.7824883001699
+      ],
+      "8": [
+       919.900024414062,
+       574.599975585938,
+       0.229183128937943
+      ],
+      "9": [
+       756.099975585938,
+       598.099975585938,
+       -90.0116684675805
+      ]
+     },
+     "role": "guest",
+     "scenario": "match",
+     "score_total": 0,
+     "settle_wait_sec": 4.189,
+     "settled": true,
+     "slot": 1,
+     "snapshot_pieces": {
+      "1": [
+       618.5,
+       622.3,
+       0.0
+      ],
+      "2": [
+       639.6,
+       562.4,
+       0.171887338539247
+      ],
+      "3": [
+       434.5,
+       598.3,
+       -180.023339230105
+      ],
+      "5": [
+       620.5,
+       535.1,
+       100.038431029842
+      ],
+      "6": [
+       873.9,
+       616.1,
+       -89.782486497
+      ],
+      "8": [
+       919.9,
+       574.6,
+       0.229183118052329
+      ],
+      "9": [
+       756.1,
+       598.1,
+       -90.0116696150523
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 887868,
+      "bytes_in_per_sec": 48099.4636762555,
+      "bytes_out": 1745,
+      "bytes_out_per_sec": 94.5338317351969,
+      "duration_sec": 18.459,
+      "rejected_received": 3,
+      "rtt_avg_ms": 17.9142857142857,
+      "rtt_count": 35,
+      "rtt_max_ms": 34.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 2320.8612565445,
+      "snapshot_rate_hz": 20.6795484151107,
+      "snapshots_received": 382
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0
+     ],
+     "wind_max_abs": 0.0
+    }
+   ],
+   "divergence": {
+    "common_pieces": 7,
+    "max_replica_divergence_px": 0.0,
+    "max_replica_divergence_deg": 0.0,
+    "max_replica_vs_snapshot_px": 3.4526697689170015e-05
+   },
+   "probes": [
+    {
+     "action": "join",
+     "code": "ZZZZZ",
+     "exit": 0,
+     "success": true,
+     "checks": [
+      {
+       "detail": "Código de sala inválido ou sala encerrada.",
+       "name": "recusa esperada (join)",
+       "ok": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "desconexao",
+   "scenario": "disconnect",
+   "players": 2,
+   "duration_sec": 11.052860975265503,
+   "exits": [
+    0,
+    0
+   ],
+   "success": true,
+   "bots": [
+    {
+     "checks": [
+      {
+       "detail": "código=YF5JM slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=2",
+       "name": "sala cheia p/ iniciar (2)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "segundo jogador entrou",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "vez do convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "queda do convidado detectada",
+       "ok": true
+      },
+      {
+       "detail": "turn=0",
+       "name": "vez transferida ao anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "anfitrião continua jogando sozinho",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reconexão do convidado ao slot",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "vez volta ao convidado reconectado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "convidado reconectado solta peça",
+       "ok": true
+      }
+     ],
+     "code": "YF5JM",
+     "dropped_total": 4,
+     "duration_sec": 9.905,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 625.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 655.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 635.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.801,
+     "max_piece_speed": 0.300000011920929,
+     "name": "Host",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {
+      "active": true,
+      "attempts": 1.0,
+      "clue": "",
+      "deadline": 54.6668799999998,
+      "done": false,
+      "expired": false,
+      "kind": "memoria",
+      "length": 3.0,
+      "progress": 0.0,
+      "reward": 300.0,
+      "sequence": [
+       "losango",
+       "circulo",
+       "triangulo"
+      ],
+      "title": "Runas da Clareira"
+     },
+     "puzzle_presses": 0,
+     "rejected": [],
+     "replicas": {
+      "1": [
+       624.099975585938,
+       622.200012207031,
+       0.0
+      ],
+      "2": [
+       655.799987792969,
+       562.400024414062,
+       0.0572957822344858
+      ],
+      "3": [
+       641.799987792969,
+       478.5,
+       -0.229183128937943
+      ],
+      "4": [
+       635.799987792969,
+       418.700012207031,
+       -0.343774680066702
+      ]
+     },
+     "role": "host",
+     "scenario": "disconnect",
+     "score_total": 0,
+     "settle_wait_sec": 1.739,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       624.1,
+       622.2,
+       0.0
+      ],
+      "2": [
+       655.8,
+       562.4,
+       0.0572957795130823
+      ],
+      "3": [
+       641.8,
+       478.5,
+       -0.229183118052329
+      ],
+      "4": [
+       635.8,
+       418.7,
+       -0.343774677078494
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 334746,
+      "bytes_in_per_sec": 33795.6587582029,
+      "bytes_out": 895,
+      "bytes_out_per_sec": 90.3584048460374,
+      "duration_sec": 9.905,
+      "rejected_received": 0,
+      "rtt_avg_ms": 16.3888888888889,
+      "rtt_count": 18,
+      "rtt_max_ms": 17.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1614.2270531401,
+      "snapshot_rate_hz": 20.871327254306,
+      "snapshots_received": 207
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1,
+      0
+     ],
+     "wind_max_abs": 0.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "YF5JM",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=YF5JM slot=1 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "vez do convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reconectou com o mesmo código e nome",
+       "ok": true
+      },
+      {
+       "detail": "slot=1",
+       "name": "voltou ao mesmo slot (Jogador 2)",
+       "ok": true
+      },
+      {
+       "detail": "soltadas=2",
+       "name": "estado da partida preservado na reconexão",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "vez do convidado após reconexão",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "drop após reconexão confirmado",
+       "ok": true
+      }
+     ],
+     "code": "YF5JM",
+     "dropped_total": 4,
+     "duration_sec": 9.254,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 625.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 655.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 3.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 635.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.801,
+     "max_piece_speed": 0.300000011920929,
+     "name": "Guest",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {
+      "active": true,
+      "attempts": 1.0,
+      "clue": "",
+      "deadline": 54.6502139999998,
+      "done": false,
+      "expired": false,
+      "kind": "memoria",
+      "length": 3.0,
+      "progress": 0.0,
+      "reward": 300.0,
+      "sequence": [
+       "losango",
+       "circulo",
+       "triangulo"
+      ],
+      "title": "Runas da Clareira"
+     },
+     "puzzle_presses": 0,
+     "rejected": [],
+     "replicas": {
+      "1": [
+       624.099975585938,
+       622.200012207031,
+       0.0
+      ],
+      "2": [
+       655.799987792969,
+       562.400024414062,
+       0.0572957822344858
+      ],
+      "3": [
+       641.799987792969,
+       478.5,
+       -0.229183128937943
+      ],
+      "4": [
+       635.799987792969,
+       418.700012207031,
+       -0.343774680066702
+      ]
+     },
+     "role": "guest",
+     "scenario": "disconnect",
+     "score_total": 0,
+     "settle_wait_sec": 1.739,
+     "settled": true,
+     "slot": 1,
+     "snapshot_pieces": {
+      "1": [
+       624.1,
+       622.2,
+       0.0
+      ],
+      "2": [
+       655.8,
+       562.4,
+       0.0572957795130823
+      ],
+      "3": [
+       641.8,
+       478.5,
+       -0.229183118052329
+      ],
+      "4": [
+       635.8,
+       418.7,
+       -0.343774677078494
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 240820,
+      "bytes_in_per_sec": 26026.1536798876,
+      "bytes_out": 581,
+      "bytes_out_per_sec": 62.790446341727,
+      "duration_sec": 9.253,
+      "rejected_received": 0,
+      "rtt_avg_ms": 19.5454545454545,
+      "rtt_count": 11,
+      "rtt_max_ms": 35.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1715.83571428571,
+      "snapshot_rate_hz": 15.1564714862065,
+      "snapshots_received": 140
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    }
+   ],
+   "divergence": {
+    "common_pieces": 4,
+    "max_replica_divergence_px": 0.0,
+    "max_replica_divergence_deg": 0.0,
+    "max_replica_vs_snapshot_px": 2.7295751170041234e-05
+   },
+   "probes": []
+  },
+  {
+   "label": "latencia-150ms",
+   "scenario": "short",
+   "players": 2,
+   "duration_sec": 11.012656211853027,
+   "exits": [
+    0,
+    0
+   ],
+   "success": true,
+   "bots": [
+    {
+     "checks": [
+      {
+       "detail": "código=JHV5W slot=0 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "conectados=2",
+       "name": "sala cheia p/ iniciar (2)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "segundo jogador entrou",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "habilidade do jogador da vez recusada",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "vez passou ao convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "convidado soltou peça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício aplicado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "JHV5W",
+     "dropped_total": 1,
+     "duration_sec": 9.988,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Host",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "ability",
+       "reason": "Habilidade é do jogador fora da vez"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "host",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.936,
+     "settled": true,
+     "slot": 0,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 0,
+      "bytes_in": 256596,
+      "bytes_in_per_sec": 25690.4285142171,
+      "bytes_out": 1024,
+      "bytes_out_per_sec": 102.52302763316,
+      "duration_sec": 9.988,
+      "rejected_received": 1,
+      "rtt_avg_ms": 17.1666666666667,
+      "rtt_count": 18,
+      "rtt_max_ms": 28.0,
+      "rtt_min_ms": 16.0,
+      "snapshot_avg_bytes": 1212.83886255924,
+      "snapshot_rate_hz": 21.1693548387097,
+      "snapshots_received": 211
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    },
+    {
+     "checks": [
+      {
+       "detail": "JHV5W",
+       "name": "código da sala recebido",
+       "ok": true
+      },
+      {
+       "detail": "código=JHV5W slot=1 erro=",
+       "name": "entrou na sala (lobby)",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "partida iniciada pelo anfitrião",
+       "ok": true
+      },
+      {
+       "detail": "recusadas=3",
+       "name": "intenções fora de turno/trapaça recusadas",
+       "ok": true
+      },
+      {
+       "detail": "x antes=640.0 depois=640.0",
+       "name": "fantasma não se moveu com intenção inválida",
+       "ok": true
+      },
+      {
+       "detail": "peças=0",
+       "name": "nenhuma peça criada por trapaça",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "espera vez do convidado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "rotação replicada no fantasma",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "congelar pelo jogador fora da vez",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "reinício do parceiro observado",
+       "ok": true
+      },
+      {
+       "detail": "",
+       "name": "peça após reinício",
+       "ok": true
+      }
+     ],
+     "code": "JHV5W",
+     "dropped_total": 1,
+     "duration_sec": 9.193,
+     "events": [
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 1.0,
+       "slot": -1.0,
+       "x": 610.0,
+       "y": 110.0
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 2.0,
+       "slot": -1.0,
+       "x": 658.0,
+       "y": 110.0
+      },
+      {
+       "kind": "cast",
+       "mage_id": "gelo",
+       "seq": 3.0,
+       "slot": 1.0,
+       "x": 657.1,
+       "y": 562.4
+      },
+      {
+       "kind": "drop",
+       "mage_id": "",
+       "seq": 4.0,
+       "slot": -1.0,
+       "x": 640.0,
+       "y": 110.0
+      }
+     ],
+     "lost": 0,
+     "mage_id": "gelo",
+     "max_height_ratio": 0.414,
+     "max_piece_speed": 0.0,
+     "name": "Guest",
+     "pending_bonus": 0,
+     "phase": 0,
+     "players": [
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": true,
+       "mage_id": "gelo",
+       "name": "Host",
+       "occupied": true,
+       "slot": 0.0
+      },
+      {
+       "connected": true,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "Guest",
+       "occupied": true,
+       "slot": 1.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 2.0
+      },
+      {
+       "connected": false,
+       "cooldown": 0.0,
+       "host": false,
+       "mage_id": "gelo",
+       "name": "",
+       "occupied": false,
+       "slot": 3.0
+      }
+     ],
+     "puzzle": {},
+     "puzzle_presses": 0,
+     "rejected": [
+      {
+       "intent": "drop",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "move_to",
+       "reason": "fora de turno (vez do Jogador 1)"
+      },
+      {
+       "intent": "set_state",
+       "reason": "tipo de mensagem não aceito; cliente só envia intenções"
+      },
+      {
+       "intent": "drop",
+       "reason": "sem peça ativa para soltar"
+      }
+     ],
+     "replicas": {
+      "1": [
+       640.0,
+       622.099975585938,
+       0.0
+      ]
+     },
+     "role": "guest",
+     "scenario": "short",
+     "score_total": 0,
+     "settle_wait_sec": 1.935,
+     "settled": true,
+     "slot": 1,
+     "snapshot_pieces": {
+      "1": [
+       640.0,
+       622.1,
+       0.0
+      ]
+     },
+     "stage_index": 0,
+     "stats": {
+      "artificial_latency_ms": 150,
+      "bytes_in": 244496,
+      "bytes_in_per_sec": 26595.8881757859,
+      "bytes_out": 1045,
+      "bytes_out_per_sec": 113.673447188078,
+      "duration_sec": 9.193,
+      "rejected_received": 4,
+      "rtt_avg_ms": 200.3125,
+      "rtt_count": 16,
+      "rtt_max_ms": 653.0,
+      "rtt_min_ms": 166.0,
+      "snapshot_avg_bytes": 1268.734375,
+      "snapshot_rate_hz": 21.241103202847,
+      "snapshots_received": 192
+     },
+     "success": true,
+     "turn_order": [
+      0,
+      1,
+      0,
+      1
+     ],
+     "wind_max_abs": 0.0
+    }
+   ],
+   "divergence": {
+    "common_pieces": 1,
+    "max_replica_divergence_px": 0.0,
+    "max_replica_divergence_deg": 0.0,
+    "max_replica_vs_snapshot_px": 2.4414062067990017e-05
+   },
+   "probes": []
+  }
+ ]
+}

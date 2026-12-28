@@ -4,7 +4,7 @@ Puzzle de construção com física, magia e puzzles de raciocínio. Quatro magos
 
 ## Estado atual
 
-**Fase 3 — MVP: Etapas A (performance + arte v4) e B (MVP solo) implementadas em 2026-12-28; Etapa C (multiplayer até 4 + fechamento) é a próxima.** A Etapa B entregou o loop solo completo: menu com mapa da floresta, seleção funcional dos 4 magos, 3 fases da Floresta dos Cogumelos Rebeldes (cogumelo elástico na fase 2, vento leve na fase 3), puzzles de runas durante e entre fases, os 4 magos com 1 habilidade cada (Fogo explosão, Gelo congelar, Natureza raízes, Arcano teleporte de retorno), pontuação/estrelas/recordes, save JSON versionado, áudio sintetizado original e configurações completas (qualidade Baixa padrão, FPS, reduzir efeitos, volumes/mudo). Testes: harness expandido 65/65, multiplayer 2 clientes 13/13 sessões sem regressão, performance sem regressão relevante no ambiente. Relatórios: `docs/RELATORIO_FASE_3_ETAPA_A.md` e `docs/RELATORIO_FASE_3_ETAPA_B.md`. Pendentes: FPS/toque/áudio/estética no iPhone XR/Safari real, partida LAN com 2 pessoas, playtest com 5 pessoas e a Etapa C.
+**Fase 3 — MVP completo (versão 0.5.0-fase3-mvp), entregue em 2026-12-28; gate da Fase 4 aguarda o usuário.** Loop solo completo (menu/mapa/seleção dos 4 magos, 3 fases da Floresta dos Cogumelos Rebeldes, puzzles de runas durante/entre fases, 4 habilidades, pontuação/estrelas, save JSON versionado, áudio sintetizado, configurações com qualidade Baixa padrão e contador de FPS) e **multiplayer cooperativo até 4 jogadores** (salas por código, até 8 salas por servidor, entrada rápida, lobby com mago por jogador, anfitrião escolhe a fase, turnos em rotação, habilidades e puzzles sincronizados, reconexão ao mesmo slot). Testes: harness solo 65/65, suíte multiplayer Fase 3 7/7 sessões (1–4 jogadores), regressão Fase 2 13/13, performance sem regressão (draw calls 80/107–111 no ambiente, contra 632/988 da v3 reprovada). Relatório: `docs/RELATORIO_FASE_3.md`. Pendentes: FPS/toque/áudio/estética no iPhone XR/Safari real, partida LAN com pessoas, playtest com 5 pessoas.
 
 ## Como jogar (MVP solo)
 
@@ -20,11 +20,13 @@ No menu: escolha seu mago, abra o mapa da floresta e jogue as 3 fases em sequên
 | Reiniciar | R | Botão ↻ Reiniciar |
 | Contador de FPS (para relatar desempenho) | F3 ou menu | Botão FPS no menu |
 
-## Como jogar com 2 jogadores (Fase 2, mesma rede)
+## Como jogar com até 4 jogadores (mesma rede)
 
-Um PC roda o **servidor** e serve a página; os dois jogadores abrem a página
-no navegador. Turnos alternados: na sua vez você move/gira/solta a peça;
-fora da vez, você pode **Congelar**. Os dois constroem a mesma estrutura.
+Um PC roda o **servidor** e serve a página; até 4 jogadores abrem a página
+no navegador e constroem a mesma estrutura. Turnos em rotação por peça:
+na sua vez você move/gira/solta; fora da vez, usa a habilidade do seu
+mago. No lobby, cada um escolhe nome e mago (pode repetir) e o anfitrião
+escolhe a fase e começa a partida.
 
 **No PC (Windows, PowerShell)** — dois terminais na raiz do repositório:
 
@@ -47,21 +49,25 @@ python3 -m http.server 8000 --directory builds/web      # terminal 2
 hostname -I                                             # IP na rede local
 ```
 
-**Nos dois aparelhos** (PC e/ou iPhone XR na mesma rede Wi-Fi, celular na
-horizontal): abra `http://IP-do-PC:8000` no navegador. No menu, troque o
-endereço do servidor para `ws://IP-do-PC:8910`. Um jogador clica **Criar
-sala** e passa o código de 5 letras; o outro digita o código e clica
-**Entrar com código**. Na arena, o indicador embaixo mostra sala, quem é
-você (J1/J2), de quem é a vez e o RTT. Se alguém cair, a vez passa ao
-outro; quem caiu volta pelo menu entrando com o mesmo código.
+**Nos aparelhos** (PC e/ou iPhone XR na mesma rede Wi-Fi, celular na
+horizontal): abra `http://IP-do-PC:8000` no navegador. No menu, abra
+**Multiplayer (até 4)**, confira seu nome e mago e troque o endereço do
+servidor para `ws://IP-do-PC:8910`. Um jogador escolhe a fase e clica
+**Criar sala**, passando o código de 5 letras; os outros digitam o
+código e clicam **Entrar com código** (ou todos usam **Entrada rápida**
+no mesmo servidor). No lobby, o anfitrião clica **Começar partida**. Na
+arena, o painel embaixo mostra sala, fase, quem é você (J1–J4), de quem
+é a vez, os jogadores e o RTT. Se alguém cair, a vez pula essa pessoa;
+quem caiu volta entrando com o **mesmo código e o mesmo nome**.
 
 ⚠️ **Use HTTP local, não HTTPS:** se a página vier de um endereço HTTPS, o
 navegador bloqueia a conexão `ws://` (conteúdo misto) e exigiria `wss://`
 com certificado — fora desta prova. O caminho que funciona em LAN é a
 página servida pelo PC em `http://IP-do-PC:8000` + servidor
 `ws://IP-do-PC:8910`. Se o Firewall do Windows perguntar, autorize a Godot
-e o Python **somente na rede privada**. Um servidor aceita **uma sala por
-vez** nesta prova; quando os dois saem, ele libera para uma nova sala.
+e o Python **somente na rede privada**. Um servidor aceita até **8 salas
+simultâneas** de até 4 jogadores; sala vazia encerra e o código deixa de
+valer.
 
 ## Tecnologia (decisões aprovadas)
 
@@ -74,7 +80,7 @@ vez** nesta prova; quando os dois saem, ele libera para uma nova sala.
 | Aparelho de referência | iPhone XR / Safari (versão do iOS a confirmar) |
 | Complementares | Android, iOS, Windows |
 | Orientação | Horizontal |
-| Multiplayer | WebSocket + servidor autoritativo headless (implementado e medido na Fase 2; 1 sala/processo, 2 jogadores) |
+| Multiplayer | WebSocket + servidor autoritativo headless (até 4 jogadores/sala, até 8 salas/processo, entrada rápida, lobby) |
 | Idioma inicial | Português brasileiro |
 | Monetização | Fora do escopo inicial; nenhuma vantagem paga |
 

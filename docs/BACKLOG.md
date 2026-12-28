@@ -1,4 +1,4 @@
-# Backlog até a Fase 3 (Etapa B) — esforço, dependências, responsável e critério
+# Backlog até a Fase 3 (MVP completo) — esforço, dependências, responsável e critério
 
 Correção do gate da Fase 0 (achado A09). Origem das tarefas: `FASE_0_PLANEJAMENTO.md` seção 7 (ordem por dependência). Faixas de esforço são **estimativas grosseiras de planejamento** (horas de trabalho focado do agente, sem contar espera do usuário/playtesters), a revisar ao fim de cada fase — não são prazos prometidos. Responsável: **A** = agente (Muse), **U** = usuário, **A+U** = ambos.
 
@@ -57,5 +57,5 @@ Somando as faixas: Fase 1 ≈ 43–92 h de agente + testes do usuário e playtes
 | 30 | Etapa B (3.2): puzzles durante (memória de runas, recompensa na construção) e entre fases (ordem do ciclo, bônus), arquitetura modular | 29 | A | Acerto/erro/recompensa/desbloqueio testados | ✔ feito (solo; em rede é da Etapa C) |
 | 31 | Etapa B (3.3): 4 magos com 1 habilidade cada (cooldown/contrapartida), intenções genéricas com id do mago | 29 | A | Efeito/cooldown/contrapartida testados; multiplayer 2 clientes sem regressão | ✔ feito: 13/13 sessões; sincronização das habilidades novas é da Etapa C |
 | 32 | Etapa B (3.5 solo): áudio sintetizado original, canais/volumes/mudo, configurações completas, créditos | 29 | A | Sons carregam/tocam; configurações persistem | ✔ feito; áudio no aparelho pendente do usuário |
-| 33 | Etapa C: multiplayer até 4 nas fases do MVP (magos por jogador, habilidades e puzzles sincronizados), medições com 4, pacotes finais e relatório da Fase 3 | 29–32 | A | Sessões 1–4 jogadores; gate da Fase 3 com o usuário | Pendente (próxima etapa) |
-| 34 | Playtests reais: loop no iPhone XR, LAN com 2 pessoas, 5 pessoas, balanceamento dos magos | 29, 33 | A+U | Relatos registrados com aparelho/iOS/FPS | Pendente do usuário |
+| 33 | Etapa C: multiplayer até 4 nas fases do MVP (magos por jogador, habilidades e puzzles sincronizados), medições com 4, pacotes finais e relatório da Fase 3 | 29–32 | A | Sessões 1–4 jogadores; gate da Fase 3 com o usuário | ✔ feito: suíte fase3 7/7 sessões (1–4 jogadores, duas salas, entrada rápida, quad com puzzle/habilidades/reconexão, vitória coletiva + puzzle entre fases), regressão fase2 13/13, solo 65/65; relatório `RELATORIO_FASE_3.md`; gate da Fase 4 aguarda usuário |
+| 34 | Playtests reais: loop no iPhone XR, LAN com até 4 pessoas, 5 pessoas, balanceamento dos magos | 29, 33 | A+U | Relatos registrados com aparelho/iOS/FPS | Pendente do usuário |

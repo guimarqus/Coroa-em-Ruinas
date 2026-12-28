@@ -1,0 +1,60 @@
+Testes da Fase 3, Etapa C (multiplayer até 4) — 2026-12-28
+Godot 4.7.2-stable, ambiente Linux do agente. Bots usam o mesmo cliente
+do jogo (NetSession + arena CLIENT com réplicas) contra servidor headless
+real em localhost. NÃO é teste em aparelho físico nem LAN com pessoas.
+
+VALIDAÇÕES
+- Import headless: 0 erros.
+- --check-only nos 34 scripts GDScript: 0 falhas.
+- Menu headless: "Menu carregado. Versão 0.5.0-fase3-mvp".
+- Harness solo: 65 passaram, 0 falharam (regressão completa).
+
+SUÍTE FASE 3 (game/tests/run_net_tests.py --suite fase3): 7/7 sessões
+- party-1-jogador      7,4s  divergência 0,000px (3 peças comuns)
+- party-2-jogadores   15,5s  divergência 0,000px (fase 2, Fogo/Gelo)
+- party-3-jogadores   16,7s  divergência 0,000px (fase 3/vento, 3 magos)
+- entrada-rapida      16,4s  divergência 1,703px (2 jogadores, mesmo código)
+- duas-salas          20,3s  divergência 0,000px (2 salas simultâneas,
+                              fases 1 e 3, mundos físicos isolados)
+- quad-4-jogadores    23,7s  divergência 0,000px — lobby com 4 nomes/magos
+  distintos (troca de mago no lobby), anfitrião escolhe fase 3 (vento
+  55 px/s² sincronizado), não-anfitrião recusado ao trocar fase, rotação
+  J1→J2→J3→J4, intenções inválidas/trapaça/mago errado/habilidade na vez
+  recusadas, Runas Coletivas (erro zera, equipe resolve, +300), habilidades
+  dos 4 magos em rede com cooldown individual e eventos replicados,
+  desconexão do J4 (vez pula) e reconexão ao mesmo slot/mago por
+  código+nome; probes: 5º jogador recusado (sala cheia), código inválido
+  recusado. Resultado compartilhado: 940 pts (derrota na fase 3).
+- quad-vitoria        41,0s  divergência 0,000px — vitória coletiva na
+  fase 1 em rotação de 4, resultado/pontos compartilhados, puzzle entre
+  fases cooperativo resolvido (+500 de bônus da sala), anfitrião avança
+  para a fase 2 e os 4 soltam peça na nova partida. Um cliente com
+  +150 ms de latência artificial (RTT médio 173,0 ms) sem dessincronizar.
+
+MEDIÇÕES SUÍTE FASE 3 (20 clientes, método /proc a cada 0,5 s)
+- Servidor: CPU média 3,50% de 1 núcleo (máx 9,99%), RSS médio 134 MB.
+- RTT localhost: 16,3–18,2 ms típico (piso de frame 60 fps); 173,0 ms
+  no cliente com atraso artificial de 150 ms.
+- Snapshot médio 1.980 B a 20,5 Hz; entrada ~40,5 KB/s por cliente
+  (máx 55,9), saída ~77 B/s por cliente.
+
+REGRESSÃO SUÍTE FASE 2 (--suite fase2): 13/13 sessões, divergência
+0,000px em todas; servidor CPU média 2,48% de 1 núcleo, RSS 135 MB;
+snapshot médio 1.344 B a 21,0 Hz; entrada ~28,1 KB/s por cliente.
+(Probe de "sala cheia com 2" removido: sala agora cabe 4; sala cheia é
+provada no quad da suíte fase3.)
+
+BUGS REAIS CORRIGIDOS NESTA ETAPA (com teste)
+- Altura/puzzle contavam peça ainda caindo do spawn: agora só peça que
+  já tocou base/peça conta para altura, marco do puzzle e meta.
+- Derrota por fila esgotada (1 s) vencia a vitória por estabilidade
+  (3 s) quando a última peça cruzava a linha: derrota exige abaixo da
+  linha.
+- Lobby reestilizava botões a cada snapshot (20 Hz), derrubando o FPS:
+  refresh só quando o estado muda (cache por chave).
+- Painel de rede do HUD com label de altura 1 px (texto invisível):
+  tamanho mínimo fixado; texto compactado para caber em 2 linhas.
+
+Resumos JSON: 28-resumo-rede-fase3.json, 28-resumo-rede-fase2-regressao.json
+PENDENTE DO USUÁRIO: LAN real com pessoas (PC+iPhone XR), FPS/toque/áudio
+no iPhone XR, playtest com 5 pessoas, gate da Fase 4.

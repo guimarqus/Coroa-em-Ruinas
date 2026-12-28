@@ -90,3 +90,17 @@ resultado/puzzle ocultos não desenham, linha de raízes é 1 Line2D
 enquanto ativa, vento é força física na fase 3. O tempo de frame do
 Xvfb/llvmpipe não prediz o iPhone XR — **FPS no aparelho continua
 pendente do usuário** (contador no menu/F3, qualidade Baixa padrão).
+
+## Medições finais da Fase 3 — Etapa C (2026-12-28) — ambiente
+
+Mesma sonda, 3 execuções (evidência 29): draw calls **80,0** na arena
+vazia e **107–111** no estresse (Etapa B: 80/105; v3 reprovada:
+632/988). Física média 0,15–0,21 ms (vazia) e 0,37–0,99 ms (estresse,
+varia com a contenção de CPU do ambiente). `index.pck` 950.072 B.
+Multiplayer não adiciona desenho por frame: réplicas são sprites em
+cache e o lobby só redesenha quando o estado muda (cache por chave —
+refresh a 20 Hz derrubava o FPS e foi corrigido nesta etapa). Banda em
+rede: snapshot médio ~1.980 B a 20,5 Hz, ~40,5 KB/s por cliente;
+servidor CPU média 3,50% de 1 núcleo e RSS ~134 MB na suíte com 4
+jogadores (evidência 28). **FPS no iPhone XR continua pendente do
+usuário** (contador no menu/F3, qualidade Baixa padrão).

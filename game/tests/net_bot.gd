@@ -580,7 +580,7 @@ func _run_quad_win() -> void:
 	while _phase() == ForestArena.Phase.PLAYING and guard < 2400:
 		guard += 1
 		if _is_my_turn() and _has_ghost():
-			await _wait_calm(3.5)
+			await _wait_calm(4.0)
 			if _is_my_turn() and _has_ghost() \
 					and _phase() == ForestArena.Phase.PLAYING:
 				await _assisted_drop(true)
@@ -650,7 +650,7 @@ func _run_lobby_wait() -> void:
 	_check("lobby encheu", await _wait_until(
 		func() -> bool: return _players_connected() >= _players_expected, 60.0),
 		"conectados=%d" % _players_connected())
-	await get_tree().create_timer(25.0).timeout
+	await get_tree().create_timer(45.0).timeout
 	_finish(_all_checks_ok())
 
 # -------------------------------------------------------------- ações
@@ -808,7 +808,7 @@ func _assisted_drop(at_center: bool = false) -> void:
 func _wait_calm(max_sec: float) -> void:
 	var started: int = Time.get_ticks_msec()
 	while float(Time.get_ticks_msec() - started) / 1000.0 < max_sec:
-		if _pieces_count() == 0 or _max_piece_speed() < 45.0:
+		if _pieces_count() == 0 or _max_piece_speed() < 25.0:
 			return
 		await get_tree().create_timer(0.1).timeout
 
@@ -958,10 +958,10 @@ func _wait_settled(max_sec: float) -> void:
 	var started: int = Time.get_ticks_msec()
 	var stable_since: int = 0
 	while float(Time.get_ticks_msec() - started) / 1000.0 < max_sec:
-		if _pieces_count() > 0 and _max_piece_speed() < 35.0:
+		if _pieces_count() > 0 and _max_piece_speed() < 12.0:
 			if stable_since == 0:
 				stable_since = Time.get_ticks_msec()
-			elif Time.get_ticks_msec() - stable_since >= 800:
+			elif Time.get_ticks_msec() - stable_since >= 1200:
 				_settled = true
 				break
 		else:

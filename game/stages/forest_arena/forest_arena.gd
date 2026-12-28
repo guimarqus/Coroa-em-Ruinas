@@ -542,7 +542,7 @@ func _sync_mage_actors(snapshot: Dictionary) -> void:
 				str(player.get("name", ""))]
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			label.position = Vector2(_center_x + offsets[slot] - 80.0,
-				_base_top_y + 22.0)
+				_base_top_y - 196.0)
 			label.size = Vector2(160, 26)
 			label.add_theme_font_size_override("font_size", 17)
 			label.add_theme_color_override("font_color",
@@ -1628,15 +1628,14 @@ func _net_status_text() -> String:
 			str(player.get("mage_id", "gelo")))
 		player_bits.append("%sJ%d %s %s%s" % [
 			"▼" if int(player.get("slot", -1)) == turn else "",
-			int(player.get("slot", 0)) + 1, def.ability_icon,
-			str(player.get("name", "")),
+			int(player.get("slot", 0)) + 1,
+			str(player.get("name", "")), def.ability_icon,
 			"" if bool(player.get("connected", false)) else " (caiu)"])
-	return "Sala %s · %s · Você: J%d · Vez: J%d%s · ● %d/4%s
-%s" % [
-		NetSession.current.room_code, stage.display_name,
+	return "Sala %s · Fase %d · Você J%d · Vez J%d%s · ●%d/4%s\n%s" % [
+		NetSession.current.room_code, stage_index + 1,
 		NetSession.current.my_slot + 1, turn + 1,
 		" (sua vez!)" if turn == NetSession.current.my_slot else "",
-		connected, rtt_text, "  ·  ".join(player_bits)]
+		connected, rtt_text, " · ".join(player_bits)]
 
 
 ## SERVER: estado autoritativo serializável p/ snapshot (20 Hz).
