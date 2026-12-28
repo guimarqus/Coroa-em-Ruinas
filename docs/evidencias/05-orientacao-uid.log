@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+orientation value: 0 type: int
+orientation property type: 2 hint_string: Landscape,Portrait,Reverse Landscape,Reverse Portrait,Sensor Landscape,Sensor Portrait,Sensor
+main_menu resource_uid: 6369024736231781184
+main_menu uid text: uid://cw0g53l83e1ii
+main_menu uid has_id: true
+old invalid uid text_to_id: -1
+engine version: 4.7.2-stable (official)
+renderer: gl_compatibility

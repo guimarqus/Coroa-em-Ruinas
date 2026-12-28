@@ -1,14 +1,58 @@
 # Plano de testes — Coroa em Ruínas
 
-Regra central: **nunca inventar resultado.** Todo registro diz o tipo de teste: automatizado × simulado × navegador (desktop/mobile) × dispositivo físico × playtest com pessoas. Código de saída 0 não prova ausência de erro: ler o log.
+Regra central: **nunca inventar resultado.** Todo registro diz o tipo de teste: automatizado × simulado × navegador (desktop/mobile) × dispositivo físico × playtest com pessoas. Código de saída 0 não prova ausência de erro: ler o log. Sucesso HTTP **não** é teste de navegador.
 
-## Ambiente verificado na Fase 0 (2026-12-28)
+Atualizado na correção do gate da Fase 0 (achado A03 da auditoria independente, `docs/auditoria/`).
 
-- Muse (Linux): Ubuntu 24.04.5 LTS x86_64, 4 CPUs, 7,8 GiB RAM, ~149 GiB livres.
-- Godot **4.7.2-stable** oficial Linux x86_64, checksum SHA-512 conferido; headless funcional.
-- Python 3.12.3, Node v24.22.1, npm 10.9.4, Git 2.43.0, ffmpeg, Xvfb disponíveis.
-- Sem navegador gráfico no PATH deste ambiente; sem dispositivo físico. Testes de navegador real e celular dependem do usuário (Windows/celular) ou de ambiente futuro — registrar como pendência, não como aprovado.
-- Dispositivo móvel intermediário de referência: **a definir com o usuário** (modelo/SO/navegador). Sem ele, metas de FPS/latência são hipóteses.
+## Aparelho e navegadores de referência
+
+| Item | Definição | Estado |
+|---|---|---|
+| Celular de referência | **iPhone XR** (definido pelo usuário em 2026-12-28) | Decidido |
+| Tela do iPhone XR | 1792×828 px, proporção ≈19,5:9 | Especificação de referência — **confirmar no aparelho** (resolução lógica, zoom de tela e área segura reais) |
+| Navegador mobile alvo | Safari no iOS do iPhone XR | Alvo decidido; **versão exata do iOS/Safari a confirmar pelo usuário** (não presumir) |
+| Navegador desktop | A confirmar pelo usuário (Windows: nome e versão) | Pendente do usuário |
+| Segundo cliente multiplayer | A definir na Fase 2 (outro aparelho/rede) | Pendente, Fase 2 |
+| Ambiente do agente | Ubuntu 24.04.5 LTS, Godot 4.7.2-stable headless, **sem navegador gráfico e sem dispositivo físico** | Verificado 2026-12-28 |
+
+Consequência prática: toda validação em navegador real e em aparelho físico depende do usuário (iPhone XR + Windows) ou de ambiente futuro, seguindo o procedimento passo a passo do `RELATORIO_FASE_0_CORRIGIDO.md`. Emulação de navegador não substitui o aparelho físico.
+
+## Metas numéricas revisáveis — são METAS, não resultados
+
+Nenhum número abaixo foi medido ainda. São hipóteses de gate a confirmar/ajustar com o usuário e com as primeiras medições; registrar o valor medido ao lado da meta em cada relatório de fase.
+
+### Fase 1 — Protótipo
+
+| Meta inicial | Como verificar |
+|---|---|
+| Estabilidade da estrutura por **3 s** para vencer (hipótese) | Critério documentado e reproduzível: runa/peça mais alta acima da linha de altura, velocidade dos corpos abaixo de tolerância definida no GDD, por 3 s contínuos. Testar base larga, torre alta e ponte |
+| **~60 FPS** em aparelho compatível (iPhone XR/Safari como referência) | FPS médio e mínimo/percentis quando possível; registrar cena, modelo, iOS, Safari, resolução, nº de corpos físicos. Alternativa estável de menor qualidade se não atingir |
+| **5 playtesters externos; maioria conclui em ≤5 min** | Sessões de até 10 min, sem explicação externa; registrar conclusão, diversão percebida, justiça da física, uso da habilidade e frustrações |
+| Objetivo entendido em **≤1 min** | Cronometrar do início até o jogador agir com intenção correta, sem tutorial longo; registrar observações |
+| Web Mobile real no iPhone XR | Carregamento (tempo e bytes brutos/comprimidos), erros de console quando acessíveis, rotação/orientação, toque, memória e responsividade |
+
+### Fase 2 — Prova técnica multiplayer (metas a aprovar no gate da Fase 1)
+
+| Meta inicial | Como verificar |
+|---|---|
+| Até **~10 objetos físicos** sincronizados (hipótese) | Sessões reais com contagem de corpos; registrar divergência de estado entre clientes |
+| **10 sessões sem falha** de sincronização/desconexão (hipótese) | Desktop×desktop, desktop×Safari mobile, mobile×mobile; registrar RTT, atraso de entrada, banda, CPU/memória do servidor |
+| Latência aceitável | Limite numérico definido **com** as medições da Fase 2, não antes; registrar RTT medido por sessão |
+
+## Protocolo de medição
+
+Para cada medição registrar: data, fase, build (commit), aparelho, SO e versão, navegador e versão, resolução/orientação, rede (Wi-Fi/dados, local/remota), nº de corpos físicos, método (contador interno, console, cronômetro, observação) e limitação conhecida. Playtest registra ainda: perfil do jogador (novo/conhece o gênero), se recebeu explicação, tempo até entender, tempo até concluir, desistências e comentários literais relevantes.
+
+## Testes obrigatórios por fase (resumo; detalhe no prompt mestre)
+
+| Fase | Testes |
+|---|---|
+| 0 | Import headless sem erros; cena principal roda headless; `--check-only` nos scripts; ProjectSettings/UID conferidos por script; build Web gerada e arquivos servidos via HTTP local (curl); screenshot quando viável; bundle Git restaurável testado |
+| 1 | Regressão automatizada (spawn/remoção, materiais, mover, rotacionar, soltar, colisões, estabilidade, habilidade/cooldown/contrapartida, vitória/derrota, reinícios consecutivos, integridade de cenas); export Web; FPS medido no iPhone XR; playtest com 5 pessoas de fora |
+| 2 | Clientes reais conectados (2), consistência de estado, latência/banda/CPU medidos, desconexão, rede degradada, trapaça simples, ~10 objetos físicos, 10 sessões sem falha (metas) |
+| 3 | Loop completo por jogador novo; save/carregar; puzzles; 4 clientes reais; usabilidade mobile |
+| 4 | Bioma 1 ponta a ponta; performance no aparelho de referência; custo de produção medido |
+| 5–7 | Regressão por bioma/modo; balanceamento com dados de playtest; exportações finais por plataforma |
 
 ## Comandos de validação recorrentes
 
@@ -16,26 +60,13 @@ Regra central: **nunca inventar resultado.** Todo registro diz o tipo de teste: 
 godot --version
 godot --headless --path game --import
 godot --headless --path game --quit-after 30
+godot --headless --path game --check-only --script res://ui/main_menu/main_menu.gd
+mkdir -p builds/web
 godot --headless --path game --export-release "Web" ../builds/web/index.html
 ```
 
-## Testes obrigatórios por fase (resumo; detalhe no prompt mestre)
-
-| Fase | Testes |
-|---|---|
-| 0 | Import headless sem erros; cena principal roda headless; build Web gerada e arquivos servidos via HTTP local (curl); screenshot quando viável |
-| 1 | Física/empilhamento automatizado onde possível; export Web; FPS medido; playtest com pessoas de fora (diversão, justiça da física, controles de toque) |
-| 2 | Clientes reais conectados (2), consistência de estado, latência/banda/CPU medidos, desconexão, rede degradada, trapaça simples |
-| 3 | Loop completo por jogador novo; save/carregar; puzzles; 4 clientes reais; usabilidade mobile |
-| 4 | Bioma 1 ponta a ponta; performance em aparelho de referência; custo de produção medido |
-| 5–7 | Regressão por bioma/modo; balanceamento com dados de playtest; exportações finais por plataforma |
-
-## Metas numéricas iniciais [hipóteses a validar]
-
-- 60 FPS em dispositivos compatíveis; alternativa estável de menor qualidade em aparelhos modestos.
-- Partida do protótipo compreensível em < 1 min sem tutorial longo.
-- Latência aceitável e nº de partidas sem falha: definir com medições da Fase 2, não antes.
+Logs das validações da correção do gate: `docs/evidencias/`.
 
 ## Como registrar
 
-Cada fase gera `docs/RELATORIO_FASE_<N>.md` com comandos, saídas resumidas, evidências (arquivos, screenshots, tamanhos) e critérios aprovados/pendentes.
+Cada fase gera `docs/RELATORIO_FASE_<N>.md` com comandos, saídas resumidas, evidências (arquivos, screenshots, tamanhos, hashes) e critérios aprovados/pendentes, separando implementado × testado × validado × parcial × pendente × bloqueado.

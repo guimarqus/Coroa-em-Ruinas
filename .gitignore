@@ -17,3 +17,7 @@ Thumbs.db
 # Python / Node (ferramentas locais)
 __pycache__/
 node_modules/
+
+# Pacotes de entrega (gerados, fora do versionamento)
+*.bundle
+MANIFESTO_PACOTES_FASE0.md

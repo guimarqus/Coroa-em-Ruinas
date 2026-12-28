@@ -1,0 +1,10 @@
+Servidor estatico local: python3 -m http.server 8137 --directory builds/web
+NOTA: verificacao HTTP com curl. Isto NAO e teste de navegador.
+index.html HTTP 200 5446 bytes
+index.js HTTP 200 279815 bytes
+index.wasm HTTP 200 39514754 bytes
+index.pck HTTP 200 14580 bytes
+index.png HTTP 200 21443 bytes
+index.icon.png HTTP 200 13029 bytes
+--- titulo da pagina ---
+		<title>Coroa em Ruínas</title>

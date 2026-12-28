@@ -1,0 +1,49 @@
+# Backlog até o fim da Fase 2 — esforço, dependências, responsável e critério
+
+Correção do gate da Fase 0 (achado A09). Origem das tarefas: `FASE_0_PLANEJAMENTO.md` seção 7 (ordem por dependência). Faixas de esforço são **estimativas grosseiras de planejamento** (horas de trabalho focado do agente, sem contar espera do usuário/playtesters), a revisar ao fim de cada fase — não são prazos prometidos. Responsável: **A** = agente (Muse), **U** = usuário, **A+U** = ambos.
+
+## Fase 0 — Planejamento e ambiente
+
+| # | Tarefa | Esforço (h) | Depende de | Resp. | Critério de conclusão | Estado |
+|---|---|---|---|---|---|---|
+| 1 | Registrar ambiente e fixar versão da Godot (D1) | 1–2 | — | A | ADR-0001 com versão e checksum | ✔ feito |
+| 2 | Export templates + build Web mínima; navegador real ou plano B | 2–4 (+ teste U) | 1 | A+U | Build exportada, manifesto/HTTP; teste no iPhone XR/Windows pelo usuário | Parcial: build ✔, navegador pendente do usuário |
+| 3 | Auditar skills (licença, scripts, SO) | 2–3 | — | A | `AUDITORIA_SKILLS.md` completo, nada redistribuído | ✔ feito |
+| 4 | Repositório Git + estrutura de docs + bundle restaurável | 1–2 | — | A | Commits, status limpo, bundle testado | ✔ feito nesta correção |
+| 5 | GDD a partir da visão aprovada | 2–4 | — | A | `GDD.md` sem contradição com o prompt | ✔ feito |
+| 6 | Arquitetura + ADRs D2–D6 | 2–3 | 1, 3 | A | `ARCHITECTURE.md`, ADR-0001/0002 | ✔ feito |
+| 7 | Direção de arte, lore, sistemas, puzzles | 3–6 | 5 | A (U aprova arte) | Docs preenchidos; conceito para aprovação | ✔ feito; aprovação de arte pendente |
+| 8 | Estratégia multiplayer + plano de testes com metas | 2–3 | 6 | A | `MULTIPLAYER.md`, `TEST_PLAN.md` com aparelho/metas | ✔ feito nesta correção |
+| 9 | Decisões D1–D12 consolidadas | 1–2 | 5–8 | A+U | `DECISOES_D1_D12.md`; pendências com proposta/plano B | ✔ feito; D5/D9/D10 aguardam confirmação |
+| 10 | Relatório da Fase 0 + aprovação do gate | 1–2 | 1–9 | A+U | Relatório corrigido entregue; **aprovação explícita do usuário** | Aguardando usuário |
+
+## Fase 1 — Protótipo do núcleo (só após o gate)
+
+| # | Tarefa | Esforço (h) | Depende de | Resp. | Critério de conclusão |
+|---|---|---|---|---|---|
+| 11 | Preparação: regras fechadas no GDD (derrota, tolerâncias), harness de testes auditado | 3–6 | 10 | A | Critérios mensuráveis escritos; testes rodando headless |
+| 12 | Arena da floresta + câmera + área útil (placeholder estilizado) | 4–8 | 11 | A | Cena isolável roda desktop e Web |
+| 13 | Peças madeira/pedra via Resources + geração sequencial | 4–8 | 12 | A | Propriedades distintas observáveis; próxima peça visível |
+| 14 | Mover/rotacionar/soltar (teclado/mouse e toque) com indicador | 6–12 | 13 | A | Controle legível em 16:9 e 19,5:9; intenções separadas da simulação |
+| 15 | Física: colisão, empilhamento, sleep/atrito/margens | 6–12 | 14 | A | Estruturas estáveis não colapsam por numerics nos cenários de teste |
+| 16 | Objetivo altura+estabilidade 3 s, vitória/derrota, reinício imediato | 4–8 | 15 | A | Detecção reproduzível; reinícios consecutivos sem erro |
+| 17 | Mago do Gelo: habilidade, duração/cooldown/contrapartida, feedback | 4–8 | 15 | A | Efeito útil e limitado; HUD mostra cooldown |
+| 18 | HUD mínimo + legibilidade mobile (áreas seguras, toque) | 3–6 | 14, 17 | A | Nada cobre a arena; testado nas proporções alvo |
+| 19 | Export Web + medições (FPS, carregamento) no iPhone XR/desktop | 3–6 (+ teste U) | 16–18 | A+U | Números registrados com contexto (`TEST_PLAN.md`) |
+| 20 | Playtest com 5 pessoas de fora + iteração até o gate | 6–16 (+ agenda) | 19 | A+U | Maioria conclui ≤5 min [meta]; relatório de playtest; gate com usuário |
+
+## Fase 2 — Prova técnica multiplayer (só após o gate da Fase 1)
+
+| # | Tarefa | Esforço (h) | Depende de | Resp. | Critério de conclusão |
+|---|---|---|---|---|---|
+| 21 | Servidor autoritativo headless WebSocket com a arena do protótipo | 8–16 | 20, D5 | A | Servidor roda local/LAN e detém o estado |
+| 22 | Cliente envia intenções e exibe estado replicado com interpolação | 8–16 | 21 | A | Dois clientes veem a mesma estrutura |
+| 23 | Sala simples por código (2 jogadores) + indicadores de conexão | 4–8 | 22 | A | Entrada por código funciona desktop e mobile |
+| 24 | Desconexão/reconexão sem travar a partida | 4–8 | 23 | A | Queda de um cliente não derruba a sessão |
+| 25 | Sessões reais desktop×desktop, desktop×mobile, mobile×mobile | 4–8 (+ aparelhos) | 24 | A+U | ~10 objetos físicos e 10 sessões sem falha [metas] |
+| 26 | Rede degradada + trapaça simples no cliente | 3–6 | 25 | A | Cliente não dita estado; degradação registrada |
+| 27 | Relatório de medições (latência, banda, CPU, custo/partida) + ADR de rede + gate | 3–6 | 25, 26 | A+U | Números com contexto; lista do que muda para 4 jogadores; decisão do usuário |
+
+## Leitura das estimativas
+
+Somando as faixas: Fase 1 ≈ 43–92 h de agente + testes do usuário e playtesters; Fase 2 ≈ 34–68 h + aparelhos. São ordens de grandeza para priorizar e fatiar entregas, não compromisso de prazo. Cada etapa termina com commit coerente, testes e documentação atualizada.

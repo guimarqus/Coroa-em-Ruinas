@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://coroa_main_menu"]
+[gd_scene load_steps=2 format=3 uid="uid://cw0g53l83e1ii"]
 
 [ext_resource type="Script" path="res://ui/main_menu/main_menu.gd" id="1_main"]
 

@@ -31,13 +31,30 @@ Vale para qualquer agente (Muse, Codex ou outro) trabalhando neste repositório.
 
 ## Comandos do ambiente (Linux, Muse; adaptar no Windows)
 
+Linux (ambiente do agente):
 ```bash
 GODOT=~/workspace/tools/godot/Godot_v4.7.2-stable_linux.x86_64
 $GODOT --version
 $GODOT --headless --path game --import
 $GODOT --headless --path game --quit-after 30
+$GODOT --headless --path game --check-only --script res://ui/main_menu/main_menu.gd
+mkdir -p builds/web
 $GODOT --headless --path game --export-release "Web" ../builds/web/index.html
+python3 -m http.server 8000 --directory builds/web
 ```
+
+Windows (computador do usuário, PowerShell; Godot 4.7.2-stable + export templates da mesma versão):
+```powershell
+$GODOT = "C:\caminho\para\Godot_v4.7.2-stable_win64.exe"
+& $GODOT --version
+& $GODOT --headless --path game --import
+& $GODOT --headless --path game --quit-after 30
+New-Item -ItemType Directory -Force builds\web | Out-Null
+& $GODOT --headless --path game --export-release "Web" ..\builds\web\index.html
+py -m http.server 8000 --directory builds\web
+```
+
+A pasta de saída precisa existir antes de exportar. Aparelho de referência: iPhone XR/Safari (versão do iOS a confirmar); metas e protocolo em `docs/TEST_PLAN.md`. Decisões em `docs/DECISOES_D1_D12.md`; backlog com estimativas em `docs/BACKLOG.md`; evidências de validação em `docs/evidencias/`. Estado: Fase 0 executada e corrigida (A01–A13); **Fase 1 só após aprovação explícita do usuário.**
 
 Saída headless é a verdade: código de saída 0 **não** garante ausência de erro de parse — leia o log inteiro.
 

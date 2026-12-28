@@ -16,5 +16,5 @@ Fonte completa: `PROMPT_MESTRE_REVISADO.md` (seção 19). Este resumo não subst
 
 ## Estado em 2026-12-28
 
-- Fase 0 executada; relatório em `RELATORIO_FASE_0.md`; **aguardando aprovação para a Fase 1**.
+- Fase 0 executada e corrigida após auditoria independente (A01–A13); relatórios em `RELATORIO_FASE_0.md` e `RELATORIO_FASE_0_CORRIGIDO.md`; backlog detalhado em `BACKLOG.md`; **aguardando aprovação explícita para a Fase 1** (teste em navegador real no iPhone XR/Windows pendente do usuário).
 - Nenhum gameplay implementado (por desenho). Próxima entrega após aprovação: protótipo da Fase 1.
