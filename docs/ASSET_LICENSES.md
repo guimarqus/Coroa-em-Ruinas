@@ -8,4 +8,4 @@ Regra: todo asset/skill de terceiros entra aqui com origem, licença e uso permi
 | Skills godot-* (14) | github.com/edemaistre/godot-expert-skills v0.1 (commit 3f3d5be) | **Sem licença na raiz do clone (verificado 2026-12-28)** | Apenas leitura/orientação local; não copiadas, não redistribuídas |
 | Godot Engine 4.7.2 | godotengine.org / GitHub oficial | MIT (engine) | Ferramenta de desenvolvimento e exportação; binários fora do repo |
 | Ícone `game/icon.svg` | Original, criado na Fase 0 | Do projeto | Ícone placeholder |
-| Conceito dos magos (se gerado) | IA generativa, Fase 0 | A registrar na geração | Conceito aguardando aprovação; não é arte final |
+| Conceito dos magos `docs/art/conceito-magos.png` | IA generativa (Muse), 2026-12-28 | Gerado para o projeto, uso como conceito interno | Aguardando aprovação do usuário; não é arte final |
