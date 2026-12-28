@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PieceDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/pieces/data/piece_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tabua_longa"
+display_name = "Tábua longa"
+polygon = PackedVector2Array(-115.0, -16.0, 115.0, -16.0, 115.0, 16.0, -115.0, 16.0)

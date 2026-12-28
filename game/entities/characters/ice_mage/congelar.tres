@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FreezeAbilityDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/characters/ice_mage/freeze_ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+duration_seconds = 6.0
+cooldown_seconds = 12.0
+slippery_after_seconds = 3.0
+frozen_friction = 0.05

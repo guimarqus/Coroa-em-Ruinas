@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PieceDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/pieces/data/piece_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"ele"
+display_name = "Peça em L"
+polygon = PackedVector2Array(-75, -75, -25, -75, -25, 25, 75, 25, 75, 75, -75, 75)
