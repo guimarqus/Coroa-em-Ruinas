@@ -3,7 +3,10 @@ extends Node
 ## Uso: xvfb-run godot --path game res://tests/screenshot.tscn -- \
 ##        --scene=menu|mages|map|settings|credits|arena|puzzle|between|victory \
 ##        --stage=0|1|2 --mage=fogo|gelo|natureza|arcano --out=nome.png
-##      --scene=multiplayer --server=ws://127.0.0.1:8912 --code=TESTE
+##      --scene=multiplayer|multiplayer4 --server=ws://127.0.0.1:8912 --code=TESTE
+##      --scene=lobby --server=... --code-file=/tmp/codigo.txt (cria a sala,
+##        espera 4 jogadores no lobby e captura a tela da sala)
+##      --scene=multiplayer_menu (tela de entrada do multiplayer)
 ## Save/configurações isolados de screenshot (não toca no progresso real).
 
 var _arena: ForestArena
@@ -19,6 +22,8 @@ func _ready() -> void:
 	var room_code: String = ""
 	var stage_index: int = 0
 	var mage_id: String = "gelo"
+	var player_name: String = "Voce"
+	var code_file: String = ""
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			out_name = arg.trim_prefix("--out=")
@@ -32,9 +37,15 @@ func _ready() -> void:
 			stage_index = int(arg.trim_prefix("--stage="))
 		elif arg.begins_with("--mage="):
 			mage_id = arg.trim_prefix("--mage=")
-	if scene == "multiplayer":
-		await _setup_multiplayer(server_url, room_code)
-	elif scene in ["menu", "mages", "map", "settings", "credits"]:
+		elif arg.begins_with("--name="):
+			player_name = arg.trim_prefix("--name=")
+		elif arg.begins_with("--code-file="):
+			code_file = arg.trim_prefix("--code-file=")
+	if scene in ["multiplayer", "multiplayer4"]:
+		await _setup_multiplayer(server_url, room_code, player_name, mage_id)
+	elif scene == "lobby":
+		await _setup_lobby(server_url, code_file, player_name, mage_id, stage_index)
+	elif scene in ["menu", "mages", "map", "settings", "credits", "multiplayer_menu"]:
 		if scene == "map":
 			_seed_map_progress()
 		var menu: Node = load("res://ui/main_menu/main_menu.tscn").instantiate()
@@ -49,6 +60,8 @@ func _ready() -> void:
 				menu.show_settings()
 			"credits":
 				menu.show_credits()
+			"multiplayer_menu":
+				menu.show_multiplayer()
 		await get_tree().create_timer(0.4).timeout
 	else:
 		await _setup_arena(scene, stage_index, mage_id)
@@ -101,29 +114,75 @@ func _setup_arena(scene: String, stage_index: int, mage_id: String) -> void:
 			await get_tree().create_timer(0.4).timeout
 
 
-func _setup_multiplayer(server_url: String, room_code: String) -> void:
+func _setup_lobby(server_url: String, code_file: String,
+		player_name: String, mage_id: String, stage_index: int) -> void:
+	var menu: Node = load("res://ui/main_menu/main_menu.tscn").instantiate()
+	add_child(menu)
+	await get_tree().create_timer(0.5).timeout
+	NetSession.current.connect_client(server_url, "create", "",
+		player_name, mage_id, stage_index)
+	var waited: float = 0.0
+	while NetSession.current.my_slot < 0 and waited < 15.0:
+		await get_tree().create_timer(0.1).timeout
+		waited += 0.1
+	if not code_file.is_empty():
+		var file := FileAccess.open(code_file, FileAccess.WRITE)
+		file.store_string(NetSession.current.room_code)
+		file.close()
+	# Espera os outros 3 jogadores entrarem no lobby.
+	waited = 0.0
+	while waited < 60.0:
+		var connected: int = 0
+		for player: Dictionary in NetSession.current.last_snapshot.get("players", []):
+			if bool(player.get("connected", false)):
+				connected += 1
+		if connected >= 4:
+			break
+		await get_tree().create_timer(0.2).timeout
+		waited += 0.2
+	menu.show_lobby()
+	await get_tree().create_timer(0.8).timeout
+	print("[SCREENSHOT] lobby sala=", NetSession.current.room_code,
+		" slot=", NetSession.current.my_slot)
+
+
+func _setup_multiplayer(server_url: String, room_code: String,
+		player_name: String, mage_id: String) -> void:
 	var joined: Array[bool] = [false]
 	NetSession.current.room_ready.connect(func() -> void: joined[0] = true)
-	NetSession.current.connect_client(server_url, "join", room_code)
+	NetSession.current.connect_client(server_url, "join", room_code,
+		player_name, mage_id, 0)
 	var waited: float = 0.0
 	while not joined[0] and waited < 15.0:
 		await get_tree().create_timer(0.1).timeout
 		waited += 0.1
+	# Espera o anfitrião começar (lobby -> partida).
+	waited = 0.0
+	while waited < 60.0 and str(NetSession.current.last_snapshot.get(
+			"room_state", "")) != "playing":
+		await get_tree().create_timer(0.2).timeout
+		waited += 0.2
 	_arena = ForestArena.new()
 	add_child(_arena)
+	# Joga em rotação com os bots até a estrutura estar montada.
 	waited = 0.0
-	while waited < 30.0:
+	while waited < 90.0:
 		var snap: Dictionary = NetSession.current.last_snapshot
-		if int(snap.get("turn", -1)) == NetSession.current.my_slot \
-				and not (snap.get("ghost", {}) as Dictionary).is_empty() \
-				and (snap.get("pieces", []) as Array).size() >= 4:
+		var dropped: int = (snap.get("pieces", []) as Array).size() \
+			+ int(snap.get("lost", 0))
+		if dropped >= 10:
 			break
-		await get_tree().create_timer(0.1).timeout
-		waited += 0.1
-	_arena.apply_intent(ForestArena.Intent.MOVE_TO, 700.0)
-	await get_tree().create_timer(0.4).timeout
-	_arena.apply_intent(ForestArena.Intent.DROP, 0.0)
-	await get_tree().create_timer(1.6).timeout
+		if int(snap.get("turn", -1)) == NetSession.current.my_slot \
+				and not (snap.get("ghost", {}) as Dictionary).is_empty():
+			_arena.apply_intent(ForestArena.Intent.MOVE_TO, 640.0)
+			await get_tree().create_timer(0.25).timeout
+			_arena.apply_intent(ForestArena.Intent.DROP, 0.0)
+			await get_tree().create_timer(0.6).timeout
+			waited += 0.85
+		else:
+			await get_tree().create_timer(0.2).timeout
+			waited += 0.2
+	await get_tree().create_timer(1.2).timeout
 	print("[SCREENSHOT] multiplayer sala=", NetSession.current.room_code,
 		" slot=", NetSession.current.my_slot,
 		" réplicas=", _arena.replica_positions().size())

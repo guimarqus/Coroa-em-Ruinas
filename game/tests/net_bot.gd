@@ -1,10 +1,13 @@
 extends Node
-## Bot de teste multiplayer (Fase 2): usa o MESMO cliente do jogo
-## (NetSession + arena em modo CLIENT com réplicas) contra um servidor real
-## via WebSocket. Cenários: short | match | disconnect | hold | probe.
+## Bot de teste multiplayer: usa o MESMO cliente do jogo (NetSession +
+## arena em modo CLIENT com réplicas) contra um servidor real via
+## WebSocket. Cenários: short | match | disconnect | hold | probe |
+## party (1–4 jogadores) | quad (4 magos/fase 3/puzzle/desconexão) |
+## quad_win (vitória + puzzle entre fases + próxima fase) | quick.
 ## Uso: godot --headless --path game res://tests/net_bot.tscn -- \
-##   --role=host --scenario=short --url=ws://127.0.0.1:8911 \
-##   --code-file=/tmp/codigo.txt --out=/tmp/bot-host.json [--latency-ms=150]
+##   --role=host|guest|p1..p4|probe --scenario=quad \
+##   --url=ws://127.0.0.1:8911 --code-file=/tmp/codigo.txt \
+##   --name=Ana --mage=fogo --stage=0 --players=4 --out=/tmp/bot.json
 
 var _role: String = "host"
 var _scenario: String = "short"
@@ -15,8 +18,15 @@ var _joined_file: String = ""
 var _ready_file: String = ""
 var _out_path: String = ""
 var _probe_action: String = "join"
+var _probe_expect: String = "refused"
+var _player_name: String = ""
+var _mage_id: String = "gelo"
+var _lobby_mage_id: String = ""
+var _stage_index: int = 0
+var _players_expected: int = 2
+var _drops_per_player: int = 2
 var _total_drops: int = 10
-var _timeout_sec: float = 90.0
+var _timeout_sec: float = 120.0
 
 var _arena: ForestArena
 var _checks: Array[Dictionary] = []
@@ -27,6 +37,14 @@ var _finished: bool = false
 var _started_msec: int = 0
 var _settled: bool = false
 var _settle_wait_sec: float = 0.0
+var _turn_order: Array[int] = []
+var _last_turn_seen: int = -1
+var _events_seen: Array[Dictionary] = []
+var _last_event_seq: int = 0
+var _puzzle_presses: int = 0
+var _max_height_ratio: float = 0.0
+var _wind_max_abs: float = 0.0
+var _my_drops: int = 0
 
 
 func _ready() -> void:
@@ -50,10 +68,26 @@ func _ready() -> void:
 			_out_path = arg.trim_prefix("--out=")
 		elif arg.begins_with("--probe-action="):
 			_probe_action = arg.trim_prefix("--probe-action=")
+		elif arg.begins_with("--probe-expect="):
+			_probe_expect = arg.trim_prefix("--probe-expect=")
+		elif arg.begins_with("--name="):
+			_player_name = arg.trim_prefix("--name=")
+		elif arg.begins_with("--mage="):
+			_mage_id = arg.trim_prefix("--mage=")
+		elif arg.begins_with("--lobby-mage="):
+			_lobby_mage_id = arg.trim_prefix("--lobby-mage=")
+		elif arg.begins_with("--stage="):
+			_stage_index = int(arg.trim_prefix("--stage="))
+		elif arg.begins_with("--players="):
+			_players_expected = int(arg.trim_prefix("--players="))
+		elif arg.begins_with("--drops-per-player="):
+			_drops_per_player = int(arg.trim_prefix("--drops-per-player="))
 		elif arg.begins_with("--drops="):
 			_total_drops = int(arg.trim_prefix("--drops="))
 		elif arg.begins_with("--timeout="):
 			_timeout_sec = float(arg.trim_prefix("--timeout="))
+	if _player_name.is_empty():
+		_player_name = {"host": "Host", "guest": "Guest"}.get(_role, _role.to_upper())
 	NetSession.current.room_ready.connect(func() -> void: _room_ready_flag = true)
 	NetSession.current.connection_failed.connect(
 		func(message: String) -> void: _failed_message = message)
@@ -61,8 +95,10 @@ func _ready() -> void:
 		func(intent: String, reason: String) -> void:
 			_rejected.append({"intent": intent, "reason": reason})
 			print("[BOT %s] intenção recusada: %s — %s" % [_role, intent, reason]))
-	print("[BOT %s] cenário=%s url=%s latência_artificial=%dms" % [
-		_role, _scenario, _url, NetSession.current.artificial_latency_ms])
+	NetSession.current.snapshot_received.connect(_observe_snapshot)
+	print("[BOT %s] cenário=%s nome=%s mago=%s url=%s latência_artificial=%dms" % [
+		_role, _scenario, _player_name, _mage_id, _url,
+		NetSession.current.artificial_latency_ms])
 	_run()
 
 
@@ -70,6 +106,25 @@ func _process(_delta: float) -> void:
 	if not _finished and float(Time.get_ticks_msec() - _started_msec) / 1000.0 > _timeout_sec:
 		_check("timeout global", false, "%.0fs" % _timeout_sec)
 		_finish(false)
+
+
+func _observe_snapshot(snapshot: Dictionary) -> void:
+	if str(snapshot.get("room_state", "")) == "playing":
+		var turn: int = int(snapshot.get("turn", -1))
+		if turn >= 0 and turn != _last_turn_seen \
+				and not (snapshot.get("ghost", {}) as Dictionary).is_empty():
+			_last_turn_seen = turn
+			if _turn_order.is_empty() or _turn_order[-1] != turn:
+				_turn_order.append(turn)
+	_max_height_ratio = maxf(_max_height_ratio,
+		float(snapshot.get("max_height_ratio", 0.0)))
+	_wind_max_abs = maxf(_wind_max_abs,
+		absf(float(snapshot.get("wind_accel", 0.0))))
+	for event: Dictionary in snapshot.get("events", []):
+		var seq: int = int(event.get("seq", 0))
+		if seq > _last_event_seq:
+			_last_event_seq = seq
+			_events_seen.append(event)
 
 
 func _run() -> void:
@@ -82,11 +137,19 @@ func _run() -> void:
 			await _run_disconnect()
 		"match":
 			await _run_match()
+		"party", "quick":
+			await _run_party()
+		"quad":
+			await _run_quad()
+		"quad_win":
+			await _run_quad_win()
+		"lobby_wait":
+			await _run_lobby_wait()
 		_:
 			await _run_short()
 
 
-# ------------------------------------------------------------- cenários
+# ------------------------------------------------------------- cenários 2P
 
 func _run_short() -> void:
 	if not await _join_room():
@@ -112,7 +175,7 @@ func _run_short() -> void:
 		_check("convidado soltou peça",
 			await _wait_until(func() -> bool: return _dropped_total() >= 2, 20.0))
 		_check("congelar do parceiro observado", await _wait_until(
-			func() -> bool: return _frozen_any() or _freeze_cooldown() > 0.0, 10.0))
+			func() -> bool: return _frozen_any() or _cooldown_of(1) > 0.0, 10.0))
 		NetSession.current.send_intent(ForestArena.Intent.RESTART, 0.0)
 		_check("reinício aplicado", await _wait_until(
 			func() -> bool: return _pieces_count() == 0 and _has_ghost() and _turn() == 0, 10.0))
@@ -139,7 +202,7 @@ func _run_match() -> void:
 	while _dropped_total() < _total_drops and guard < 600:
 		guard += 1
 		if _role == "guest" and not froze and _dropped_total() >= 2 \
-				and not _is_my_turn() and _freeze_cooldown() <= 0.0:
+				and not _is_my_turn() and _cooldown_of(NetSession.current.my_slot) <= 0.0:
 			froze = await _freeze_when_allowed()
 			_check("congelar pelo jogador fora da vez", froze)
 			continue
@@ -191,8 +254,9 @@ func _run_disconnect() -> void:
 		await get_tree().create_timer(2.5).timeout
 		_room_ready_flag = false
 		_failed_message = ""
-		NetSession.current.connect_client(_url, "join", code)
-		_check("reconectou com o mesmo código",
+		NetSession.current.connect_client(_url, "join", code,
+			_player_name, _mage_id, _stage_index)
+		_check("reconectou com o mesmo código e nome",
 			await _wait_until(func() -> bool: return _room_ready_flag, 15.0))
 		_check("voltou ao mesmo slot (Jogador 2)", NetSession.current.my_slot == 1,
 			"slot=%d" % NetSession.current.my_slot)
@@ -209,8 +273,9 @@ func _run_disconnect() -> void:
 
 
 func _run_hold() -> void:
-	# Anfitrião p/ screenshot: cria, solta 3 peças sozinho e espera o cliente
-	# visual entrar e soltar a 4ª.
+	# Anfitrião p/ screenshot: cria, começa sozinho, solta 3 peças e espera
+	# o cliente visual entrar (partida em andamento) e soltar a 4ª/5ª.
+	_players_expected = 1
 	if not await _join_room():
 		return
 	for offset: float in [-12.0, 14.0, -4.0]:
@@ -219,8 +284,6 @@ func _run_hold() -> void:
 		var before: int = _dropped_total()
 		await _drop_at(offset)
 		await _wait_until(func() -> bool: return _dropped_total() > before, 10.0)
-	# Espera o fantasma nascer e a vez ficar com o anfitrião (determinístico:
-	# o cliente visual só entra depois disso).
 	_check("fantasma pronto e vez do anfitrião",
 		await _wait_until(func() -> bool: return _is_my_turn() and _has_ghost(), 30.0))
 	if not _ready_file.is_empty():
@@ -229,8 +292,6 @@ func _run_hold() -> void:
 		ready.close()
 	_check("cliente visual entrou",
 		await _wait_until(func() -> bool: return _players_connected() >= 2, 60.0))
-	# A vez continua do anfitrião (parceiro estava ausente); ele solta mais
-	# uma para passar a vez ao cliente visual.
 	_check("vez do anfitrião p/ passar ao visual",
 		await _wait_until(func() -> bool: return _is_my_turn() and _has_ghost(), 30.0))
 	await _drop_at(30.0)
@@ -241,19 +302,367 @@ func _run_hold() -> void:
 
 
 func _run_probe() -> void:
-	# Espera ser recusado (sala cheia / servidor ocupado / código inválido).
-	NetSession.current.connect_client(_url, _probe_action, _code)
-	var refused: bool = await _wait_until(
-		func() -> bool: return not _failed_message.is_empty(), 12.0)
-	_check("recusa esperada (%s)" % _probe_action, refused, _failed_message)
-	_finish(refused)
+	# Espera ser recusado (sala cheia/código inválido) ou entrar (quick).
+	NetSession.current.connect_client(_url, _probe_action, _code,
+		_player_name, _mage_id, _stage_index)
+	if _probe_expect == "joined":
+		var joined: bool = await _wait_until(
+			func() -> bool: return _room_ready_flag, 12.0)
+		_check("entrada esperada (%s)" % _probe_action, joined,
+			"código=%s slot=%d" % [NetSession.current.room_code,
+				NetSession.current.my_slot])
+		_finish(joined)
+	else:
+		var refused: bool = await _wait_until(
+			func() -> bool: return not _failed_message.is_empty(), 12.0)
+		_check("recusa esperada (%s)" % _probe_action, refused, _failed_message)
+		_finish(refused)
 
+
+# ------------------------------------------------- party/quick (1–4 jog.)
+
+func _run_party() -> void:
+	if not await _join_room():
+		return
+	_check("sala com %d jogador(es) ocupando slots" % _players_expected,
+		_players_occupied() == _players_expected,
+		"ocupados=%d conectados=%d" % [_players_occupied(), _players_connected()])
+	_check("fase da sala é a escolhida pelo anfitrião",
+		int(_snap().get("stage_index", -1)) == _stage_index,
+		"stage=%d" % int(_snap().get("stage_index", -1)))
+	var target_total: int = _players_expected * _drops_per_player
+	var guard: int = 0
+	while _my_drops < _drops_per_player and guard < 900:
+		guard += 1
+		if _phase() != ForestArena.Phase.PLAYING:
+			break
+		if _is_my_turn() and _has_ghost():
+			await _assisted_drop()
+		else:
+			await get_tree().create_timer(0.1).timeout
+	# Espera os parceiros terminarem suas peças (a habilidade do Fogo de
+	# um parceiro rápido pode detonar uma peça e baixar o total, por
+	# isso a rotação observada também conta como evidência).
+	await _wait_until(func() -> bool:
+		return _dropped_total() >= target_total or _turn_order.size() > target_total, 20.0)
+	_check("cada jogador soltou suas peças em rotação",
+		_my_drops >= _drops_per_player
+		and (_dropped_total() >= target_total - 1
+			or _turn_order.size() > target_total),
+		"meus=%d total=%d alvo=%d turnos=%d" % [_my_drops, _dropped_total(),
+			target_total, _turn_order.size()])
+	if _players_expected >= 3:
+		var expected_order: Array[int] = []
+		for i: int in _players_expected:
+			expected_order.append(i)
+		_check("ordem de turnos observada começa em rotação",
+			_turn_order.size() >= _players_expected
+			and _turn_order.slice(0, _players_expected) == expected_order,
+			"ordem=%s" % str(_turn_order))
+	# Habilidade própria fora da vez (se houver parceiros) ou sozinho.
+	if _phase() == ForestArena.Phase.PLAYING and _pieces_count() > 0:
+		var cast_ok: bool = await _cast_own_ability_when_allowed(25.0)
+		_check("habilidade do próprio mago em rede (%s)" % _mage_id, cast_ok)
+	await _wait_settled(20.0)
+	_finish(_all_checks_ok())
+
+
+# ------------------------------------------------------------- quad (4P)
+
+func _run_quad() -> void:
+	# Lobby: 4 magos distintos (p4 troca no lobby), anfitrião troca a
+	# fase p/ Vento na Copa (índice 2), convidado não pode trocar.
+	if not await _enter_lobby():
+		return
+	_check("lobby com 4 jogadores", await _wait_until(
+		func() -> bool: return _players_occupied() == 4, 25.0),
+		"ocupados=%d" % _players_occupied())
+	if not _lobby_mage_id.is_empty():
+		NetSession.current.send_set_mage(_lobby_mage_id)
+		_mage_id = _lobby_mage_id
+	_check("4 magos distintos no lobby", await _wait_until(
+		func() -> bool: return _distinct_mages() == 4, 15.0),
+		"magos=%s" % str(_player_mages()))
+	_check("nomes dos jogadores no lobby", _player_names().size() == 4,
+		str(_player_names()))
+	if _role == "p1":
+		NetSession.current.send_intent(ForestArena.Intent.SET_STAGE, 2.0)
+	elif _role == "p2":
+		await get_tree().create_timer(0.8).timeout
+		var rejected_before: int = _rejected.size()
+		NetSession.current.send_intent(ForestArena.Intent.SET_STAGE, 0.0)
+		_check("convidado não troca a fase da sala", await _wait_until(
+			func() -> bool: return _rejected.size() > rejected_before, 8.0))
+	_check("anfitrião escolheu a fase 3 (vento)", await _wait_until(
+		func() -> bool: return int(_snap().get("stage_index", -1)) == 2, 15.0))
+	if _role == "p1":
+		await get_tree().create_timer(0.6).timeout
+		NetSession.current.send_intent(ForestArena.Intent.START_MATCH, 0.0)
+	if not await _enter_arena():
+		return
+	_check("partida na fase 3 com 4 jogadores",
+		int(_snap().get("stage_index", -1)) == 2 and _players_connected() == 4)
+	# Intenções inválidas: p2 fora de turno + trapaça + mago errado;
+	# p1 habilidade na própria vez.
+	if _role == "p2":
+		await _invalid_intents_test()
+		var rejected_before: int = _rejected.size()
+		NetSession.current.send_ability("fogo")  # p2 é Gelo
+		_check("habilidade de outro mago recusada", await _wait_until(
+			func() -> bool: return _rejected.size() > rejected_before, 8.0))
+	elif _role == "p1":
+		await get_tree().create_timer(1.0).timeout
+		await _ability_on_turn_rejected_test()
+	# Empilhamento assistido em rotação até abrir o puzzle coletivo.
+	var guard: int = 0
+	while not bool(_puzzle().get("active", false)) \
+			and not bool(_puzzle().get("done", false)) and guard < 1200:
+		guard += 1
+		if _phase() != ForestArena.Phase.PLAYING:
+			break
+		if _is_my_turn() and _has_ghost():
+			await _assisted_drop()
+		else:
+			await get_tree().create_timer(0.1).timeout
+	_check("puzzle coletivo abriu no marco de 40%",
+		bool(_puzzle().get("active", false)) or bool(_puzzle().get("done", false)),
+		"altura_max=%.0f%% soltadas=%d" % [_max_height_ratio * 100.0, _dropped_total()])
+	# Erro coletivo zera o progresso (p1 erra de propósito uma vez).
+	if _role == "p1" and bool(_puzzle().get("active", false)):
+		var sequence: Array = _puzzle().get("sequence", [])
+		if not sequence.is_empty():
+			var wrong: String = "lua" if str(sequence[0]) != "lua" else "estrela"
+			NetSession.current.send_puzzle_rune(wrong)
+			_puzzle_presses += 1
+	var attempts_ok: bool = await _wait_until(func() -> bool:
+		return int(_puzzle().get("attempts", 1)) >= 2 or bool(_puzzle().get("done", false)), 10.0)
+	_check("erro no puzzle coletivo conta tentativa", attempts_ok)
+	# Sequência coletiva: cada jogador toca uma runa (slot = progresso).
+	guard = 0
+	while not bool(_puzzle().get("done", false)) and guard < 600:
+		guard += 1
+		var puzzle: Dictionary = _puzzle()
+		if not bool(puzzle.get("active", false)):
+			break
+		var progress: int = int(puzzle.get("progress", 0))
+		var sequence: Array = puzzle.get("sequence", [])
+		if progress < sequence.size() \
+				and NetSession.current.my_slot == progress % 4:
+			NetSession.current.send_puzzle_rune(str(sequence[progress]))
+			_puzzle_presses += 1
+			await _wait_until(func() -> bool:
+				return int(_puzzle().get("progress", 0)) > progress or bool(_puzzle().get("done", false)), 8.0)
+		else:
+			await get_tree().create_timer(0.1).timeout
+	_check("puzzle coletivo resolvido pela equipe",
+		bool(_puzzle().get("done", false)),
+		"meus toques=%d bônus=%d" % [_puzzle_presses,
+			int(_snap().get("puzzle_bonus", 0))])
+	_check("recompensa coletiva de 300 pts no snapshot",
+		int(_snap().get("puzzle_bonus", 0)) == 300)
+	# Habilidades dos 4 magos em rede, nesta ordem: Arcano (precisa de
+	# drop fresco), Gelo, Natureza, Fogo (destrutiva por último).
+	var drops_at_puzzle: int = _dropped_total()
+	guard = 0
+	while _dropped_total() <= drops_at_puzzle and guard < 300:
+		guard += 1
+		if _phase() != ForestArena.Phase.PLAYING:
+			break
+		if _is_my_turn() and _has_ghost():
+			await _assisted_drop()
+		else:
+			await get_tree().create_timer(0.1).timeout
+	_check("drop fresco pós-puzzle p/ o Arcano",
+		_dropped_total() > drops_at_puzzle,
+		"soltadas=%d" % _dropped_total())
+	await _cast_step("arcano", 3)
+	await _cast_step("gelo", 1)
+	_check("congelar replicado (peça congelada)", await _wait_until(
+		func() -> bool: return _frozen_any(), 8.0))
+	await _cast_step("natureza", 2)
+	_check("raízes replicadas (peças ligadas)", await _wait_until(
+		func() -> bool: return _rooted_count() >= 2, 8.0))
+	await _cast_step("fogo", 0)
+	_check("explosão replicada (evento + cooldown do Fogo)",
+		_cast_mages_seen() >= 4 and _cooldown_of(0) > 0.0)
+	_check("eventos das 4 magias recebidos", _cast_mages_seen() == 4,
+		str(_cast_mages_seen()))
+	_check("vento da fase 3 sincronizado (aceleração varia)",
+		_wind_max_abs > 8.0, "vento_max=%.1f px/s²" % _wind_max_abs)
+	# Desconexão/reconexão de 1 dos 4 (p4/Arcano).
+	await _quad_disconnect_step()
+	_check("rotação de turnos entre 4 observada",
+		_turn_order.size() >= 4 and _turn_order.slice(0, 4) == [0, 1, 2, 3],
+		"ordem=%s" % str(_turn_order))
+	await _wait_settled(20.0)
+	_check("progresso mensurável na fase 3 (altura/puzzle/habilidades)",
+		_max_height_ratio >= 0.4 and bool(_puzzle().get("done", false)),
+		"altura_max=%.0f%% fase=%d" % [_max_height_ratio * 100.0, _phase()])
+	_finish(_all_checks_ok())
+
+
+func _cast_step(mage_id: String, slot: int) -> void:
+	if NetSession.current.my_slot == slot:
+		var ok: bool = await _cast_own_ability_when_allowed(30.0)
+		_check("habilidade %s conjurada em rede" % mage_id, ok)
+	else:
+		_check("habilidade %s observada (cooldown individual)" % mage_id,
+			await _wait_until(func() -> bool: return _cooldown_of(slot) > 0.0, 35.0),
+			"cooldown=%.1f" % _cooldown_of(slot))
+
+
+func _quad_disconnect_step() -> void:
+	var drops_before: int = _dropped_total()
+	if _role == "p4":
+		var code: String = NetSession.current.room_code
+		print("[BOT p4] desconectando de propósito (código %s)…" % code)
+		NetSession.current.leave_room()
+		await get_tree().create_timer(7.0).timeout
+		_room_ready_flag = false
+		_failed_message = ""
+		NetSession.current.connect_client(_url, "join", code,
+			_player_name, _mage_id, _stage_index)
+		_check("reconectou com mesmo código e nome",
+			await _wait_until(func() -> bool: return _room_ready_flag, 15.0))
+		_check("voltou ao slot 4 com o mesmo mago (Arcano)",
+			NetSession.current.my_slot == 3
+			and NetSession.current.my_mage_id == "arcano",
+			"slot=%d mago=%s" % [NetSession.current.my_slot,
+				NetSession.current.my_mage_id])
+		var preserved: bool = await _wait_until(func() -> bool:
+			return _players_connected() == 4 and _dropped_total() >= drops_before + 3, 25.0)
+		_check("partida preservada na reconexão", preserved,
+			"soltadas=%d" % _dropped_total())
+		# Solta quando a vez voltar (rotação inclui o reconectado).
+		var guard: int
+		var dropped_after_reconnect: bool = false
+		guard = 0  # (recontagem do laço abaixo)
+		while not dropped_after_reconnect and guard < 900:
+			guard += 1
+			if _phase() != ForestArena.Phase.PLAYING:
+				break
+			if _is_my_turn() and _has_ghost():
+				var before: int = _dropped_total()
+				await _assisted_drop()
+				dropped_after_reconnect = _dropped_total() > before
+			else:
+				await get_tree().create_timer(0.1).timeout
+		_check("reconectado volta à rotação e solta peça",
+			dropped_after_reconnect or _phase() != ForestArena.Phase.PLAYING)
+		return
+	# Demais: veem a queda, a vez pula o p4 e cada um solta uma peça.
+	_check("queda do Jogador 4 detectada", await _wait_until(
+		func() -> bool: return _players_connected() == 3, 20.0))
+	var my_drops_before: int = _my_drops
+	var guard: int = 0
+	while _my_drops <= my_drops_before and guard < 900:
+		guard += 1
+		if _phase() != ForestArena.Phase.PLAYING:
+			break
+		if _is_my_turn() and _has_ghost():
+			await _assisted_drop()
+		else:
+			await get_tree().create_timer(0.1).timeout
+	_check("rotação pula o desconectado (soltei sem ele)",
+		_my_drops > my_drops_before or _phase() != ForestArena.Phase.PLAYING,
+		"vez=%d conectados=%d" % [_turn(), _players_connected()])
+	_check("Jogador 4 reconectou ao slot", await _wait_until(
+		func() -> bool: return _players_connected() == 4, 40.0))
+
+
+func _run_quad_win() -> void:
+	if not await _join_room():
+		return
+	_check("sala de 4 na fase 1", _players_connected() == 4
+		and int(_snap().get("stage_index", -1)) == 0)
+	# Empilhamento assistido em rotação até vencer (ou fila acabar).
+	var guard: int = 0
+	while _phase() == ForestArena.Phase.PLAYING and guard < 2400:
+		guard += 1
+		if _is_my_turn() and _has_ghost():
+			await _wait_calm(3.5)
+			if _is_my_turn() and _has_ghost() \
+					and _phase() == ForestArena.Phase.PLAYING:
+				await _assisted_drop(true)
+		else:
+			await get_tree().create_timer(0.1).timeout
+	_check("vitória coletiva na fase 1",
+		_phase() == ForestArena.Phase.WON,
+		"fase=%d altura_max=%.0f%% soltadas=%d perdidas=%d" % [
+			_phase(), _max_height_ratio * 100.0, _dropped_total(),
+			int(_snap().get("lost", 0))])
+	if _phase() != ForestArena.Phase.WON:
+		await _wait_settled(10.0)
+		_finish(false)
+		return
+	var result: Dictionary = _snap().get("result", {})
+	_check("resultado/pontuação compartilhados",
+		int(_snap().get("score_total", 0)) > 0
+		and not str(result.get("title", "")).is_empty(),
+		"pontos=%d título=%s" % [int(_snap().get("score_total", 0)),
+			str(result.get("title", ""))])
+	# Puzzle entre fases cooperativo: sequência da definição da fase
+	# (o bot lê o mesmo Resource do jogo; jogadores usam a pista).
+	var definition: PuzzleDefinition = load(
+		StageCatalog.get_stage(0).between_puzzle_path)
+	_check("puzzle entre fases disponível p/ a sala",
+		bool(_puzzle().get("active", false))
+		and str(_puzzle().get("kind", "")) == "ordem")
+	guard = 0
+	while not bool(_puzzle().get("done", false)) and guard < 600:
+		guard += 1
+		var progress: int = int(_puzzle().get("progress", 0))
+		if progress < definition.sequence.size() \
+				and NetSession.current.my_slot == progress % 4:
+			NetSession.current.send_puzzle_rune(definition.sequence[progress])
+			_puzzle_presses += 1
+			await _wait_until(func() -> bool:
+				return int(_puzzle().get("progress", 0)) > progress or bool(_puzzle().get("done", false)), 8.0)
+		else:
+			await get_tree().create_timer(0.1).timeout
+	_check("puzzle entre fases resolvido cooperativamente",
+		bool(_puzzle().get("done", false)),
+		"meus toques=%d" % _puzzle_presses)
+	_check("bônus de 500 pts da sala p/ próxima partida",
+		await _wait_until(func() -> bool:
+			return int(_snap().get("pending_bonus", 0)) == 500, 8.0))
+	# Anfitrião avança p/ a fase 2; todos veem a nova partida.
+	if _role == "p1":
+		await get_tree().create_timer(0.5).timeout
+		NetSession.current.send_intent(ForestArena.Intent.NEXT_STAGE, 0.0)
+	var advanced: bool = await _wait_until(func() -> bool:
+		return int(_snap().get("stage_index", -1)) == 1 and _phase() == ForestArena.Phase.PLAYING and _has_ghost(), 20.0)
+	_check("anfitrião avançou p/ a fase 2 (cogumelo)", advanced,
+		"stage=%d" % int(_snap().get("stage_index", -1)))
+	if _is_my_turn() and _has_ghost():
+		await _assisted_drop()
+	_check("nova partida jogável após avançar",
+		await _wait_until(func() -> bool: return _dropped_total() >= 1, 20.0))
+	await _wait_settled(15.0)
+	_finish(_all_checks_ok())
+
+
+
+## Entra no lobby e espera a sala encher (apoio p/ screenshot do lobby).
+func _run_lobby_wait() -> void:
+	if not await _enter_lobby():
+		return
+	_check("lobby encheu", await _wait_until(
+		func() -> bool: return _players_connected() >= _players_expected, 60.0),
+		"conectados=%d" % _players_connected())
+	await get_tree().create_timer(25.0).timeout
+	_finish(_all_checks_ok())
 
 # -------------------------------------------------------------- ações
 
-func _join_room() -> bool:
-	if _role == "host":
-		NetSession.current.connect_client(_url, "create")
+## Entra na sala e fica no lobby (quad controla o início manualmente).
+func _enter_lobby() -> bool:
+	if _role in ["host", "p1"] and _scenario != "quick":
+		NetSession.current.connect_client(_url, "create", "",
+			_player_name, _mage_id, _stage_index)
+	elif _scenario == "quick":
+		NetSession.current.connect_client(_url, "quick", "",
+			_player_name, _mage_id, _stage_index)
 	else:
 		if _code.is_empty() and not _code_file.is_empty():
 			var got_code: bool = await _wait_until(func() -> bool:
@@ -268,16 +677,17 @@ func _join_room() -> bool:
 			if not got_code:
 				_finish(false)
 				return false
-		NetSession.current.connect_client(_url, "join", _code)
+		NetSession.current.connect_client(_url, "join", _code,
+			_player_name, _mage_id, _stage_index)
 	var ok: bool = await _wait_until(
 		func() -> bool: return _room_ready_flag or not _failed_message.is_empty(), 15.0)
 	ok = ok and _room_ready_flag
-	_check("entrou na sala", ok, "código=%s slot=%d erro=%s" % [
+	_check("entrou na sala (lobby)", ok, "código=%s slot=%d erro=%s" % [
 		NetSession.current.room_code, NetSession.current.my_slot, _failed_message])
 	if not ok:
 		_finish(false)
 		return false
-	if _role == "host" and not _code_file.is_empty():
+	if _role in ["host", "p1"] and not _code_file.is_empty():
 		var file := FileAccess.open(_code_file, FileAccess.WRITE)
 		file.store_string(NetSession.current.room_code)
 		file.close()
@@ -285,10 +695,37 @@ func _join_room() -> bool:
 		var joined := FileAccess.open(_joined_file, FileAccess.WRITE)
 		joined.store_string("joined")
 		joined.close()
+	await _wait_until(func() -> bool:
+		return not NetSession.current.last_snapshot.is_empty(), 10.0)
+	return true
+
+
+## Anfitrião inicia quando a sala enche; todos entram na arena.
+func _enter_arena() -> bool:
+	if NetSession.current.is_host() \
+			and str(_snap().get("room_state", "")) != "playing":
+		var full: bool = await _wait_until(func() -> bool:
+			return _players_connected() >= _players_expected, 40.0)
+		_check("sala cheia p/ iniciar (%d)" % _players_expected, full,
+			"conectados=%d" % _players_connected())
+		await get_tree().create_timer(0.4).timeout
+		NetSession.current.send_intent(ForestArena.Intent.START_MATCH, 0.0)
+	var playing: bool = await _wait_until(func() -> bool:
+		return str(_snap().get("room_state", "")) == "playing", 40.0)
+	_check("partida iniciada pelo anfitrião", playing)
+	if not playing:
+		_finish(false)
+		return false
 	_arena = ForestArena.new()
 	add_child(_arena)
-	await _wait_until(func() -> bool: return not NetSession.current.last_snapshot.is_empty(), 10.0)
+	await _wait_until(func() -> bool: return _has_ghost(), 10.0)
 	return true
+
+
+func _join_room() -> bool:
+	if not await _enter_lobby():
+		return false
+	return await _enter_arena()
 
 
 func _invalid_intents_test() -> void:
@@ -313,12 +750,16 @@ func _invalid_intents_test() -> void:
 
 
 func _freeze_out_of_rule_test() -> void:
-	# Jogador da vez não congela quando os dois estão conectados.
+	await _ability_on_turn_rejected_test()
+
+
+func _ability_on_turn_rejected_test() -> void:
+	# Jogador da vez não usa habilidade com parceiros conectados.
 	var rejected_before: int = _rejected.size()
-	NetSession.current.send_intent(ForestArena.Intent.FREEZE, 0.0)
+	NetSession.current.send_ability(_mage_id)
 	var got: bool = await _wait_until(
 		func() -> bool: return _rejected.size() > rejected_before, 8.0)
-	_check("congelar do jogador da vez recusado", got)
+	_check("habilidade do jogador da vez recusada", got)
 
 
 func _rotate_and_drop(offset: float) -> void:
@@ -337,16 +778,66 @@ func _drop_at(offset: float) -> void:
 	NetSession.current.send_intent(ForestArena.Intent.MOVE_TO, center + offset)
 	await get_tree().create_timer(0.15).timeout
 	NetSession.current.send_intent(ForestArena.Intent.DROP, 0.0)
+	_my_drops += 1
+
+
+## Drop assistido do roteiro: mira no topo atual da estrutura (como um
+## jogador cuidadoso), espera a confirmação do servidor.
+func _assisted_drop(at_center: bool = false) -> void:
+	var center: float = float(_snap().get("center_x", 640.0))
+	var target_x: float = center
+	var best_y: float = INF
+	if not at_center:
+		for piece: Dictionary in _snap().get("pieces", []):
+			if float(piece["y"]) < best_y:
+				best_y = float(piece["y"])
+				target_x = float(piece["x"])
+	target_x = clampf(target_x, center - 170.0, center + 170.0)
+	var before: int = _dropped_total()
+	NetSession.current.send_intent(ForestArena.Intent.MOVE_TO, target_x)
+	await get_tree().create_timer(0.18).timeout
+	NetSession.current.send_intent(ForestArena.Intent.DROP, 0.0)
+	var ok: bool = await _wait_until(
+		func() -> bool: return _dropped_total() > before, 10.0)
+	if ok:
+		_my_drops += 1
+	else:
+		_check("drop assistido confirmado", false, "antes=%d" % before)
+
+
+func _wait_calm(max_sec: float) -> void:
+	var started: int = Time.get_ticks_msec()
+	while float(Time.get_ticks_msec() - started) / 1000.0 < max_sec:
+		if _pieces_count() == 0 or _max_piece_speed() < 45.0:
+			return
+		await get_tree().create_timer(0.1).timeout
 
 
 func _freeze_when_allowed() -> bool:
-	for attempt: int in 2:
-		NetSession.current.send_intent(ForestArena.Intent.FREEZE, 0.0)
-		var ok: bool = await _wait_until(
-			func() -> bool: return _frozen_any() or _freeze_cooldown() > 0.0, 3.0)
-		if ok:
-			return true
-		await get_tree().create_timer(0.5).timeout
+	return await _cast_own_ability_when_allowed(6.0)
+
+
+## Conjura a própria habilidade quando a regra permite (fora da vez ou
+## sozinho), esperando a vez passar se for preciso.
+func _cast_own_ability_when_allowed(timeout_sec: float) -> bool:
+	var started: int = Time.get_ticks_msec()
+	while float(Time.get_ticks_msec() - started) / 1000.0 < timeout_sec:
+		if _phase() != ForestArena.Phase.PLAYING:
+			return false
+		var alone: bool = _players_connected() < 2
+		if not alone and _is_my_turn() and _has_ghost():
+			# Passa a vez soltando uma peça; depois conjura fora da vez.
+			await _assisted_drop()
+			continue
+		if (alone or not _is_my_turn()) \
+				and _cooldown_of(NetSession.current.my_slot) <= 0.0 \
+				and _pieces_count() > 0:
+			NetSession.current.send_ability(_mage_id)
+			var ok: bool = await _wait_until(func() -> bool:
+				return _cooldown_of(NetSession.current.my_slot) > 0.0, 3.0)
+			if ok:
+				return true
+		await get_tree().create_timer(0.15).timeout
 	return false
 
 
@@ -354,6 +845,14 @@ func _freeze_when_allowed() -> bool:
 
 func _snap() -> Dictionary:
 	return NetSession.current.last_snapshot
+
+
+func _puzzle() -> Dictionary:
+	return _snap().get("puzzle", {})
+
+
+func _phase() -> int:
+	return int(_snap().get("phase", ForestArena.Phase.PLAYING))
 
 
 func _turn() -> int:
@@ -384,6 +883,45 @@ func _players_connected() -> int:
 	return count
 
 
+func _players_occupied() -> int:
+	var count: int = 0
+	for player: Dictionary in _snap().get("players", []):
+		if bool(player.get("occupied", false)):
+			count += 1
+	return count
+
+
+func _player_mages() -> Array[String]:
+	var mages: Array[String] = []
+	for player: Dictionary in _snap().get("players", []):
+		if bool(player.get("occupied", false)):
+			mages.append(str(player.get("mage_id", "")))
+	return mages
+
+
+func _distinct_mages() -> int:
+	var seen: Dictionary = {}
+	for mage_id: String in _player_mages():
+		seen[mage_id] = true
+	return seen.size()
+
+
+func _player_names() -> Array[String]:
+	var names: Array[String] = []
+	for player: Dictionary in _snap().get("players", []):
+		if bool(player.get("occupied", false)) \
+				and not str(player.get("name", "")).is_empty():
+			names.append(str(player["name"]))
+	return names
+
+
+func _cooldown_of(slot: int) -> float:
+	for player: Dictionary in _snap().get("players", []):
+		if int(player.get("slot", -1)) == slot:
+			return float(player.get("cooldown", 0.0))
+	return 0.0
+
+
 func _frozen_any() -> bool:
 	for piece: Dictionary in _snap().get("pieces", []):
 		if bool(piece.get("frozen", false)):
@@ -391,8 +929,20 @@ func _frozen_any() -> bool:
 	return false
 
 
-func _freeze_cooldown() -> float:
-	return float(_snap().get("freeze_cooldown", 0.0))
+func _rooted_count() -> int:
+	var count: int = 0
+	for piece: Dictionary in _snap().get("pieces", []):
+		if bool(piece.get("rooted", false)):
+			count += 1
+	return count
+
+
+func _cast_mages_seen() -> int:
+	var seen: Dictionary = {}
+	for event: Dictionary in _events_seen:
+		if str(event.get("kind", "")) == "cast":
+			seen[str(event.get("mage_id", ""))] = true
+	return seen.size()
 
 
 func _max_piece_speed() -> float:
@@ -418,7 +968,6 @@ func _wait_settled(max_sec: float) -> void:
 			stable_since = 0
 		await get_tree().process_frame
 	_settle_wait_sec = float(Time.get_ticks_msec() - started) / 1000.0
-	# Dá tempo p/ a interpolação das réplicas alcançar o snapshot final.
 	await get_tree().create_timer(0.6).timeout
 	print("[BOT %s] assentamento: settled=%s espera=%.1fs vel_max=%.1f" % [
 		_role, str(_settled), _settle_wait_sec, _max_piece_speed()])
@@ -456,12 +1005,20 @@ func _finish(success: bool) -> void:
 	var result: Dictionary = {
 		"role": _role, "scenario": _scenario, "success": success,
 		"code": NetSession.current.room_code, "slot": NetSession.current.my_slot,
+		"name": _player_name, "mage_id": _mage_id,
+		"stage_index": int(_snap().get("stage_index", -1)),
+		"players": _snap().get("players", []),
 		"checks": _checks, "rejected": _rejected,
 		"stats": NetSession.current.client_stats(),
 		"replicas": _arena.replica_positions() if _arena != null else {},
 		"snapshot_pieces": snapshot_pieces,
 		"dropped_total": _dropped_total(), "lost": int(_snap().get("lost", 0)),
-		"phase": int(_snap().get("phase", -1)),
+		"phase": _phase(), "turn_order": _turn_order,
+		"events": _events_seen, "puzzle_presses": _puzzle_presses,
+		"max_height_ratio": _max_height_ratio, "wind_max_abs": _wind_max_abs,
+		"score_total": int(_snap().get("score_total", 0)),
+		"pending_bonus": int(_snap().get("pending_bonus", 0)),
+		"puzzle": _puzzle(),
 		"settled": _settled, "settle_wait_sec": _settle_wait_sec,
 		"max_piece_speed": _max_piece_speed(),
 		"duration_sec": float(Time.get_ticks_msec() - _started_msec) / 1000.0,

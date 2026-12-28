@@ -21,6 +21,7 @@ static var muted: bool = false
 static var music_volume: float = 0.8
 static var sfx_volume: float = 0.9
 static var ui_volume: float = 0.7
+static var player_name: String = ""
 
 
 static func settings_path() -> String:
@@ -45,6 +46,7 @@ static func load_settings() -> void:
 			"audio", "volume_efeitos", 0.9)), 0.0, 1.0)
 		ui_volume = clampf(float(cfg.get_value(
 			"audio", "volume_ui", 0.7)), 0.0, 1.0)
+		player_name = str(cfg.get_value("jogador", "nome", "")).substr(0, 16)
 
 
 static func save_settings() -> void:
@@ -56,6 +58,7 @@ static func save_settings() -> void:
 	cfg.set_value("audio", "volume_musica", music_volume)
 	cfg.set_value("audio", "volume_efeitos", sfx_volume)
 	cfg.set_value("audio", "volume_ui", ui_volume)
+	cfg.set_value("jogador", "nome", player_name)
 	cfg.save(settings_path())
 
 
@@ -104,6 +107,12 @@ static func set_volumes(music: float, sfx: float, ui: float) -> void:
 	AudioDirector.apply_settings()
 
 
+static func set_player_name(value: String) -> void:
+	load_settings()
+	player_name = value.strip_edges().substr(0, 16)
+	save_settings()
+
+
 static func quality_label() -> String:
 	load_settings()
 	return "Alta" if quality == Quality.HIGH else "Baixa"
@@ -120,4 +129,5 @@ static func use_path_for_test(path: String) -> void:
 	music_volume = 0.8
 	sfx_volume = 0.9
 	ui_volume = 0.7
+	player_name = ""
 	load_settings()

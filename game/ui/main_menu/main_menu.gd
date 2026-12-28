@@ -1,11 +1,12 @@
 extends Control
-## Menu principal (Etapa B): loop completo do MVP solo — jogar/continuar,
+## Menu principal: loop completo do MVP solo (Etapa B) — jogar/continuar,
 ## mapa da floresta com progressão, seleção funcional dos 4 magos,
-## configurações (qualidade/FPS/efeitos/áudio), créditos e multiplayer
-## cooperativo de 2 jogadores (Fase 2). Mesma linguagem v4 do HUD.
+## configurações (qualidade/FPS/efeitos/áudio), créditos — e o
+## multiplayer cooperativo até 4 (Etapa C, GDD §15): nome/mago/fase,
+## entrada rápida e lobby da sala. Mesma linguagem v4 do HUD.
 ## Com `-- --server --port=8910` este menu vira o servidor headless.
 
-const GAME_VERSION: String = "0.4.0-fase3-etapa-b"
+const GAME_VERSION: String = "0.5.0-fase3-mvp"
 const TARGET_GODOT_VERSION: String = "4.7.2-stable"
 const ARENA_SCENE: String = "res://stages/forest_arena/forest_arena.tscn"
 
@@ -14,9 +15,22 @@ var _backdrop_mage: MageActor
 var _continue_label: Label
 var _server_field: LineEdit
 var _code_field: LineEdit
+var _name_field: LineEdit
 var _net_status_label: Label
 var _create_button: Button
 var _join_button: Button
+var _quick_button: Button
+var _net_mage_id: String = "gelo"
+var _net_stage_index: int = 0
+var _net_mage_buttons: Dictionary = {}
+var _net_stage_buttons: Array[Button] = []
+var _lobby_title: Label
+var _lobby_players_label: Label
+var _lobby_hint_label: Label
+var _lobby_mage_buttons: Dictionary = {}
+var _lobby_stage_buttons: Array[Button] = []
+var _lobby_start_button: Button
+var _going_to_arena: bool = false
 var _quality_button: Button
 var _fps_button: Button
 var _effects_button: Button
@@ -29,9 +43,9 @@ var _fps_counter: FpsCounter
 
 func _ready() -> void:
 	if NetSession.current.server_requested:
-		if NetSession.current.start_server(NetSession.current.server_port):
-			get_tree().change_scene_to_file.call_deferred(ARENA_SCENE)
-		else:
+		# Servidor headless: as salas criam suas arenas isoladas no
+		# NetSession; o menu não é exibido nem simulado.
+		if not NetSession.current.start_server(NetSession.current.server_port):
 			get_tree().quit(1)
 		return
 	# A cena .tscn antiga só traz o esqueleto; o menu monta as telas aqui.
@@ -41,9 +55,12 @@ func _ready() -> void:
 	_build_version_label()
 	_fps_counter = FpsCounter.new()
 	add_child(_fps_counter)
+	_net_mage_id = SaveGame.selected_mage()
 	NetSession.current.status_changed.connect(_on_net_status_changed)
 	NetSession.current.room_ready.connect(_on_room_ready)
 	NetSession.current.connection_failed.connect(_on_connection_failed)
+	NetSession.current.snapshot_received.connect(_on_net_snapshot)
+	NetSession.current.intent_rejected.connect(_on_net_rejected)
 	var requested: String = GameSession.requested_menu_screen
 	GameSession.requested_menu_screen = ""
 	match requested:
@@ -53,8 +70,17 @@ func _ready() -> void:
 			show_mage_selection()
 		"settings":
 			show_settings()
+		"lobby":
+			if NetSession.current.my_slot >= 0:
+				show_lobby()
+			else:
+				show_multiplayer()
 		_:
-			show_main()
+			if NetSession.current.my_slot >= 0 \
+					and NetSession.current.room_state == "lobby":
+				show_lobby()
+			else:
+				show_main()
 	print("[Coroa em Ruínas] Menu carregado. Versão ", GAME_VERSION)
 
 
@@ -99,7 +125,13 @@ func show_credits() -> void:
 
 
 func show_multiplayer() -> void:
+	_refresh_net_choices()
 	_show_screen("multiplayer")
+
+
+func show_lobby() -> void:
+	_refresh_lobby()
+	_show_screen("lobby")
 
 
 func _show_screen(screen_name: String) -> void:
@@ -125,6 +157,7 @@ func _build_screens() -> void:
 	_screens["settings"] = _build_settings_screen()
 	_screens["credits"] = _build_credits_screen()
 	_screens["multiplayer"] = _build_multiplayer_screen()
+	_screens["lobby"] = _build_lobby_screen()
 	for key: String in _screens.keys():
 		stack.add_child(_screens[key])
 
@@ -172,7 +205,7 @@ func _build_main_screen() -> VBoxContainer:
 	var mages := _make_button("✦ Escolher mago", MedievalUI.WOOD, 26)
 	mages.pressed.connect(show_mage_selection)
 	grid.add_child(mages)
-	var multiplayer := _make_button("👥 Multiplayer (2)", MedievalUI.ICE, 26)
+	var multiplayer := _make_button("👥 Multiplayer (até 4)", MedievalUI.ICE, 26)
 	multiplayer.pressed.connect(show_multiplayer)
 	grid.add_child(multiplayer)
 	var settings := _make_button("⚙ Configurações", MedievalUI.WOOD, 26)
@@ -515,40 +548,210 @@ func _build_credits_screen() -> VBoxContainer:
 
 func _build_multiplayer_screen() -> VBoxContainer:
 	var box := _screen_box()
-	box.add_child(_screen_title("Multiplayer cooperativo"))
+	box.add_child(_screen_title("Multiplayer cooperativo — até 4"))
 	var subtitle := Label.new()
-	subtitle.text = "2 jogadores, mesma estrutura, turnos alternados por peça.\nO parceiro fora da vez usa a habilidade. Servidor local/LAN (WebSocket)."
+	subtitle.text = "Mesma estrutura, turnos em rotação por peça; fora da vez, use a habilidade do seu mago.\nServidor local/LAN (WebSocket). Repetir mago é permitido; o anfitrião escolhe a fase."
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	MedievalUI.style_label(subtitle, 20, Color(0.36, 0.20, 0.38))
+	MedievalUI.style_label(subtitle, 19, Color(0.36, 0.20, 0.38))
 	box.add_child(subtitle)
 	var fields := HBoxContainer.new()
 	fields.alignment = BoxContainer.ALIGNMENT_CENTER
 	fields.add_theme_constant_override("separation", 10)
 	box.add_child(fields)
-	_server_field = _make_field("ws://127.0.0.1:8910", "Endereço do servidor", 360)
+	GameSettings.load_settings()
+	_name_field = _make_field(
+		GameSettings.player_name if not GameSettings.player_name.is_empty()
+		else "Jogador", "Seu nome", 240)
+	_name_field.max_length = 16
+	fields.add_child(_name_field)
+	_server_field = _make_field("ws://127.0.0.1:8910", "Endereço do servidor", 330)
 	fields.add_child(_server_field)
-	_code_field = _make_field("", "Código da sala", 220)
+	_code_field = _make_field("", "Código da sala", 200)
 	_code_field.max_length = 8
 	fields.add_child(_code_field)
+	box.add_child(_choice_label("Seu mago:"))
+	box.add_child(_mage_choice_row(_net_mage_buttons, false))
+	box.add_child(_choice_label("Fase da sala (vale ao criar; o anfitrião pode trocar no lobby):"))
+	box.add_child(_stage_choice_row(_net_stage_buttons, false))
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 12)
 	box.add_child(buttons)
-	_create_button = _make_button("✦ Criar sala", MedievalUI.ICE, 25)
+	_create_button = _make_button("✦ Criar sala", MedievalUI.ICE, 24)
+	_create_button.custom_minimum_size = Vector2(270, 58)
 	_create_button.pressed.connect(_on_create_pressed)
 	buttons.add_child(_create_button)
-	_join_button = _make_button("➜ Entrar com código", MedievalUI.WOOD, 25)
+	_join_button = _make_button("➜ Entrar com código", MedievalUI.WOOD, 24)
+	_join_button.custom_minimum_size = Vector2(320, 58)
 	_join_button.pressed.connect(_on_join_pressed)
 	buttons.add_child(_join_button)
+	_quick_button = _make_button("⚡ Entrada rápida", MedievalUI.NATURE, 24)
+	_quick_button.custom_minimum_size = Vector2(290, 58)
+	_quick_button.pressed.connect(_on_quick_pressed)
+	buttons.add_child(_quick_button)
 	_net_status_label = Label.new()
 	_net_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_net_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_net_status_label.custom_minimum_size = Vector2(860, 64)
-	MedievalUI.style_label(_net_status_label, 20, MedievalUI.INK.lightened(0.1))
-	_net_status_label.text = "Na mesma rede: servidor no PC (ws://IP-do-PC:8910) e página por HTTP local."
+	_net_status_label.custom_minimum_size = Vector2(920, 52)
+	MedievalUI.style_label(_net_status_label, 19, MedievalUI.INK.lightened(0.1))
+	_net_status_label.text = "Na mesma rede: servidor no PC (ws://IP-do-PC:8910) e página por HTTP local. Caiu? Entre de novo com o mesmo código e o mesmo nome."
 	box.add_child(_net_status_label)
 	box.add_child(_back_button())
 	return box
+
+
+func _choice_label(text: String) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	MedievalUI.style_label(label, 19, MedievalUI.INK)
+	return label
+
+
+func _mage_choice_row(registry: Dictionary, in_lobby: bool) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	for mage: MageDefinition in MageCatalog.all():
+		var button := Button.new()
+		button.text = "%s %s" % [mage.ability_icon, mage.element_label]
+		button.custom_minimum_size = Vector2(196, 54)
+		var mage_id: String = str(mage.id)
+		button.pressed.connect(func() -> void:
+			AudioDirector.play_ui_click()
+			_net_mage_id = mage_id
+			if in_lobby:
+				NetSession.current.send_set_mage(mage_id)
+			_refresh_net_choices()
+			_refresh_lobby())
+		row.add_child(button)
+		registry[mage_id] = button
+	return row
+
+
+func _stage_choice_row(registry: Array[Button], in_lobby: bool) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	for i: int in StageCatalog.count():
+		var stage: StageDefinition = StageCatalog.get_stage(i)
+		var button := Button.new()
+		button.text = stage.display_name
+		button.custom_minimum_size = Vector2(300, 54)
+		var stage_index: int = i
+		button.pressed.connect(func() -> void:
+			AudioDirector.play_ui_click()
+			_net_stage_index = stage_index
+			if in_lobby:
+				NetSession.current.send_intent(
+					ForestArena.Intent.SET_STAGE, float(stage_index))
+			_refresh_net_choices()
+			_refresh_lobby())
+		row.add_child(button)
+		registry.append(button)
+	return row
+
+
+func _refresh_choice_buttons(mage_buttons: Dictionary,
+		stage_buttons: Array[Button], stage_enabled: bool) -> void:
+	for mage_id: String in mage_buttons.keys():
+		var button: Button = mage_buttons[mage_id]
+		var def: MageDefinition = MageCatalog.get_mage(mage_id)
+		var selected: bool = mage_id == _net_mage_id
+		button.text = "%s %s %s" % ["★" if selected else "·",
+			def.ability_icon, def.element_label]
+		MedievalUI.style_button(button,
+			def.color if selected else MedievalUI.WOOD, 21)
+	for i: int in stage_buttons.size():
+		var button: Button = stage_buttons[i]
+		var selected: bool = i == _net_stage_index
+		button.disabled = not stage_enabled
+		MedievalUI.style_button(button,
+			MedievalUI.NATURE if selected else MedievalUI.WOOD, 19)
+
+
+func _refresh_net_choices() -> void:
+	_refresh_choice_buttons(_net_mage_buttons, _net_stage_buttons, true)
+
+
+func _build_lobby_screen() -> VBoxContainer:
+	var box := _screen_box()
+	_lobby_title = _screen_title("Sala")
+	box.add_child(_lobby_title)
+	_lobby_players_label = Label.new()
+	_lobby_players_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lobby_players_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lobby_players_label.custom_minimum_size = Vector2(920, 132)
+	MedievalUI.style_label(_lobby_players_label, 23, MedievalUI.INK)
+	box.add_child(_lobby_players_label)
+	box.add_child(_choice_label("Seu mago (pode repetir; cooldown é individual):"))
+	box.add_child(_mage_choice_row(_lobby_mage_buttons, true))
+	box.add_child(_choice_label("Fase da sala (só o anfitrião troca):"))
+	box.add_child(_stage_choice_row(_lobby_stage_buttons, true))
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 12)
+	box.add_child(buttons)
+	_lobby_start_button = _make_button("▶ Começar partida", MedievalUI.NATURE, 26)
+	_lobby_start_button.custom_minimum_size = Vector2(360, 60)
+	_lobby_start_button.pressed.connect(func() -> void:
+		NetSession.current.send_intent(ForestArena.Intent.START_MATCH, 0.0))
+	buttons.add_child(_lobby_start_button)
+	var leave := _make_button("Sair da sala", MedievalUI.WOOD, 24)
+	leave.custom_minimum_size = Vector2(260, 60)
+	leave.pressed.connect(_on_leave_room_pressed)
+	buttons.add_child(leave)
+	_lobby_hint_label = Label.new()
+	_lobby_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lobby_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_lobby_hint_label.custom_minimum_size = Vector2(920, 48)
+	MedievalUI.style_label(_lobby_hint_label, 19, MedievalUI.INK.lightened(0.1))
+	box.add_child(_lobby_hint_label)
+	return box
+
+
+func _refresh_lobby() -> void:
+	if _lobby_title == null:
+		return
+	var snap: Dictionary = NetSession.current.last_snapshot
+	var stage_index: int = int(snap.get("stage_index", _net_stage_index))
+	_net_stage_index = stage_index
+	var stage: StageDefinition = StageCatalog.get_stage(stage_index)
+	_lobby_title.text = "Sala %s — lobby" % NetSession.current.room_code
+	var lines: Array[String] = []
+	var connected: int = 0
+	for player: Dictionary in snap.get("players", []):
+		if not bool(player.get("occupied", false)):
+			lines.append("J%d · — vaga aberta —" % (int(player.get("slot", 0)) + 1))
+			continue
+		var def: MageDefinition = MageCatalog.get_mage(
+			str(player.get("mage_id", "gelo")))
+		var is_connected: bool = bool(player.get("connected", false))
+		if is_connected:
+			connected += 1
+		lines.append("J%d · %s %s (%s)%s%s%s" % [
+			int(player.get("slot", 0)) + 1, def.ability_icon,
+			str(player.get("name", "")), def.display_name,
+			" 👑 anfitrião" if bool(player.get("host", false)) else "",
+			" · você" if int(player.get("slot", -1)) == NetSession.current.my_slot else "",
+			"" if is_connected else " · ● desconectado (slot reservado)"])
+	_lobby_players_label.text = "\n".join(lines)
+	var am_host: bool = NetSession.current.is_host()
+	_lobby_start_button.disabled = not am_host
+	_lobby_start_button.text = "▶ Começar partida (%d/4)" % connected \
+		if am_host else "Aguardando o anfitrião começar…"
+	_lobby_hint_label.text = "Fase: %s. Passe o código %s para até 3 amigos entrarem (mesmo servidor). %s" % [
+		stage.display_name, NetSession.current.room_code,
+		"Você é o anfitrião: escolha a fase e comece quando quiser." \
+			if am_host else "O anfitrião escolhe a fase e começa a partida."]
+	_refresh_choice_buttons(_lobby_mage_buttons, _lobby_stage_buttons, am_host)
+
+
+func _on_leave_room_pressed() -> void:
+	NetSession.current.leave_room()
+	NetSession.current.mode = NetSession.Mode.SOLO
+	_set_net_buttons_enabled(true)
+	show_multiplayer()
 
 
 func _make_field(text: String, placeholder: String, width: float) -> LineEdit:
@@ -577,20 +780,35 @@ func _make_field(text: String, placeholder: String, width: float) -> LineEdit:
 func _set_net_buttons_enabled(enabled: bool) -> void:
 	_create_button.disabled = not enabled
 	_join_button.disabled = not enabled
+	_quick_button.disabled = not enabled
+
+
+func _net_player_name() -> String:
+	var player_name: String = _name_field.text.strip_edges()
+	GameSettings.set_player_name(player_name)
+	return player_name
 
 
 func _on_create_pressed() -> void:
 	_set_net_buttons_enabled(false)
-	NetSession.current.connect_client(_server_field.text, "create")
+	NetSession.current.connect_client(_server_field.text, "create", "",
+		_net_player_name(), _net_mage_id, _net_stage_index)
 
 
 func _on_join_pressed() -> void:
 	var code: String = _code_field.text.strip_edges().to_upper()
 	if code.is_empty():
-		_net_status_label.text = "Digite o código da sala que o outro jogador criou."
+		_net_status_label.text = "Digite o código da sala que o anfitrião criou."
 		return
 	_set_net_buttons_enabled(false)
-	NetSession.current.connect_client(_server_field.text, "join", code)
+	NetSession.current.connect_client(_server_field.text, "join", code,
+		_net_player_name(), _net_mage_id, _net_stage_index)
+
+
+func _on_quick_pressed() -> void:
+	_set_net_buttons_enabled(false)
+	NetSession.current.connect_client(_server_field.text, "quick", "",
+		_net_player_name(), _net_mage_id, _net_stage_index)
 
 
 func _on_net_status_changed(text: String) -> void:
@@ -599,12 +817,40 @@ func _on_net_status_changed(text: String) -> void:
 
 
 func _on_room_ready() -> void:
+	_net_mage_id = NetSession.current.my_mage_id
+	if NetSession.current.room_state == "playing":
+		_go_to_arena()
+	else:
+		show_lobby()
+
+
+func _on_net_snapshot(snapshot: Dictionary) -> void:
+	if str(snapshot.get("room_state", "")) == "playing" \
+			and NetSession.current.my_slot >= 0:
+		_go_to_arena()
+	elif _screens.has("lobby") and (_screens["lobby"] as Control).visible:
+		_refresh_lobby()
+
+
+func _go_to_arena() -> void:
+	if _going_to_arena:
+		return
+	_going_to_arena = true
 	get_tree().change_scene_to_file(ARENA_SCENE)
+
+
+func _on_net_rejected(intent_name: String, reason: String) -> void:
+	if _screens.has("lobby") and (_screens["lobby"] as Control).visible:
+		_lobby_hint_label.text = "⚠ " + reason
+	elif is_instance_valid(_net_status_label):
+		_net_status_label.text = "⚠ " + reason
 
 
 func _on_connection_failed(message: String) -> void:
 	_net_status_label.text = "⚠ " + message
 	_set_net_buttons_enabled(true)
+	if _screens.has("lobby") and (_screens["lobby"] as Control).visible:
+		show_multiplayer()
 
 
 # -------------------------------------------------------------- utilidades

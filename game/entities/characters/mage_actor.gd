@@ -56,7 +56,7 @@ func play_cast() -> void:
 func staff_tip() -> Vector2:
 	var tip: Vector2 = definition.cast_tip if definition != null \
 		else Vector2(12, -228)
-	return global_position + tip * scale.x
+	return global_position + Vector2(tip.x * scale.x, tip.y * scale.y)
 
 
 func _process(delta: float) -> void:

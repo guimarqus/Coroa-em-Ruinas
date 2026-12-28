@@ -6,12 +6,16 @@ extends Node2D
 ## snapshots; CLIENT não simula física — envia intenções ao servidor e
 ## exibe réplicas interpoladas (multiplayer/net_session.gd, ADR-0006).
 ## Etapa B (MVP solo): 3 fases (StageDefinition), 4 magos com habilidade
-## via intenção genérica com id do mago (o servidor da Etapa C validará
-## o mesmo formato), puzzle durante a fase, pontuação, save e áudio.
-## Multiplayer segue o da Fase 2: fase 1, Mago do Gelo, 2 jogadores.
+## via intenção genérica com id do mago, puzzle durante a fase,
+## pontuação, save e áudio.
+## Etapa C (MVP multiplayer até 4, GDD §15): a mesma simulação roda no
+## servidor por sala (fase escolhida pelo anfitrião), com cooldown de
+## habilidade individual por jogador, eventos de magia replicados,
+## puzzle coletivo sem pausa e resultado/pontuação compartilhados.
 
 enum Intent { MOVE_TO, MOVE_BY, ROTATE, DROP, FREEZE, RESTART, MENU,
-	ABILITY, PUZZLE }
+	ABILITY, PUZZLE, START_MATCH, SET_STAGE, NEXT_STAGE, TO_LOBBY,
+	PUZZLE_RUNE, SET_MAGE }
 enum Phase { PLAYING, WON, LOST }
 enum Mode { SOLO, SERVER, CLIENT }
 
@@ -49,7 +53,10 @@ var _mage: MageActor
 var _hud: Hud
 var _pieces_root: Node2D
 var _puzzle_panel: RunePuzzlePanel
-var _roots_line: Line2D
+var _roots_lines: Array[Line2D] = []
+var _mage_actors: Dictionary = {}  # slot -> MageActor (só CLIENT)
+var _mage_labels: Dictionary = {}  # slot -> Label (só CLIENT)
+var _mage_actors_key: String = ""
 
 var _phase: Phase = Phase.PLAYING
 var _queue_index: int = 0
@@ -65,12 +72,25 @@ var _last_dropped: Piece
 var _last_drop_elapsed: float = -100.0
 var _stable_timer: float = 0.0
 var _settled_timer: float = 0.0
-var _ability_cooldown: float = 0.0
+var _ability_cooldown: float = 0.0  # espelho solo (slot 0)
+var _cooldowns: Dictionary = {}  # slot -> segundos restantes (Etapa C)
+var _frozen: Dictionary = {}  # Piece -> segundos restantes
 var _frozen_piece: Piece
 var _freeze_timer: float = 0.0
 var _roots_joint: PinJoint2D
 var _roots_pieces: Array[Piece] = []
 var _roots_timer: float = 0.0
+var _roots_sets: Array[Dictionary] = []  # {joint, pieces, timer}
+var _cast_events: Array[Dictionary] = []
+var _cast_event_seq: int = 0
+var _last_event_seq_seen: int = -1  # CLIENT: eventos já reproduzidos
+var _cast_from: Vector2 = Vector2.ZERO
+var _cast_color: Color = Color(0.45, 0.80, 0.98)
+var _net_puzzle: Dictionary = {}
+var _room_pending_bonus: int = 0  # bônus entre fases da sala (servidor)
+var _leaving_to_lobby: bool = false
+var _local_message: String = ""
+var _local_message_until_msec: int = 0
 var _message: String = ""
 var _cast_beam_timer: float = 0.0
 var _cast_target: Vector2 = Vector2.ZERO
@@ -133,16 +153,18 @@ func _ready() -> void:
 			_center_x - stage.base_width * 0.5 - 84.0, _base_top_y + 16.0)
 		_mage.z_index = 5
 		add_child(_mage)
-		_roots_line = Line2D.new()
-		_roots_line.width = 7.0
-		_roots_line.default_color = Color(0.24, 0.50, 0.24, 0.9)
-		_roots_line.joint_mode = Line2D.LINE_JOINT_ROUND
-		_roots_line.begin_cap_mode = Line2D.LINE_CAP_ROUND
-		_roots_line.end_cap_mode = Line2D.LINE_CAP_ROUND
-		_roots_line.antialiased = true
-		_roots_line.z_index = 6
-		_roots_line.visible = false
-		add_child(_roots_line)
+		for i: int in 4:
+			var line := Line2D.new()
+			line.width = 7.0
+			line.default_color = Color(0.24, 0.50, 0.24, 0.9)
+			line.joint_mode = Line2D.LINE_JOINT_ROUND
+			line.begin_cap_mode = Line2D.LINE_CAP_ROUND
+			line.end_cap_mode = Line2D.LINE_CAP_ROUND
+			line.antialiased = true
+			line.z_index = 6
+			line.visible = false
+			add_child(line)
+			_roots_lines.append(line)
 	_pieces_root = Node2D.new()
 	add_child(_pieces_root)
 	if mode != Mode.SERVER:
@@ -150,6 +172,7 @@ func _ready() -> void:
 		_hud = Hud.new()
 		_hud.intent_requested.connect(apply_intent)
 		_hud.result_action.connect(_on_result_action)
+		_hud.rune_pressed.connect(_on_net_rune_pressed)
 		add_child(_hud)
 		_puzzle_panel = RunePuzzlePanel.new()
 		_puzzle_panel.solved.connect(_on_puzzle_solved)
@@ -158,20 +181,25 @@ func _ready() -> void:
 	if mode == Mode.CLIENT:
 		NetSession.current.snapshot_received.connect(_apply_snapshot)
 		NetSession.current.disconnected.connect(_push_hud)
+		NetSession.current.intent_rejected.connect(
+			func(_intent: String, reason: String) -> void:
+				_local_message = "⚠ " + reason
+				_local_message_until_msec = Time.get_ticks_msec() + 2600
+				_push_hud())
 		if not NetSession.current.last_snapshot.is_empty():
 			_apply_snapshot(NetSession.current.last_snapshot)
 		_push_hud()
 	else:
 		restart_match()
-		if mode == Mode.SERVER:
-			NetSession.current.register_server_arena(self)
 	print("[Coroa em Ruínas] Arena carregada (modo %s, %s, mago %s). Peças na fila: %d" % [
 		["SOLO", "SERVER", "CLIENT"][mode], stage.display_name, mage_id,
 		stage.piece_queue.size()])
 
 
-## Solo: fase/mago pedidos pelo menu ou pelo save. Servidor/cliente da
-## Fase 2: fase 1 + Gelo (Etapa C generaliza para 4 jogadores/magos).
+## Solo: fase/mago pedidos pelo menu ou pelo save. Servidor: fase da
+## sala (requested_stage_index, validada pelo NetSession); o mago da
+## arena é só exibição — cada jogador tem o seu (GDD §15). Cliente:
+## começa na fase 1 e sincroniza fase/magos pelo snapshot.
 func _resolve_match_config() -> void:
 	if mode == Mode.SOLO:
 		if requested_stage_index >= 0:
@@ -189,7 +217,8 @@ func _resolve_match_config() -> void:
 		GameSession.next_stage_index = -1
 		GameSession.next_mage_id = ""
 	else:
-		stage_index = 0
+		stage_index = requested_stage_index if mode == Mode.SERVER \
+			and requested_stage_index >= 0 else 0
 		mage_id = "gelo"
 		progress_enabled = false
 	stage_index = clampi(stage_index, 0, StageCatalog.count() - 1)
@@ -259,8 +288,12 @@ func restart_match() -> void:
 	_stable_timer = 0.0
 	_settled_timer = 0.0
 	_ability_cooldown = 0.0
+	_cooldowns.clear()
+	_frozen.clear()
 	_frozen_piece = null
 	_freeze_timer = 0.0
+	_net_puzzle = {}
+	_cast_events.clear()
 	_last_dropped = null
 	_last_drop_elapsed = -100.0
 	_pending_spawn_timer = -1.0
@@ -277,6 +310,8 @@ func restart_match() -> void:
 	_cast_beam_timer = 0.0
 	if mode == Mode.SOLO and progress_enabled:
 		_pending_bonus_snapshot = SaveGame.pending_bonus()
+	elif mode == Mode.SERVER:
+		_pending_bonus_snapshot = _room_pending_bonus
 	else:
 		_pending_bonus_snapshot = 0
 	_spawn_ghost()
@@ -337,11 +372,12 @@ func _send_client_intent(intent: int, value: float) -> void:
 		Intent.FREEZE, Intent.ABILITY:
 			if _client_can_freeze():
 				NetSession.current.send_ability(
-					str(_net_state.get("mage_id", "gelo")))
-		Intent.RESTART:
+					NetSession.current.my_mage_id)
+		Intent.RESTART, Intent.NEXT_STAGE, Intent.TO_LOBBY:
 			NetSession.current.send_intent(intent, value)
 		Intent.PUZZLE:
-			pass  # Puzzle em rede é da Etapa C (momento sincronizado).
+			if _hud != null:
+				_hud.toggle_net_puzzle()
 
 
 func _flush_pending_move() -> void:
@@ -369,22 +405,61 @@ func _client_players_connected() -> int:
 func _client_can_freeze() -> bool:
 	if not NetSession.current.is_connected or _net_state.is_empty():
 		return false
+	if _phase != Phase.PLAYING:
+		return false
+	var mine: Dictionary = _my_player_entry()
+	if float(mine.get("cooldown", 0.0)) > 0.0:
+		return false
 	return not _client_can_control() or _client_players_connected() < 2
 
 
-## CLIENT: aplica o snapshot autoritativo (fantasma, réplicas, HUD, feixe).
+func _my_player_entry() -> Dictionary:
+	for player: Dictionary in _net_state.get("players", []):
+		if int(player.get("slot", -1)) == NetSession.current.my_slot:
+			return player
+	return {}
+
+
+func _on_net_rune_pressed(rune_id: String) -> void:
+	if mode == Mode.CLIENT:
+		NetSession.current.send_puzzle_rune(rune_id)
+
+
+## CLIENT: aplica o snapshot autoritativo (fase, magos, fantasma,
+## réplicas, eventos de magia, puzzle coletivo, HUD).
 func _apply_snapshot(snapshot: Dictionary) -> void:
 	_net_state = snapshot
+	if str(snapshot.get("room_state", "playing")) == "lobby":
+		# Anfitrião voltou ao lobby: todos voltam para a tela da sala.
+		if not _leaving_to_lobby:
+			_leaving_to_lobby = true
+			GameSession.requested_menu_screen = "lobby"
+			get_tree().change_scene_to_file(MENU_SCENE)
+		return
 	_phase = int(snapshot.get("phase", Phase.PLAYING)) as Phase
 	_message = str(snapshot.get("message", ""))
-	_ability_cooldown = float(snapshot.get(
-		"ability_cooldown", snapshot.get("freeze_cooldown", 0.0)))
-	var snap_mage: String = str(snapshot.get("mage_id", mage_id))
-	if snap_mage != mage_id:
-		mage_id = snap_mage
+	_elapsed = float(snapshot.get("elapsed", _elapsed))
+	_max_height_ratio = float(snapshot.get("max_height_ratio", 0.0))
+	_puzzle_done = bool((snapshot.get("puzzle", {}) as Dictionary)
+		.get("done", false))
+	var snap_stage: int = int(snapshot.get("stage_index", stage_index))
+	if snap_stage != stage_index:
+		stage_index = clampi(snap_stage, 0, StageCatalog.count() - 1)
+		stage = StageCatalog.get_stage(stage_index).duplicate() \
+			as StageDefinition
+		if _static_layer != null:
+			_static_layer.setup(_center_x, _base_top_y,
+				stage.base_width, goal_y())
+		_mage_actors_key = ""
+	var mine: Dictionary = _my_player_entry()
+	var my_mage: String = str(mine.get("mage_id",
+		NetSession.current.my_mage_id))
+	if my_mage != mage_id:
+		mage_id = my_mage
 		mage_def = MageCatalog.get_mage(mage_id)
-		if _mage != null:
-			_mage.setup(mage_def)
+	_ability_cooldown = float(mine.get("cooldown", 0.0))
+	_sync_mage_actors(snapshot)
+	_play_snapshot_events(snapshot)
 	var ghost: Dictionary = snapshot.get("ghost", {})
 	if ghost.is_empty():
 		_has_ghost = false
@@ -394,10 +469,6 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 		_ghost_material = _materials[str(ghost["material"])]
 		_ghost_pos = Vector2(float(ghost["x"]), float(ghost["y"]))
 		_ghost_rotation = float(ghost["rot"])
-	var cast: Dictionary = snapshot.get("cast", {})
-	if not cast.is_empty() and float(cast.get("timer", 0.0)) > 0.05:
-		_cast_target = Vector2(float(cast["x"]), float(cast["y"]))
-		_cast_beam_timer = float(cast["timer"])
 	var seen: Dictionary = {}
 	for entry: Dictionary in snapshot.get("pieces", []):
 		var piece_id: int = int(entry["id"])
@@ -422,8 +493,148 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 		if not seen.has(piece_id):
 			(_replicas[piece_id] as PieceReplica).queue_free()
 			_replicas.erase(piece_id)
+	_sync_client_roots_lines(snapshot)
 	_sync_ghost_visual()
 	_push_hud()
+
+
+## CLIENT: um sprite v4 por jogador ocupado (até 4, 1 draw call cada),
+## com nome/mago/vez embaixo. Reconstrói só quando a sala muda.
+func _sync_mage_actors(snapshot: Dictionary) -> void:
+	var players: Array = snapshot.get("players", [])
+	var turn: int = int(snapshot.get("turn", -1))
+	var key_parts: Array[String] = [str(stage_index)]
+	for player: Dictionary in players:
+		key_parts.append("%d:%s:%s:%s" % [int(player.get("slot", -1)),
+			str(player.get("mage_id", "")), str(player.get("name", "")),
+			str(bool(player.get("connected", false)))])
+	var key: String = "|".join(key_parts)
+	if _mage != null:
+		_mage.visible = false
+	if key != _mage_actors_key:
+		_mage_actors_key = key
+		for slot: int in _mage_actors.keys():
+			(_mage_actors[slot] as Node).queue_free()
+			(_mage_labels[slot] as Node).queue_free()
+		_mage_actors.clear()
+		_mage_labels.clear()
+		var offsets: Array[float] = [-452.0, -322.0, 322.0, 452.0]
+		for player: Dictionary in players:
+			if not bool(player.get("occupied", false)):
+				continue
+			var slot: int = int(player.get("slot", 0))
+			var def: MageDefinition = MageCatalog.get_mage(
+				str(player.get("mage_id", "gelo")))
+			var actor := MageActor.new()
+			actor.setup(def)
+			actor.position = Vector2(_center_x + offsets[slot],
+				_base_top_y + 18.0)
+			var facing: float = -1.0 if slot >= 2 else 1.0
+			actor.scale = Vector2(0.66 * facing, 0.66)
+			actor.modulate = Color(1, 1, 1, 1) \
+				if bool(player.get("connected", false)) \
+				else Color(0.55, 0.55, 0.6, 0.55)
+			actor.z_index = 5
+			add_child(actor)
+			_mage_actors[slot] = actor
+			var label := Label.new()
+			label.text = "J%d %s %s" % [slot + 1, def.ability_icon,
+				str(player.get("name", ""))]
+			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			label.position = Vector2(_center_x + offsets[slot] - 80.0,
+				_base_top_y + 22.0)
+			label.size = Vector2(160, 26)
+			label.add_theme_font_size_override("font_size", 17)
+			label.add_theme_color_override("font_color",
+				Color(1.0, 0.97, 0.88))
+			label.add_theme_color_override("font_shadow_color",
+				Color(0, 0, 0, 0.85))
+			label.add_theme_constant_override("shadow_offset_x", 1)
+			label.add_theme_constant_override("shadow_offset_y", 1)
+			label.z_index = 6
+			add_child(label)
+			_mage_labels[slot] = label
+	for slot: int in _mage_labels.keys():
+		var label: Label = _mage_labels[slot]
+		var base_text: String = label.text.trim_suffix(" ▼ VEZ")
+		var wanted: String = base_text + (" ▼ VEZ" if slot == turn else "")
+		if label.text != wanted:
+			label.text = wanted
+		var color: Color = Color(1.0, 0.85, 0.35) if slot == turn \
+			else Color(1.0, 0.97, 0.88)
+		if label.get_theme_color("font_color") != color:
+			label.add_theme_color_override("font_color", color)
+
+
+## CLIENT: reproduz eventos autoritativos novos (magia/puzzle/resultado)
+## uma única vez, por número de sequência do servidor.
+func _play_snapshot_events(snapshot: Dictionary) -> void:
+	var events: Array = snapshot.get("events", [])
+	if _last_event_seq_seen < 0:
+		# Primeiro snapshot (entrou/reconectou): não repetir o passado.
+		for event: Dictionary in events:
+			_last_event_seq_seen = maxi(_last_event_seq_seen,
+				int(event.get("seq", 0)))
+		if _last_event_seq_seen < 0:
+			_last_event_seq_seen = 0
+		return
+	for event: Dictionary in events:
+		var seq: int = int(event.get("seq", 0))
+		if seq <= _last_event_seq_seen:
+			continue
+		_last_event_seq_seen = seq
+		var kind: String = str(event.get("kind", ""))
+		var slot: int = int(event.get("slot", -1))
+		match kind:
+			"cast":
+				var def: MageDefinition = MageCatalog.get_mage(
+					str(event.get("mage_id", "gelo")))
+				_cast_color = def.color
+				_cast_target = Vector2(float(event.get("x", 640.0)),
+					float(event.get("y", 300.0)))
+				_cast_from = _cast_target + Vector2(-260, 190)
+				if _mage_actors.has(slot):
+					var actor: MageActor = _mage_actors[slot]
+					actor.play_cast()
+					_cast_from = actor.staff_tip()
+				_cast_beam_timer = 0.6
+				if str(event.get("mage_id", "")) == "fogo":
+					_blast_pos = _cast_target
+					_blast_timer = 0.55
+				AudioDirector.play_sfx("magic_" + str(def.id))
+				queue_redraw()
+			"drop":
+				AudioDirector.play_sfx("drop", 0.7)
+			"puzzle_ok":
+				AudioDirector.play_sfx("puzzle_ok", 0.7)
+			"puzzle_wrong":
+				AudioDirector.play_sfx("puzzle_erro", 0.7)
+			"puzzle_solved":
+				AudioDirector.play_sfx("puzzle_ok")
+			"won":
+				AudioDirector.play_sfx("vitoria")
+			"lost":
+				AudioDirector.play_sfx("derrota")
+
+
+func _sync_client_roots_lines(snapshot: Dictionary) -> void:
+	var pairs: Array = snapshot.get("roots", [])
+	for i: int in _roots_lines.size():
+		var line: Line2D = _roots_lines[i]
+		if i >= pairs.size():
+			line.visible = false
+			continue
+		var pair: Array = pairs[i]
+		var a_id: int = int(pair[0])
+		var b_id: int = int(pair[1])
+		if not _replicas.has(a_id) or not _replicas.has(b_id):
+			line.visible = false
+			continue
+		var a: Vector2 = (_replicas[a_id] as PieceReplica).position
+		var b: Vector2 = (_replicas[b_id] as PieceReplica).position
+		line.points = PackedVector2Array([a, (a + b) * 0.5
+			+ Vector2(0, 22), b])
+		line.visible = true
 
 
 func drop_ghost() -> Piece:
@@ -445,6 +656,8 @@ func drop_ghost() -> Piece:
 	_pending_spawn_timer = 3.0
 	if mode == Mode.SOLO:
 		AudioDirector.play_sfx("drop", 0.8)
+	elif mode == Mode.SERVER:
+		_record_event("drop", -1, "", piece.global_position)
 	_sync_ghost_visual()
 	_push_hud()
 	return piece
@@ -455,30 +668,68 @@ func drop_ghost() -> Piece:
 # cooldown e condições. No multiplayer da Etapa C o servidor chamará
 # cast_ability(mage_id_do_jogador) do mesmo jeito.
 
+## Solo: habilidade do mago escolhido (slot 0). Servidor: cada jogador
+## conjura a do seu mago com cooldown individual (cast_ability_as).
 func cast_ability(requested_mage_id: String) -> bool:
-	if _phase != Phase.PLAYING or _ability_cooldown > 0.0:
-		return false
 	if requested_mage_id != mage_id:
 		return false
+	return cast_ability_as(0, requested_mage_id)
+
+
+## Etapa C: valida fase/cooldown individual e executa o efeito do mago
+## pedido. Quem chama no servidor já conferiu turno e dono do mago.
+func cast_ability_as(slot: int, requested_mage_id: String) -> bool:
+	if _phase != Phase.PLAYING:
+		return false
+	if float(_cooldowns.get(slot, 0.0)) > 0.0:
+		return false
+	var def: MageDefinition = MageCatalog.get_mage(requested_mage_id)
+	if str(def.id) != requested_mage_id:
+		return false
 	var cast_ok: bool = false
-	match mage_id:
+	match requested_mage_id:
 		"gelo":
 			cast_ok = _cast_freeze()
 		"fogo":
-			cast_ok = _cast_fire_blast()
+			cast_ok = _cast_fire_blast(def)
 		"natureza":
-			cast_ok = _cast_roots()
+			cast_ok = _cast_roots(def)
 		"arcano":
-			cast_ok = _cast_arcane_return()
+			cast_ok = _cast_arcane_return(def)
 	if not cast_ok:
 		return false
-	_ability_cooldown = mage_def.cooldown_seconds
-	if _mage != null:
+	_cooldowns[slot] = def.cooldown_seconds
+	if slot == 0:
+		_ability_cooldown = def.cooldown_seconds
+	_cast_color = def.color
+	if _mage != null and mode == Mode.SOLO:
 		_mage.play_cast()
+		_cast_from = _mage.staff_tip()
 	if mode == Mode.SOLO:
-		AudioDirector.play_sfx("magic_" + mage_id)
+		AudioDirector.play_sfx("magic_" + requested_mage_id)
+	elif mode == Mode.SERVER:
+		_record_event("cast", slot, requested_mage_id, _cast_target)
 	_push_hud()
 	return true
+
+
+func ability_cooldown_for(slot: int) -> float:
+	return float(_cooldowns.get(slot, 0.0))
+
+
+func reset_all_cooldowns() -> void:
+	_cooldowns.clear()
+	_ability_cooldown = 0.0
+
+
+func _record_event(kind: String, slot: int, event_mage_id: String,
+		pos: Vector2) -> void:
+	_cast_event_seq += 1
+	_cast_events.append({"seq": _cast_event_seq, "kind": kind,
+		"slot": slot, "mage_id": event_mage_id,
+		"x": snappedf(pos.x, 0.1), "y": snappedf(pos.y, 0.1)})
+	while _cast_events.size() > 8:
+		_cast_events.pop_front()
 
 
 ## Compatibilidade Fase 1/2 (testes, bots, servidor).
@@ -491,6 +742,7 @@ func _cast_freeze() -> bool:
 	if target == null or target.is_frozen:
 		return false
 	target.apply_freeze(freeze_ability)
+	_frozen[target] = freeze_ability.duration_seconds
 	_frozen_piece = target
 	_freeze_timer = freeze_ability.duration_seconds
 	_cast_target = target.global_position
@@ -500,7 +752,7 @@ func _cast_freeze() -> bool:
 
 ## Fogo: detona a peça mais alta; vizinhas levam empurrão radial.
 ## Contrapartida: o empurrão pode derrubar a própria torre.
-func _cast_fire_blast() -> bool:
+func _cast_fire_blast(def: MageDefinition) -> bool:
 	var target: Piece = _highest_piece()
 	if target == null:
 		return false
@@ -515,9 +767,9 @@ func _cast_fire_blast() -> bool:
 			continue
 		var offset: Vector2 = piece.global_position - center
 		var distance: float = offset.length()
-		if distance > mage_def.effect_radius:
+		if distance > def.effect_radius:
 			continue
-		var falloff: float = 1.0 - distance / mage_def.effect_radius
+		var falloff: float = 1.0 - distance / def.effect_radius
 		# Para fora e para cima: empurrar para baixo seria absorvido
 		# pela pilha; o risco real é tombar as vizinhas de lado.
 		var side: float = signf(offset.x)
@@ -526,7 +778,7 @@ func _cast_fire_blast() -> bool:
 		var direction: Vector2 = Vector2(side * 0.85, -0.55).normalized()
 		piece.sleeping = false
 		piece.apply_central_impulse(direction
-			* mage_def.effect_strength * falloff * sqrt(piece.mass))
+			* def.effect_strength * falloff * sqrt(piece.mass))
 		piece.apply_torque_impulse(
 			(direction.x * 900.0 * falloff) * sqrt(piece.mass))
 	queue_redraw()
@@ -535,68 +787,92 @@ func _cast_fire_blast() -> bool:
 
 ## Natureza: junta física temporária entre as duas peças mais altas.
 ## Contrapartida: se uma cai, arrasta a outra; amortecimento alto.
-func _cast_roots() -> bool:
+func _cast_roots(def: MageDefinition) -> bool:
 	var sorted: Array[Piece] = _pieces_by_height()
 	if sorted.size() < 2:
 		return false
 	var a: Piece = sorted[0]
 	var b: Piece = sorted[1]
 	if a.global_position.distance_to(b.global_position) \
-			> mage_def.effect_radius:
+			> def.effect_radius:
 		return false
-	_clear_roots()
-	_roots_joint = PinJoint2D.new()
-	_roots_joint.position = (a.global_position + b.global_position) * 0.5
-	_roots_joint.softness = 0.12
-	add_child(_roots_joint)
-	_roots_joint.node_a = _roots_joint.get_path_to(a)
-	_roots_joint.node_b = _roots_joint.get_path_to(b)
+	var joint := PinJoint2D.new()
+	joint.position = (a.global_position + b.global_position) * 0.5
+	joint.softness = 0.12
+	add_child(joint)
+	joint.node_a = joint.get_path_to(a)
+	joint.node_b = joint.get_path_to(b)
+	_roots_sets.append({"joint": joint, "pieces": [a, b],
+		"timer": def.duration_seconds})
+	_roots_joint = joint
 	_roots_pieces = [a, b]
-	_roots_timer = mage_def.duration_seconds
+	_roots_timer = def.duration_seconds
 	a.set_rooted(true)
 	b.set_rooted(true)
-	_cast_target = _roots_joint.position
+	_cast_target = joint.position
 	_cast_beam_timer = 0.6
 	_sync_roots_line()
 	return true
 
 
 func _clear_roots() -> void:
-	for piece: Piece in _roots_pieces:
-		if is_instance_valid(piece):
-			piece.set_rooted(false)
+	for root_set: Dictionary in _roots_sets.duplicate():
+		_release_root_set(root_set)
+	_roots_sets.clear()
 	_roots_pieces.clear()
 	_roots_timer = 0.0
-	if _roots_joint != null and is_instance_valid(_roots_joint):
-		_roots_joint.queue_free()
 	_roots_joint = null
-	if _roots_line != null:
-		_roots_line.visible = false
+	for line: Line2D in _roots_lines:
+		line.visible = false
+
+
+func _release_root_set(root_set: Dictionary) -> void:
+	for piece: Piece in root_set.get("pieces", []):
+		if is_instance_valid(piece):
+			# Só solta se nenhuma outra raiz segura a peça.
+			var held_elsewhere: bool = false
+			for other: Dictionary in _roots_sets:
+				if other != root_set and piece in other.get("pieces", []):
+					held_elsewhere = true
+			if not held_elsewhere:
+				piece.set_rooted(false)
+	var joint: PinJoint2D = root_set.get("joint")
+	if joint != null and is_instance_valid(joint):
+		joint.queue_free()
+	_roots_sets.erase(root_set)
+	if _roots_joint == joint:
+		_roots_joint = null
+		_roots_pieces.clear()
+		_roots_timer = 0.0
 
 
 func _sync_roots_line() -> void:
-	if _roots_line == null:
-		return
-	var valid: bool = _roots_pieces.size() == 2 \
-		and is_instance_valid(_roots_pieces[0]) \
-		and is_instance_valid(_roots_pieces[1])
-	_roots_line.visible = valid
-	if valid:
-		var a: Vector2 = _roots_pieces[0].global_position
-		var b: Vector2 = _roots_pieces[1].global_position
-		var sag: Vector2 = (a + b) * 0.5 + Vector2(0, 22)
-		_roots_line.points = PackedVector2Array([a, sag, b])
+	for i: int in _roots_lines.size():
+		var line: Line2D = _roots_lines[i]
+		if i >= _roots_sets.size():
+			line.visible = false
+			continue
+		var pieces: Array = _roots_sets[i].get("pieces", [])
+		if pieces.size() != 2 or not is_instance_valid(pieces[0]) \
+				or not is_instance_valid(pieces[1]):
+			line.visible = false
+			continue
+		var a: Vector2 = (pieces[0] as Piece).global_position
+		var b: Vector2 = (pieces[1] as Piece).global_position
+		line.points = PackedVector2Array([a, (a + b) * 0.5
+			+ Vector2(0, 22), b])
+		line.visible = true
 
 
 ## Arcano: a última peça solta (janela de 6 s) volta a ser a peça ativa.
 ## Se já nasceu a próxima, ela volta para a fila. Contrapartida: janela
 ## curta e cooldown de 20 s.
-func _cast_arcane_return() -> bool:
+func _cast_arcane_return(def: MageDefinition) -> bool:
 	var target: Piece = _last_dropped
 	if target == null or not is_instance_valid(target) or target.is_lost \
 			or target.is_frozen:
 		return false
-	if _elapsed - _last_drop_elapsed > mage_def.duration_seconds:
+	if _elapsed - _last_drop_elapsed > def.duration_seconds:
 		return false
 	_cast_target = target.global_position
 	_cast_beam_timer = 0.6
@@ -617,11 +893,14 @@ func _cast_arcane_return() -> bool:
 
 
 func _remove_piece(piece: Piece) -> void:
+	_frozen.erase(piece)
 	if piece == _frozen_piece:
 		_frozen_piece = null
 		_freeze_timer = 0.0
-	if piece in _roots_pieces:
-		_clear_roots()
+	for root_set: Dictionary in _roots_sets.duplicate():
+		if piece in root_set.get("pieces", []):
+			_release_root_set(root_set)
+	_sync_roots_line()
 	if piece == _last_dropped:
 		_last_dropped = null
 	_pieces.erase(piece)
@@ -644,23 +923,30 @@ func _highest_piece() -> Piece:
 
 
 func can_cast_ability() -> bool:
-	if _phase != Phase.PLAYING or _ability_cooldown > 0.0:
+	if _ability_cooldown > 0.0:
 		return false
-	match mage_id:
+	return can_cast_ability_for(mage_id)
+
+
+func can_cast_ability_for(requested_mage_id: String) -> bool:
+	if _phase != Phase.PLAYING:
+		return false
+	var def: MageDefinition = MageCatalog.get_mage(requested_mage_id)
+	match requested_mage_id:
 		"gelo", "fogo":
 			return _highest_piece() != null
 		"natureza":
 			var sorted: Array[Piece] = _pieces_by_height()
 			return sorted.size() >= 2 and sorted[0].global_position \
 				.distance_to(sorted[1].global_position) \
-				<= mage_def.effect_radius
+				<= def.effect_radius
 		"arcano":
 			return _last_dropped != null \
 				and is_instance_valid(_last_dropped) \
 				and not _last_dropped.is_lost \
 				and not _last_dropped.is_frozen \
 				and _elapsed - _last_drop_elapsed \
-					<= mage_def.duration_seconds
+					<= def.duration_seconds
 	return false
 
 
@@ -692,8 +978,20 @@ func _on_piece_impacted(piece: Piece, strength: float) -> void:
 
 # ------------------------------------------------------------------ puzzle
 
+## Peça assentada mais alta (já tocou algo): altura da estrutura.
+func _highest_settled_piece() -> Piece:
+	var best: Piece = null
+	for piece: Piece in _pieces:
+		if not is_instance_valid(piece) or piece.is_lost \
+				or not piece.has_contacted():
+			continue
+		if best == null or piece.top_y() < best.top_y():
+			best = piece
+	return best
+
+
 func height_ratio() -> float:
-	var highest: Piece = _highest_piece()
+	var highest: Piece = _highest_settled_piece()
 	if highest == null:
 		return 0.0
 	return clampf((_base_top_y - highest.top_y()) / stage.goal_height,
@@ -723,7 +1021,7 @@ func _on_puzzle_solved(definition: PuzzleDefinition) -> void:
 		# Recompensa ligada à construção: habilidade recarregada + pontos.
 		_puzzle_done = true
 		_puzzle_bonus = definition.reward_points
-		_ability_cooldown = 0.0
+		reset_all_cooldowns()
 		_message = "✦ Runas certas! Habilidade recarregada +%d pts" \
 			% definition.reward_points
 		_message_timer = 2.6
@@ -745,6 +1043,20 @@ func _on_puzzle_closed() -> void:
 
 
 func _on_result_action(action: String) -> void:
+	if mode == Mode.CLIENT:
+		match action:
+			"next":
+				apply_intent(Intent.NEXT_STAGE, 0.0)
+			"repeat":
+				apply_intent(Intent.RESTART, 0.0)
+			"between_puzzle":
+				if _hud != null:
+					_hud.open_net_puzzle()
+			"map":
+				apply_intent(Intent.TO_LOBBY, 0.0)
+			"menu":
+				apply_intent(Intent.MENU, 0.0)
+		return
 	match action:
 		"next":
 			GameSession.request_stage(
@@ -785,12 +1097,14 @@ func _process(delta: float) -> void:
 		queue_redraw()
 	if _message_timer > 0.0:
 		_message_timer -= delta
-		if _message_timer <= 0.0 and mode == Mode.SOLO \
+		if _message_timer <= 0.0 and mode != Mode.CLIENT \
 				and _phase == Phase.PLAYING:
 			_message = ""
 			_push_hud()
-	if _roots_timer > 0.0:
+	if not _roots_sets.is_empty():
 		_sync_roots_line()
+	if mode == Mode.CLIENT and not (_net_state.get("roots", []) as Array).is_empty():
+		_sync_client_roots_lines(_net_state)
 	if mode == Mode.CLIENT:
 		if _phase == Phase.PLAYING and _has_ghost:
 			var move: float = Input.get_axis("ui_left", "ui_right")
@@ -841,23 +1155,56 @@ func _sync_ghost_visual() -> void:
 
 func _update_timers(delta: float) -> void:
 	_elapsed += delta
-	_ability_cooldown = maxf(0.0, _ability_cooldown - delta)
-	if _frozen_piece != null:
-		_freeze_timer -= delta
-		if _freeze_timer <= 0.0 or not is_instance_valid(_frozen_piece) \
-				or _frozen_piece.is_lost:
-			if is_instance_valid(_frozen_piece) and _frozen_piece.is_frozen:
-				_frozen_piece.release_freeze(freeze_ability)
-			_frozen_piece = null
-	if _roots_timer > 0.0:
-		_roots_timer -= delta
-		var roots_valid: bool = _roots_pieces.size() == 2 \
-			and is_instance_valid(_roots_pieces[0]) \
-			and is_instance_valid(_roots_pieces[1]) \
-			and not _roots_pieces[0].is_lost \
-			and not _roots_pieces[1].is_lost
-		if _roots_timer <= 0.0 or not roots_valid:
-			_clear_roots()
+	for slot: int in _cooldowns.keys():
+		_cooldowns[slot] = maxf(0.0, float(_cooldowns[slot]) - delta)
+	_ability_cooldown = float(_cooldowns.get(0, _ability_cooldown))
+	if _cooldowns.is_empty():
+		_ability_cooldown = maxf(0.0, _ability_cooldown - delta)
+	# Compatibilidade: _freeze_timer/_roots_timer legados funcionam
+	# como teto do efeito mais recente (testes antigos os encurtam).
+	if _frozen_piece != null and _frozen.has(_frozen_piece) \
+			and _freeze_timer > 0.0:
+		_frozen[_frozen_piece] = minf(float(_frozen[_frozen_piece]),
+			_freeze_timer)
+	if not _roots_sets.is_empty() and _roots_timer > 0.0:
+		var last_set: Dictionary = _roots_sets[-1]
+		last_set["timer"] = minf(float(last_set.get("timer", 0.0)),
+			_roots_timer)
+	for piece: Piece in _frozen.keys():
+		if not is_instance_valid(piece) or piece.is_lost:
+			_frozen.erase(piece)
+			continue
+		_frozen[piece] = float(_frozen[piece]) - delta
+		if float(_frozen[piece]) <= 0.0:
+			if piece.is_frozen:
+				piece.release_freeze(freeze_ability)
+			_frozen.erase(piece)
+	if _frozen_piece != null and not _frozen.has(_frozen_piece):
+		_frozen_piece = null
+		_freeze_timer = 0.0
+	elif _frozen_piece != null:
+		_freeze_timer = float(_frozen.get(_frozen_piece, 0.0))
+	for root_set: Dictionary in _roots_sets.duplicate():
+		root_set["timer"] = float(root_set.get("timer", 0.0)) - delta
+		var pieces: Array = root_set.get("pieces", [])
+		var roots_valid: bool = pieces.size() == 2 \
+			and is_instance_valid(pieces[0]) \
+			and is_instance_valid(pieces[1]) \
+			and not (pieces[0] as Piece).is_lost \
+			and not (pieces[1] as Piece).is_lost
+		if float(root_set["timer"]) <= 0.0 or not roots_valid:
+			_release_root_set(root_set)
+	if not _roots_sets.is_empty():
+		_roots_timer = float(_roots_sets[-1].get("timer", 0.0))
+	# Puzzle coletivo em rede: prazo do momento durante a fase.
+	if mode == Mode.SERVER and bool(_net_puzzle.get("active", false)) \
+			and float(_net_puzzle.get("deadline", -1.0)) > 0.0:
+		_net_puzzle["deadline"] = float(_net_puzzle["deadline"]) - delta
+		if float(_net_puzzle["deadline"]) <= 0.0:
+			_net_puzzle["active"] = false
+			_net_puzzle["expired"] = true
+			_message = "✦ O momento das runas passou…"
+			_message_timer = 2.6
 	if _pending_spawn_timer > 0.0:
 		_pending_spawn_timer -= delta
 		if _pending_spawn_timer <= 0.0:
@@ -906,7 +1253,13 @@ func _physics_process(delta: float) -> void:
 		_message = "✦ As runas da clareira despertaram! Toque em ✦ Runas."
 		_message_timer = 3.2
 		_push_hud()
-	var highest: Piece = _highest_piece()
+	if mode == Mode.SERVER and _net_puzzle.is_empty() \
+			and _max_height_ratio >= PUZZLE_HEIGHT_RATIO \
+			and not stage.during_puzzle_path.is_empty():
+		_open_net_puzzle(load(stage.during_puzzle_path), 60.0)
+		_message = "✦ Runas Coletivas! Toquem na sequência juntos (60 s) — a construção não para!"
+		_message_timer = 3.6
+	var highest: Piece = _highest_settled_piece()
 	var max_speed: float = 0.0
 	var max_angular: float = 0.0
 	for piece: Piece in _pieces:
@@ -924,8 +1277,10 @@ func _physics_process(delta: float) -> void:
 			return
 	else:
 		_stable_timer = 0.0
-	# Derrota: fila esgotada e estrutura assentada abaixo da linha.
-	if not _has_ghost and _pending_spawn_timer < 0.0 \
+	# Derrota: fila esgotada e estrutura assentada ABAIXO da linha.
+	# (Acima da linha, quem conta é a estabilidade da vitória — o
+	# temporizador de derrota não pode vencer o de vitória.)
+	if not reached and not _has_ghost and _pending_spawn_timer < 0.0 \
 			and _queue_index >= stage.piece_queue.size() \
 			and is_stable and _pieces.size() > 0:
 		_settled_timer += delta
@@ -957,9 +1312,10 @@ func _finish(won: bool, reason: String = "") -> void:
 	_message_timer = 0.0
 	if mode == Mode.SOLO:
 		_finish_solo(won, reason, pieces_left)
+	elif mode == Mode.SERVER:
+		_finish_server(won, reason, pieces_left)
 	else:
-		_message = "A runa brilha! Estrutura estável.\nVocês venceram! ↻ para jogar de novo." \
-			if won else reason + "\n↻ Reinicie e tente outra estrutura!"
+		_message = ""
 	_sync_ghost_visual()
 	_push_hud()
 	print("[Coroa em Ruínas] Partida encerrada: ", "VITÓRIA" if won else "DERROTA")
@@ -1007,6 +1363,130 @@ func _finish_solo(won: bool, reason: String, pieces_left: int) -> void:
 		"show_between_puzzle": show_between,
 	}
 	_message = ""
+
+
+## Servidor: resultado compartilhado da sala (mesma fórmula do solo,
+## sem gravar no save) + puzzle entre fases cooperativo (GDD §15).
+func _finish_server(won: bool, reason: String, pieces_left: int) -> void:
+	var pending: int = _pending_bonus_snapshot
+	if pending > 0:
+		_room_pending_bonus = 0
+	_score = ScoreCalculator.calculate(won, _max_height_ratio, pieces_left,
+		_elapsed, _lost_count, _puzzle_bonus, pending)
+	var stars: int = ScoreCalculator.stars_for(
+		int(_score["total"]), won, stage.star2_score, stage.star3_score)
+	_record_event("won" if won else "lost", -1, "", Vector2(_center_x, goal_y()))
+	var star_text: String = "★".repeat(stars) + "☆".repeat(3 - stars) \
+		if won else ""
+	var lines: Array[String] = []
+	if won:
+		lines.append("%s  %s" % [stage.display_name, star_text])
+	else:
+		lines.append(reason)
+	lines.append("Pontos da sala: %d  (base %d + peças %d − tempo %d − perdidas %d%s%s)" % [
+		int(_score["total"]), int(_score["base"]), int(_score["pieces"]),
+		int(_score["time_penalty"]), int(_score["lost_penalty"]),
+		" + runas %d" % int(_score["puzzle_bonus"])
+			if int(_score["puzzle_bonus"]) > 0 else "",
+		" + bônus %d" % int(_score["pending_bonus"])
+			if int(_score["pending_bonus"]) > 0 else ""])
+	lines.append("Tempo: %d s · peças perdidas: %d · altura: %d%%" % [
+		int(_elapsed), _lost_count, int(_max_height_ratio * 100.0)])
+	lines.append("O anfitrião escolhe o próximo passo.")
+	var show_between: bool = won and not stage.between_puzzle_path.is_empty()
+	if show_between:
+		_open_net_puzzle(load(stage.between_puzzle_path), -1.0)
+	_result = {
+		"title": "✦ Vitória! A runa brilha ✦" if won else "A torre caiu…",
+		"body": "\n".join(lines),
+		"show_next": won and stage_index + 1 < StageCatalog.count(),
+		"show_between_puzzle": show_between,
+		"show_map": true,
+		"map_label": "⌂ Voltar ao lobby da sala",
+	}
+	_message = ""
+
+
+# ------------------------------------------------- puzzle coletivo (rede)
+# GDD §15: momento sincronizado sem pausa; progresso coletivo validado
+# pelo servidor; recompensa compartilhada.
+
+func _open_net_puzzle(definition: PuzzleDefinition, deadline: float) -> void:
+	_net_puzzle = {
+		"kind": definition.kind, "title": definition.title,
+		"instruction": definition.instruction, "clue": definition.clue,
+		"sequence": definition.sequence.duplicate(),
+		"reward": definition.reward_points, "progress": 0,
+		"attempts": 1, "active": true, "done": false, "expired": false,
+		"deadline": deadline,
+	}
+
+
+## Retorna "correct" | "wrong" | "solved" | "" (recusado).
+func press_net_puzzle_rune(rune_id: String, slot: int) -> String:
+	if mode != Mode.SERVER or not bool(_net_puzzle.get("active", false)):
+		return ""
+	if rune_id not in RuneCatalog.ORDER:
+		return ""
+	var sequence: Array = _net_puzzle.get("sequence", [])
+	var progress: int = int(_net_puzzle.get("progress", 0))
+	if progress >= sequence.size():
+		return ""
+	if rune_id != str(sequence[progress]):
+		_net_puzzle["progress"] = 0
+		_net_puzzle["attempts"] = int(_net_puzzle.get("attempts", 1)) + 1
+		_record_event("puzzle_wrong", slot, "", Vector2(_center_x, 200))
+		return "wrong"
+	progress += 1
+	_net_puzzle["progress"] = progress
+	if progress < sequence.size():
+		_record_event("puzzle_ok", slot, "", Vector2(_center_x, 200))
+		return "correct"
+	_net_puzzle["active"] = false
+	_net_puzzle["done"] = true
+	_record_event("puzzle_solved", slot, "", Vector2(_center_x, 200))
+	if str(_net_puzzle.get("kind", "")) == "memoria":
+		_puzzle_done = true
+		_puzzle_bonus = int(_net_puzzle.get("reward", 300))
+		reset_all_cooldowns()
+		_message = "✦ Runas Coletivas resolvidas! +%d pts e habilidades recarregadas!" \
+			% _puzzle_bonus
+	else:
+		_room_pending_bonus = int(_net_puzzle.get("reward", 500))
+		if not _result.is_empty():
+			_result["show_between_puzzle"] = false
+			_result["body"] = str(_result.get("body", "")) \
+				+ "\n✦ Puzzle da Floresta: +%d pts de bônus da sala na próxima partida!" \
+				% _room_pending_bonus
+		_message = "✦ Puzzle da Floresta resolvido! +%d pts na próxima partida." \
+			% _room_pending_bonus
+	_message_timer = 3.4
+	_push_hud()
+	return "solved"
+
+
+## Estado público do puzzle p/ snapshot/HUD (sequência só na memória;
+## na ordem, a pista é o desafio e a sequência não viaja).
+func net_puzzle_state() -> Dictionary:
+	if _net_puzzle.is_empty():
+		return {}
+	var state: Dictionary = {
+		"kind": str(_net_puzzle.get("kind", "")),
+		"title": str(_net_puzzle.get("title", "")),
+		# Instrução é texto fixo do painel; não viaja a 20 Hz.
+		"clue": str(_net_puzzle.get("clue", "")),
+		"progress": int(_net_puzzle.get("progress", 0)),
+		"length": (_net_puzzle.get("sequence", []) as Array).size(),
+		"attempts": int(_net_puzzle.get("attempts", 1)),
+		"active": bool(_net_puzzle.get("active", false)),
+		"done": bool(_net_puzzle.get("done", false)),
+		"expired": bool(_net_puzzle.get("expired", false)),
+		"reward": int(_net_puzzle.get("reward", 0)),
+		"deadline": float(_net_puzzle.get("deadline", -1.0)),
+	}
+	if state["kind"] == "memoria":
+		state["sequence"] = (_net_puzzle.get("sequence", []) as Array).duplicate()
+	return state
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1087,10 +1567,11 @@ func _hud_state() -> Dictionary:
 		"can_ability": can_cast_ability(),
 		"freeze_cooldown": _ability_cooldown,
 		"can_freeze": can_cast_ability(),
-		"show_puzzle": mode == Mode.SOLO \
-			and not stage.during_puzzle_path.is_empty(),
-		"puzzle_available": puzzle_available(),
+		"show_puzzle": not stage.during_puzzle_path.is_empty(),
+		"puzzle_available": puzzle_available() if mode == Mode.SOLO \
+			else bool(_net_puzzle.get("active", false)),
 		"puzzle_done": _puzzle_done,
+		"net_puzzle": {},
 		"result": _result if mode == Mode.SOLO else {},
 		"can_control": true,
 		"net_status": "",
@@ -1110,9 +1591,21 @@ func _push_hud() -> void:
 			return
 		var state: Dictionary = (_net_state.get("hud", {}) as Dictionary).duplicate()
 		state["can_control"] = _client_can_control()
-		state["can_ability"] = bool(state.get("can_ability", false)) \
-			and _client_can_freeze()
+		# Habilidade é a do MEU mago, com meu cooldown individual.
+		state["ability_icon"] = mage_def.ability_icon
+		state["ability_name"] = mage_def.ability_name
+		state["ability_color"] = mage_def.color
+		state["ability_cooldown"] = _ability_cooldown
+		state["can_ability"] = _client_can_freeze()
 		state["can_freeze"] = state["can_ability"]
+		var puzzle: Dictionary = _net_state.get("puzzle", {})
+		state["net_puzzle"] = puzzle
+		state["puzzle_available"] = bool(puzzle.get("active", false))
+		state["puzzle_done"] = bool(puzzle.get("done", false))
+		state["show_puzzle"] = true
+		state["result"] = _net_state.get("result", {})
+		state["message"] = _local_message \
+			if Time.get_ticks_msec() < _local_message_until_msec else _message
 		state["net_status"] = _net_status_text()
 		_hud.update_state(state)
 		return
@@ -1121,21 +1614,35 @@ func _push_hud() -> void:
 
 func _net_status_text() -> String:
 	if not NetSession.current.is_connected:
-		return "● Desconectado — menu e entre de novo com o código %s" % NetSession.current.room_code
+		return "● Desconectado — volte ao menu e entre de novo com o código %s e o mesmo nome" \
+			% NetSession.current.room_code
 	var turn: int = int(_net_state.get("turn", 0))
 	var connected: int = _client_players_connected()
 	var rtt: float = NetSession.current.rtt_last_ms()
 	var rtt_text: String = " · RTT %.0f ms" % rtt if rtt >= 0.0 else ""
-	var waiting: String = " · aguardando J2…" if connected < 2 else ""
-	return "Sala %s · Você: J%d · Vez: J%d%s · ● %d/2%s%s" % [
-		NetSession.current.room_code, NetSession.current.my_slot + 1, turn + 1,
+	var player_bits: Array[String] = []
+	for player: Dictionary in _net_state.get("players", []):
+		if not bool(player.get("occupied", false)):
+			continue
+		var def: MageDefinition = MageCatalog.get_mage(
+			str(player.get("mage_id", "gelo")))
+		player_bits.append("%sJ%d %s %s%s" % [
+			"▼" if int(player.get("slot", -1)) == turn else "",
+			int(player.get("slot", 0)) + 1, def.ability_icon,
+			str(player.get("name", "")),
+			"" if bool(player.get("connected", false)) else " (caiu)"])
+	return "Sala %s · %s · Você: J%d · Vez: J%d%s · ● %d/4%s
+%s" % [
+		NetSession.current.room_code, stage.display_name,
+		NetSession.current.my_slot + 1, turn + 1,
 		" (sua vez!)" if turn == NetSession.current.my_slot else "",
-		connected, waiting, rtt_text]
+		connected, rtt_text, "  ·  ".join(player_bits)]
 
 
 ## SERVER: estado autoritativo serializável p/ snapshot (20 Hz).
-## Etapa C: incluir mago/fase por jogador e sincronizar raízes/explosão/
-## teleporte — os campos mage_id/stage_index/rooted já viajam daqui.
+## Etapa C: fase da sala, eventos de magia/puzzle, raízes ligadas,
+## puzzle coletivo, resultado/pontuação e vento viajam daqui; a lista
+## de jogadores (nome/mago/cooldown) é acrescentada pelo NetSession.
 func snapshot_state() -> Dictionary:
 	var pieces: Array[Dictionary] = []
 	for piece: Piece in _pieces:
@@ -1144,29 +1651,51 @@ func snapshot_state() -> Dictionary:
 		pieces.append({
 			"id": piece.net_id, "shape": str(piece.definition.id),
 			"material": str(piece.material_def.id),
-			"x": piece.global_position.x, "y": piece.global_position.y,
-			"rot": piece.rotation,
-			"vx": piece.linear_velocity.x, "vy": piece.linear_velocity.y,
-			"av": piece.angular_velocity,
+			"x": snappedf(piece.global_position.x, 0.1),
+			"y": snappedf(piece.global_position.y, 0.1),
+			"rot": snappedf(piece.rotation, 0.001),
+			"vx": snappedf(piece.linear_velocity.x, 0.1),
+			"vy": snappedf(piece.linear_velocity.y, 0.1),
+			"av": snappedf(piece.angular_velocity, 0.01),
 			"frozen": piece.is_frozen, "slippery": piece.is_slippery(),
 			"rooted": piece.is_rooted,
 		})
 	var ghost: Dictionary = {}
 	if _has_ghost and _phase == Phase.PLAYING:
 		ghost = {"shape": str(_ghost_def.id), "material": str(_ghost_material.id),
-			"x": _ghost_pos.x, "y": _ghost_pos.y, "rot": _ghost_rotation}
-	var cast: Dictionary = {}
-	if _cast_beam_timer > 0.0:
-		cast = {"x": _cast_target.x, "y": _cast_target.y, "timer": _cast_beam_timer}
+			"x": snappedf(_ghost_pos.x, 0.1), "y": snappedf(_ghost_pos.y, 0.1),
+			"rot": snappedf(_ghost_rotation, 0.001)}
+	var roots: Array = []
+	for root_set: Dictionary in _roots_sets:
+		var pair: Array = []
+		for piece: Piece in root_set.get("pieces", []):
+			if is_instance_valid(piece):
+				pair.append(piece.net_id)
+		if pair.size() == 2:
+			roots.append(pair)
+	var hud: Dictionary = _hud_state()
+	var hud_min: Dictionary = {
+		"next_piece": hud["next_piece"], "pieces_left": hud["pieces_left"],
+		"lost": hud["lost"], "lost_limit": hud["lost_limit"],
+		"objective": hud["objective"],
+		"stability_ratio": snappedf(float(hud["stability_ratio"]), 0.01),
+	}
 	return {
 		"phase": int(_phase), "message": _message, "pieces": pieces,
-		"ghost": ghost, "cast": cast, "hud": _hud_state(),
+		"ghost": ghost, "hud": hud_min,
 		"lost": _lost_count, "queue_index": _queue_index,
 		"stage_index": stage_index, "mage_id": mage_id,
-		"ability_cooldown": _ability_cooldown,
-		"freeze_cooldown": _ability_cooldown,
 		"stable_timer": _stable_timer, "goal_y": goal_y(),
 		"center_x": _center_x, "base_top_y": _base_top_y,
+		"elapsed": snappedf(_elapsed, 0.1),
+		"height_ratio": snappedf(height_ratio(), 0.001),
+		"max_height_ratio": snappedf(_max_height_ratio, 0.001),
+		"wind_accel": snappedf(wind_accel_at(_elapsed), 0.1),
+		"events": _cast_events.duplicate(),
+		"roots": roots, "puzzle": net_puzzle_state(),
+		"result": _result, "score_total": int(_score.get("total", 0)),
+		"puzzle_bonus": _puzzle_bonus,
+		"pending_bonus": _room_pending_bonus,
 	}
 
 
@@ -1185,6 +1714,10 @@ func debug_state() -> Dictionary:
 		"puzzle_done": _puzzle_done, "puzzle_bonus": _puzzle_bonus,
 		"puzzle_available": puzzle_available(),
 		"rooted_pieces": _roots_pieces.size(),
+		"roots_sets": _roots_sets.size(),
+		"frozen_pieces": _frozen.size(),
+		"net_puzzle": net_puzzle_state(),
+		"pending_bonus": _room_pending_bonus,
 		"wind_accel": wind_accel_at(_elapsed),
 		"score_total": int(_score.get("total", 0)),
 		"goal_y": goal_y(), "base_top_y": _base_top_y, "center_x": _center_x,
@@ -1231,13 +1764,12 @@ func _draw() -> void:
 
 
 func _draw_cast_beam() -> void:
-	if _mage == null:
-		return
 	var alpha: float = clampf(_cast_beam_timer / 0.6, 0.0, 1.0)
-	var from: Vector2 = _mage.staff_tip()
+	var from: Vector2 = _cast_from
+	if mode == Mode.SOLO and _mage != null:
+		from = _mage.staff_tip()
 	var to: Vector2 = _cast_target
-	var beam: Color = mage_def.color if mage_def != null \
-		else Color(0.45, 0.80, 0.98)
+	var beam: Color = _cast_color
 	if not GameSettings.reduce_effects:
 		draw_line(from, to, Color(beam, alpha * 0.22), 15.0, true)
 		draw_line(from, to, Color(beam.lightened(0.25), alpha * 0.55), 8.0, true)

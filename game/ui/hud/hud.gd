@@ -6,9 +6,12 @@ extends CanvasLayer
 ## Etapa B: botão de habilidade genérico (4 magos), botão do puzzle
 ## durante a fase, indicador de vento e tela de vitória/derrota com
 ## pontuação e próximos passos (solo).
+## Etapa C: painel não modal das Runas Coletivas (puzzle em rede sem
+## pausar a construção, GDD §15) e indicador sala/jogadores/vez/RTT.
 
 signal intent_requested(intent: int, value: float)
 signal result_action(action: String)
+signal rune_pressed(rune_id: String)
 
 # Valores espelham ForestArena.Intent (evita dependência circular de tipos).
 const INTENT_MOVE_BY: int = 1
@@ -37,6 +40,11 @@ var _result_buttons: Dictionary = {}
 var _control_buttons: Array[Button] = []
 var _cache: Dictionary = {}
 var _fps_counter: FpsCounter
+var _net_puzzle_panel: PanelContainer
+var _net_puzzle_title: Label
+var _net_puzzle_body: Label
+var _net_puzzle_open: bool = false
+var _net_puzzle_state: Dictionary = {}
 
 
 func _ready() -> void:
@@ -123,13 +131,13 @@ func _ready() -> void:
 	_net_panel.anchor_right = 0.5
 	_net_panel.anchor_top = 1.0
 	_net_panel.anchor_bottom = 1.0
-	_net_panel.offset_left = -262
-	_net_panel.offset_right = 262
-	_net_panel.offset_top = -64
-	_net_panel.offset_bottom = -12
+	_net_panel.offset_left = -430
+	_net_panel.offset_right = 430
+	_net_panel.offset_top = -82
+	_net_panel.offset_bottom = -10
 	_net_panel.visible = false
 	add_child(_net_panel)
-	_net_label = _make_label(18)
+	_net_label = _make_label(17)
 	_net_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_net_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_net_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -161,12 +169,112 @@ func _ready() -> void:
 		Vector2(-182, -94), Vector2(166, 78), MedievalUI.NATURE)
 	drop.pressed.connect(func() -> void: intent_requested.emit(INTENT_DROP, 0.0))
 	_control_buttons = [left, right, rotate, drop]
+	_build_net_puzzle_panel()
 	_build_result_panel()
 	_fps_counter = FpsCounter.new()
 	add_child(_fps_counter)
 
 
-## Tela de vitória/derrota do solo: pontuação detalhada + próximos passos.
+
+## Painel das Runas Coletivas: fica no canto direito, NÃO cobre o
+## centro da construção e não pausa nada — tocar numa runa envia a
+## intenção ao servidor, que valida o progresso coletivo.
+func _build_net_puzzle_panel() -> void:
+	_net_puzzle_panel = PanelContainer.new()
+	_net_puzzle_panel.add_theme_stylebox_override(
+		"panel", MedievalUI.parchment_panel(0.97))
+	_net_puzzle_panel.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	_net_puzzle_panel.offset_left = -452
+	_net_puzzle_panel.offset_right = -14
+	_net_puzzle_panel.offset_top = -196
+	_net_puzzle_panel.offset_bottom = 150
+	_net_puzzle_panel.visible = false
+	add_child(_net_puzzle_panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 7)
+	_net_puzzle_panel.add_child(box)
+	_net_puzzle_title = _make_label(24)
+	_net_puzzle_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	MedievalUI.style_title(_net_puzzle_title, 24)
+	box.add_child(_net_puzzle_title)
+	_net_puzzle_body = _make_label(17)
+	_net_puzzle_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_net_puzzle_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_net_puzzle_body.custom_minimum_size = Vector2(404, 92)
+	box.add_child(_net_puzzle_body)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(grid)
+	for rune_id: String in RuneCatalog.ORDER:
+		var button := Button.new()
+		button.text = "%s %s" % [RuneCatalog.glyph(rune_id),
+			RuneCatalog.rune_name(rune_id)]
+		button.custom_minimum_size = Vector2(130, 56)
+		MedievalUI.style_button(button, RuneCatalog.color(rune_id), 19)
+		var pressed_rune: String = rune_id
+		button.pressed.connect(func() -> void:
+			AudioDirector.play_ui_click()
+			rune_pressed.emit(pressed_rune))
+		grid.add_child(button)
+	var close_button := Button.new()
+	close_button.text = "Fechar painel"
+	close_button.custom_minimum_size = Vector2(200, 44)
+	close_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	MedievalUI.style_button(close_button, MedievalUI.WOOD, 18)
+	close_button.pressed.connect(func() -> void:
+		_net_puzzle_open = false
+		_refresh_net_puzzle_panel())
+	box.add_child(close_button)
+
+
+func toggle_net_puzzle() -> void:
+	_net_puzzle_open = not _net_puzzle_open
+	_refresh_net_puzzle_panel()
+
+
+func open_net_puzzle() -> void:
+	_net_puzzle_open = true
+	_refresh_net_puzzle_panel()
+
+
+func _refresh_net_puzzle_panel() -> void:
+	var puzzle: Dictionary = _net_puzzle_state
+	var show: bool = _net_puzzle_open and not puzzle.is_empty()
+	_net_puzzle_panel.visible = show
+	if not show:
+		return
+	_net_puzzle_title.text = "✦ " + str(puzzle.get("title", "Runas Coletivas"))
+	var lines: Array[String] = []
+	if str(puzzle.get("kind", "")) == "memoria":
+		var parts: Array[String] = []
+		var sequence: Array = puzzle.get("sequence", [])
+		for i: int in sequence.size():
+			var rune_id: String = str(sequence[i])
+			parts.append(("[%s]" if i < int(puzzle.get("progress", 0))
+				else "%s") % RuneCatalog.label(rune_id))
+		lines.append("Sequência coletiva: " + " → ".join(parts))
+		if float(puzzle.get("deadline", -1.0)) > 0.0:
+			lines.append("Tempo restante: %d s · a construção não para!" \
+				% int(ceilf(float(puzzle["deadline"]))))
+	else:
+		lines.append(str(puzzle.get("clue", "")))
+		var slots: Array[String] = []
+		for i: int in int(puzzle.get("length", 0)):
+			slots.append("✦" if i < int(puzzle.get("progress", 0)) else "?")
+		lines.append("Progresso coletivo: " + "   ".join(slots))
+	if bool(puzzle.get("done", false)):
+		lines.append("✔ Resolvido! Recompensa compartilhada aplicada.")
+	elif bool(puzzle.get("expired", false)):
+		lines.append("O momento das runas passou.")
+	else:
+		lines.append("Qualquer jogador toca na próxima runa. Errar zera o progresso de todos.")
+	_net_puzzle_body.text = "\n".join(lines)
+
+## Tela de vitória/derrota: pontuação detalhada + próximos passos
+## (solo e resultado compartilhado da sala em rede).
 func _build_result_panel() -> void:
 	_result_panel = PanelContainer.new()
 	_result_panel.add_theme_stylebox_override(
@@ -250,13 +358,22 @@ func update_state(state: Dictionary) -> void:
 	var show_puzzle: bool = bool(state.get("show_puzzle", false))
 	var puzzle_available: bool = bool(state.get("puzzle_available", false))
 	var puzzle_done: bool = bool(state.get("puzzle_done", false))
-	var puzzle_key: String = "%s/%s/%s" % [show_puzzle, puzzle_available, puzzle_done]
+	var net_puzzle: Dictionary = state.get("net_puzzle", {})
+	var is_net: bool = not str(state.get("net_status", "")).is_empty()
+	var puzzle_key: String = "%s/%s/%s/%s" % [show_puzzle, puzzle_available,
+		puzzle_done, is_net]
 	if _cache.get("puzzle_key", "") != puzzle_key:
 		_cache["puzzle_key"] = puzzle_key
 		_puzzle_button.visible = show_puzzle
-		_puzzle_button.disabled = not puzzle_available or puzzle_done
+		_puzzle_button.disabled = not puzzle_available and not puzzle_done
 		_puzzle_button.text = "✦ Runas ✔" if puzzle_done else \
 			("✦ Runas!" if puzzle_available else "✦ Runas (40%)")
+	if is_net:
+		var puzzle_json: String = JSON.stringify(net_puzzle)
+		if _cache.get("net_puzzle_json", "") != puzzle_json:
+			_cache["net_puzzle_json"] = puzzle_json
+			_net_puzzle_state = net_puzzle
+			_refresh_net_puzzle_panel()
 	var can_control: bool = bool(state.get("can_control", true))
 	if _cache.get("can_control", null) != can_control:
 		_cache["can_control"] = can_control
@@ -287,6 +404,10 @@ func _update_result(result: Variant) -> void:
 		bool(data.get("show_between_puzzle", false))
 	(_result_buttons["next"] as Button).visible = \
 		bool(data.get("show_next", false))
+	(_result_buttons["map"] as Button).visible = \
+		bool(data.get("show_map", true))
+	(_result_buttons["map"] as Button).text = str(data.get(
+		"map_label", "🗺 Mapa da floresta"))
 
 
 func _set_label(label: Label, key: String, text: String) -> void:

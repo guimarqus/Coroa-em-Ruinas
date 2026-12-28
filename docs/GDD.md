@@ -226,3 +226,75 @@ cada mago, puzzle certo/errado, vitória, derrota, clique de UI e um
 loop musical simples da floresta. Canais separados (Música/Efeitos/UI)
 com volume e mudo nas configurações. Na Web, o áudio só começa após a
 primeira interação (regra do navegador).
+
+## 15. Regras do multiplayer até 4 — Fase 3, Etapa C (MVP) [implementado nesta etapa]
+
+Decisões registradas **antes** de codificar a Etapa C (2026-12-28).
+Escopo: as 3 fases da floresta do MVP, até 4 jogadores cooperativos na
+mesma estrutura, servidor autoritativo WebSocket local/LAN (sem custo,
+sem contas, sem hospedagem pública). Fora: outros biomas, chefes,
+Party Mode, rankings online.
+
+- **Salas:** código de 5 caracteres; até **4 jogadores** por sala;
+  **várias salas por processo** de servidor (limite de segurança:
+  8 salas/processo), cada sala com sua própria simulação física
+  isolada. Sala vazia (todos desconectados) é encerrada e o código
+  deixa de valer.
+- **Lobby:** ao criar/entrar, o jogador vai para o lobby da sala (não
+  direto para a arena). Cada jogador escolhe **nome** (até 16
+  caracteres, sanitizado no servidor) e **mago** antes de entrar;
+  **repetição de mago é permitida** (flexibilidade de festa; o
+  cooldown é individual por jogador, então dois Gelo não compartilham
+  recarga). O lobby mostra código, jogadores (nome, mago, anfitrião,
+  conectado/desconectado) e a fase escolhida. Só o **anfitrião**
+  (quem criou; se ele desconectar, o anfitrião passa ao próximo
+  jogador conectado e ele volta como convidado ao reconectar) escolhe a fase entre as 3 da floresta e inicia a
+  partida. Entrar numa sala com partida em andamento coloca o jogador
+  direto na arena (ele entra na rotação de turnos).
+- **Entrada rápida:** botão que entra na sala em lobby com vaga mais
+  cheia do servidor; se não houver nenhuma, cria uma sala nova (e o
+  jogador vira anfitrião). Sem matchmaking público/contas.
+- **Turnos:** rotação por peça entre os jogadores **conectados**
+  (J1→J2→J3→J4→J1…); desconectado é pulado. Quem está na vez move,
+  gira e solta. Fora da vez, cada jogador pode usar a habilidade do
+  **seu** mago, com **cooldown individual** (mesmos números do solo,
+  §14.3); o servidor recusa habilidade de outro mago, em cooldown ou
+  do jogador da vez (quando há ≥2 conectados; sozinho na sala, o
+  jogador controla e também usa a habilidade). Efeitos e eventos
+  visuais/sonoros das 4 habilidades são replicados a todos.
+- **Reiniciar:** qualquer jogador conectado pode reiniciar a partida
+  (volta à mesma fase, vez do primeiro jogador conectado), com trava
+  anti-abuso de 5 s entre reinícios durante a partida (na tela de
+  resultado, imediato). Após vitória/derrota, o anfitrião decide:
+  próxima fase, jogar de novo ou voltar ao lobby (trocar fase/magos);
+  o resultado (pontuação/estrelas pela mesma fórmula do solo, §14.2)
+  é compartilhado. Multiplayer **não** grava no save solo.
+- **Puzzle durante a fase em rede — "Runas Coletivas" (sem pausa
+  injusta):** ao atingir 40% da altura, o servidor abre um momento
+  sincronizado de **60 s**: a sequência de runas da fase aparece para
+  todos num painel **não modal** e a construção **não pausa** (quem
+  está na vez continua construindo). Qualquer jogador conectado pode
+  tocar na próxima runa; o progresso é **coletivo** (cada toque certo
+  avança para todos; toque errado zera o progresso coletivo, sem
+  outra penalidade). Resolver dá **+300 pontos compartilhados e
+  recarrega as habilidades de todos**, uma vez por partida. Se o
+  tempo acabar, o momento fecha sem recompensa.
+- **Puzzle entre fases em rede — cooperativo:** após vencer as fases
+  1–2, o Puzzle da Floresta (§14.4) fica disponível na tela de
+  resultado compartilhada, com a mesma regra coletiva (progresso
+  comum, qualquer jogador toca, erro zera). Resolver guarda **+500
+  pontos de bônus da sala** para a próxima partida da sala. É
+  opcional: o anfitrião pode avançar sem resolver.
+- **Desconexão/reconexão:** o slot (nome + mago) fica reservado
+  enquanto houver alguém na sala; a vez pula o desconectado e, se era
+  a vez dele, passa ao próximo conectado. Reconectar com o mesmo
+  código **e o mesmo nome** devolve o mesmo slot/mago e o estado
+  atual da partida. Sala cheia com slot reservado só aceita a
+  reconexão do dono do slot. Se todos saem, a sala encerra.
+- **Indicadores:** sala, fase, sua posição (J1–J4), vez, jogadores
+  (nome/mago/conectado) e RTT, legíveis em tela mobile horizontal.
+- **Validação do servidor:** intenções fora de turno/regra, mago ou
+  fase inválidos, não-anfitrião tentando iniciar/trocar fase, runa
+  fora do momento do puzzle e tentativas de ditar estado são
+  recusados sem alterar o estado; limite de intenções por segundo
+  por conexão continua valendo.

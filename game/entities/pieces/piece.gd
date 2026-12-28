@@ -42,6 +42,12 @@ func setup(p_definition: PieceDefinition, p_material: MaterialDefinition) -> voi
 	body_entered.connect(_on_body_entered)
 
 
+## Já tocou base/peça: só então conta p/ altura da estrutura (peça
+## caindo do spawn não é altura construída nem libera puzzle).
+func has_contacted() -> bool:
+	return _has_contacted
+
+
 func top_y() -> float:
 	var result: float = INF
 	for p: Vector2 in definition.polygon:
