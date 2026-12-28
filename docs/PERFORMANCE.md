@@ -29,3 +29,45 @@ Atualizado na correção do gate da Fase 0 (achados A03/A08). Nenhum número aba
 ## Protocolo
 
 Toda medição registra: commit/build, aparelho, SO, navegador, resolução, rede, cena, nº de corpos e método (ver `TEST_PLAN.md`). Meta sem medição continua meta; resultado sem contexto não vira conclusão.
+
+## Medições da Etapa A da Fase 3 (2026-12-28) — ambiente, não aparelho
+
+Feedback real do usuário na v3: "muito lagado, inviável e injogável"
+no iPhone XR/Safari (evidência 20). Causas encontradas por auditoria +
+medição (evidências 21/22, sonda reproduzível
+`game/tests/perf_probe.tscn`, Xvfb/llvmpipe — **não é iPhone**):
+
+| Métrica (ambiente) | Antes (v3) | Depois (v4) |
+|---|---:|---:|
+| Draw calls/frame, arena vazia | 631,9 | 77,0 |
+| Draw calls/frame, estresse (~10 peças) | 987,9 | 104,3 |
+| Frame médio Xvfb, vazia / estresse | 86,0 / 93,3 ms | 26,7 / 31,9 ms |
+| Primitivas/frame, estresse | 37.625 | 3.639 |
+| Memória de vídeo (monitor), estresse | 33,0 MB | 19,0 MB |
+| `index.pck` | 1.253.344 B | 712.952 B |
+| Texturas exportadas (RGBA teórico) | 13,8 MB (3 camadas 1440×810) | 6,0 MB (fundo 1280×720 + sprites) |
+
+Causas do lag na v3: 3 camadas de fundo fullscreen 1440×810 sem
+compressão (import lossless, `compress/mode=0`, apesar das flags de
+VRAM do preset) redesenhadas a cada frame com névoa/vaga-lumes/
+vinheta; arena redesenhando pedestal+meta+fantasma (~centenas de
+comandos, linhas antialiased) a cada frame; mago procedural
+redesenhado a cada frame; peças com dezenas de comandos cada;
+HUD reatribuindo todos os textos a cada frame. Em WASM de thread
+única no Safari, esse custo de CPU/canvas + overdraw explica o lag.
+
+Correções v4: fundo assado em 1 sprite 1280×720; pedestal/meta
+desenhados 1× (`arena_static.gd`); peças/fantasma/réplicas como
+`PieceVisual` em cache (3 draw calls/peça, zero `_draw`); mago sprite
+(só transformação); HUD com cache de valores e atualização periódica
+a 10 Hz; importação lossy + mipmaps; testes fora do export Web;
+qualidade **Baixa (padrão, iPhone XR) / Alta** persistida em
+`user://configuracoes.cfg` (Alta = vaga-lumes a 12 Hz, pulso da runa
+a 15 Hz, puffs de impacto, brilho da coroa); contador de FPS ligável
+(menu ou F3) para o usuário medir no aparelho.
+
+**O que só o aparelho confirma:** FPS real no iPhone XR/Safari
+(versão do iOS a informar), toque e carregamento. Nenhum FPS de
+aparelho é afirmado aqui. Protocolo: abrir a build, ligar FPS no menu
+(ou F3), jogar 1 partida na qualidade Baixa e relatar FPS típico/
+mínimo percebido + iOS/Safari.

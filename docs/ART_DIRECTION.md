@@ -104,3 +104,34 @@ usar assets gratuitos licenciados (CC0), sempre registrados em
   modificação), sem login/pagamento; incluir só arquivos usados;
   registrar autor/fonte/licença/modificações; crédito no jogo mesmo
   quando a licença não exige; nunca executar scripts de pacotes.
+
+## Linguagem v4 (2026-12-28, Fase 3 Etapa A)
+
+Após o usuário reprovar os sprites v3 misturados ("destoantes e
+indesejáveis") e o desempenho ("muito lagado, inviável e injogável"),
+a apresentação foi unificada numa **única linguagem pintada original**,
+gerada por IA a partir da folha de conceito dos magos
+(`docs/ASSET_LICENSES.md`, fontes em `docs/art/v4-source/`):
+
+- **Mesma mão em tudo:** pincelada visível, contorno quente marrom,
+  formas arredondadas, paleta da direção (noite `#241A4D`, arcano
+  `#7B3FD4`, coroa `#F4B942`, fogo/gelo/natureza) e mesmo nível de
+  detalhe em fundo, magos, peças, pedestal e UI. Sem pixel art.
+- **Fundo assado em 1 imagem** 1280×720 (floresta crepuscular, castelo
+  em ruínas, cogumelos nas bordas, clareira central livre), escurecido
+  e dessaturado em relação ao primeiro plano, vinheta assada. Nada de
+  camadas fullscreen redesenhadas por frame.
+- **Os 4 magos como sprites coerentes** com as silhuetas do conceito:
+  Fogo baixo/largo vermelho, Gelo alto/fino azul de óculos e cachecol,
+  Natureza verde orgânica assimétrica, Arcano roxo dramático de capa
+  grande. Gelo joga nesta etapa; os quatro aparecem na tela de seleção
+  do menu (habilidades jogáveis são a etapa seguinte do MVP).
+- **Peças/pedestal/UI** com as texturas pintadas da mesma folha
+  (madeira com veios/pregos, pedra com musgo, gelo translúcido,
+  pergaminho), contorno quente consistente; estado congelado =
+  textura de gelo + contorno claro (nunca só cor).
+- **Leveza é direção de arte:** sprites no tamanho real de exibição,
+  importação lossy com mipmaps, efeitos ambientes só na qualidade
+  Alta (padrão Baixa para o iPhone XR). Screenshots:
+  `docs/art/fase3-gameplay-v4.png`, `docs/art/fase3-magos-v4.png`,
+  `docs/art/menu-v4.png`. Aprovação do usuário pendente.

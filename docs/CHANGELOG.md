@@ -25,3 +25,9 @@
 - Menu Solo/Criar sala/Entrar com código; arena com indicador sala/vez/RTT; réplicas interpoladas a partir de snapshots de 20 Hz.
 - Testes reais em rede local: 13/13 sessões (10 curtas, 10 peças, desconexão/reconexão, +150 ms artificial), divergência 0,0 px após assentamento, RTT ~16,5–17,4 ms localhost, CPU média do servidor 2,81% de 1 núcleo, RSS ~123 MB. Regressão solo 16/16; export Web atualizado.
 - Pendentes: partida LAN PC×iPhone XR com 2 pessoas, playtest com 5 pessoas, gate da Fase 3. Relatório: `RELATORIO_FASE_2.md`.
+
+## Fase 3 — Etapa A: performance + coesão visual v4 — 2026-12-28
+- Feedback do usuário no iPhone XR (lag inviável; sprites v3 destoantes) registrado em `docs/evidencias/20-feedback-usuario-fase3-etapa-a.md`; Fase 3 autorizada com Etapa A antes do conteúdo do MVP.
+- Performance medida antes/depois no ambiente (Xvfb/llvmpipe, não é aparelho): draw calls 632→77 (arena vazia) e 988→104 (estresse), frame médio 86→27 ms e 93→32 ms, pck 1.253.344→712.952 bytes. Fundo assado em 1 sprite, peças/pedestal/fantasma/mago em cache sem redesenho por frame, HUD com cache e atualização a 10 Hz, qualidade Baixa/Alta persistida (padrão Baixa) e contador de FPS ligável (menu/F3).
+- Arte v4 original gerada por IA a partir do conceito: fundo da floresta, 4 magos como sprites coerentes (Gelo em cena; tela de seleção no menu), texturas madeira/pedra/gelo/pergaminho para peças/pedestal/UI. Assets CC0 da v3 removidos. Relatório: `RELATORIO_FASE_3_ETAPA_A.md`.
+- Pendentes: FPS real no iPhone XR/Safari (contador incluído), aprovação estética v4, conteúdo do MVP (etapa seguinte).

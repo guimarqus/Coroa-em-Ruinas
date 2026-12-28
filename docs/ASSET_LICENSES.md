@@ -35,3 +35,31 @@ visual 3D/flat incompatível), Kenney Platformer Art Mushrooms/Toon
 Characters (flat/sem mago), CraftPix freebies (licença proíbe
 redistribuir o arquivo-fonte, incompatível com repo público), LuizMelo/
 Calciumtrice/FreeGameSprites (pixel art), Arcane Wizard (pago).
+
+## Assets v4 — arte original gerada por IA (2026-12-28, Fase 3 Etapa A)
+
+O usuário reprovou a coesão dos sprites v3 misturados
+(GDQuest/Drummyfish/Kenney) e o desempenho no iPhone XR
+(`docs/evidencias/20-feedback-usuario-fase3-etapa-a.md`). A v4 usa
+**arte original gerada por IA generativa (Muse)** a partir da folha de
+conceito dos magos do próprio projeto, numa única linguagem pintada.
+Fontes em `docs/art/v4-source/` (fora do export Web); processamento
+reproduzível por `docs/art/v4-source/processar_assets_v4.py`
+(recorte, chroma-key magenta com despill, escurecimento/vinheta do
+fundo, redimensionamento para o tamanho real de exibição).
+
+| Item | Origem | Arquivos no repo | Uso |
+|---|---|---|---|
+| Fundo da floresta crepuscular (1792×1008 → 1280×720) | IA generativa (Muse), prompt a partir do conceito/direção de arte | `docs/art/v4-source/fundo-floresta-fonte.webp`; `game/stages/forest_arena/art/fundo_floresta.png` | Fundo assado em 1 camada da arena e do menu |
+| Folha dos 4 magos sobre magenta (2048×1024) | IA generativa (Muse), mesma referência de estilo | `docs/art/v4-source/magos-folha-fonte.webp`; `game/entities/characters/art/mago_fogo.png`, `mago_gelo.png`, `maga_natureza.png`, `mago_arcano.png` (altura 384 px, alfa) | Gelo em cena; os 4 na tela de seleção do menu |
+| Folha de texturas madeira/pedra/gelo/pergaminho (1024×1024) | IA generativa (Muse), mesma paleta | `docs/art/v4-source/texturas-fonte.webp`; `game/entities/pieces/art/{madeira,pedra,gelo}.png`, `game/ui/theme/art/painel_{pergaminho,madeira}.png` (256×256) | Peças, pedestal e UI |
+
+Direitos: imagens geradas para este projeto, sem personagens ou assets
+de jogos existentes; registradas aqui conforme ADR-0004. Aprovação
+estética final pelo usuário continua pendente (playtest no aparelho).
+
+**Removidos na v4** (não estão mais no jogo nem no export): camadas de
+fundo e fontes CC0 da v3 (GDQuest, Drummyfish, Kenney — seção acima
+fica como registro histórico), `pedra_tijolos.png`, textura de gelo do
+mago procedural e `compose_background.py`. O crédito na tela inicial
+foi atualizado para a arte v4.
