@@ -285,3 +285,198 @@ arquivos forem tocados.
 pessoas, iOS/Safari exato, navegador desktop de referência e
 confirmação de D5/D9/D10. O gate da Fase 4 continua aguardando essas
 validações e a aprovação explícita do usuário.
+
+---
+
+## Adendo 2026-12-29 (noite) — auditoria pelo `AGENTS (1).md` e commits `f3bf6c3`/`fd1594f`
+
+O proprietário esclareceu que o documento é o **`AGENTS (1).md`** na raiz
+do repo (254 linhas, commit `fd1594f` "feat: agent codex"), lido
+integralmente para este adendo. Estado auditado agora: `main` em
+`81d84e5`, versão `0.5.1-revisao-visual`, incluindo `f3bf6c3`
+"Revisar apresentação da arena e validar build Web" (44 arquivos) e o
+próprio `fd1594f` (só adiciona o handoff, 254 linhas, nenhum código).
+
+### Conflito de estado e resolução (regra 1.2 do próprio handoff)
+
+O `AGENTS (1).md` é um handoff de 29/12/2026 para o Codex CLI com
+estado de referência **Fase 1 (`0.1.0-fase1`)**, missão de redesign
+visual da Fase 1 e proibição de avançar à Fase 2 sem aprovação
+(seções 1.4, 2.6, 10, 11.6, 12). O checkout real é posterior: o
+proprietário aprovou explicitamente a Fase 2 (após o playtest "física
+muito boa, estética ruim") e a Fase 3 ("passe para fase 3 mas melhore
+e refine muito", após reprovar lag/sprites no iPhone XR), o MVP
+`0.5.0-fase3-mvp` foi entregue em `55b0c7b` e depois entraram a revisão
+visual `0.5.1` e o handoff. Pela seção 1.2 do próprio documento
+("Pedido atual e decisões explícitas do proprietário prevalecem... Em
+conflito, esclareça e registre") e pela 1.3 ("confirme a versão atual,
+não restaure código velho"), **Fase 2/3 não são violação de gate** e
+nada deve ser revertido. O que está desatualizado no handoff é o
+estado/fase/agente principal (Codex CLI como principal; na prática
+Muse e Codex alternaram) e a missão imediata. O relatório da revisão
+visual (`docs/RELATORIO_REVISAO_VISUAL_FASE_1.md`) já registrou esse
+conflito corretamente ao aplicar o pedido sobre o checkout da Fase 3
+sem apagar entregas posteriores. A consolidação dos dois documentos é
+proposta no fim deste adendo e **aguarda aprovação** — não foi feita.
+
+### Commit `f3bf6c3` — o que mudou e conformidade
+
+Mudanças de código (5 scripts + projeto + tema/fontes + testes):
+
+- **Mundo lógico fixo também no solo** (`forest_arena.gd:129-141`):
+  centro/base fixos 640/640 em todos os modos, fundo em 1280×720;
+  `project.godot` stretch `canvas_items`/`keep` (era `expand`) e tema
+  customizado. **ADR-0007** registra a decisão e é coerente com a
+  implementação (letterbox, sem mover colliders/peças/runa/guia;
+  entrada convertida pelo viewport). Ressalva: o número 0007 foi usado
+  aqui, então o ADR do protocolo de rede recomendado no P2-2 desta
+  auditoria passa a ser o **ADR-0008** quando escrito.
+- **HUD por regiões** (`hud.gd`): painéis índigo translúcidos com
+  filete dourado (`MedievalUI.dark_panel()`), topo esquerdo distingue
+  **Atual** e **A seguir** (o campo antigo "Próxima" exibia a peça
+  ativa — correção real), perdas dinâmicas; topo central "Alcance a
+  runa · altura %" + "Estável X / 3,0 s" + barra; reiniciar/menu topo
+  direito; esquerda/direita/Girar rodapé esquerdo; habilidade com
+  ícone+nome, cooldown real em segundos e `disabled`
+  (`hud.gd:353-366`) e SOLTAR destacado no rodapé direito. Snapshot
+  replica `following_piece`/`stability_text` ao cliente
+  (`forest_arena.gd` `snapshot_state`), sem quebrar o protocolo
+  (campos aditivos). Não há "tempo restante" no topo central porque
+  não existe timer de partida nas regras — desvio apenas textual da
+  tabela da seção 2.3, sem regra inventada. **Miniatura gráfica da
+  peça continua ausente** (forma/material só em texto; já registrado
+  como P2 no relatório da revisão).
+- **Glifos quebrados**: emojis removidos dos rótulos (mapa,
+  multiplayer, créditos, sons, cadeado, coroa do anfitrião, cogumelo do
+  mapa virou ✦) e tema `game/ui/theme/game_theme.tres` com Noto Sans +
+  Noto Sans Symbols + Symbols 2 como fallbacks. Restam apenas símbolos
+  tipográficos (✦ ❄ ✹ ❀ ★ ☆ ⚠ ⚙ ➜ ⚡ ✔ ◀ ▶ ↓) cobertos pelas fontes
+  embutidas — verificado por varredura de código e pela captura Web
+  `docs/art/fase1-revisao-web-arena.png` (glifos legíveis, HUD nas
+  regiões da seção 2.3). Não depende mais de emoji da fonte do sistema.
+- **Licenças das fontes**: `game/ui/theme/fonts/OFL.txt` presente
+  (SIL OFL 1.1, "Copyright 2018 The Noto Project Authors"), registro em
+  `docs/ASSET_LICENSES.md:10` confere (origem, licença, uso, sem
+  alteração) e créditos no jogo citam as fontes
+  (`main_menu.gd:539`). Conforme AGENTS.md do repo e seção 5 do
+  handoff.
+- **Acessibilidade**: foco visível dourado e `FOCUS_ALL` nos botões
+  (`medieval_ui.gd`), estados normal/hover/pressed/disabled
+  preservados, ícone+texto nas ações, reduzir efeitos já existente
+  (partículas/vaga-lumes/movimento do mago) e som com mudo/volumes.
+  Botões de controle com 80–84 unidades lógicas de altura.
+- **Menu sem modos fictícios**: Jogar, Mapa, Escolher mago,
+  Multiplayer (até 4), Configurações e Créditos são todos funcionais
+  no MVP; nenhum relatório de desenvolvimento na UI.
+- **Testes novos**: harness solo ganhou resize com peça ativa
+  (844×390 preserva centro/base/ghost), resize durante cooldown com
+  peça congelada (1024×768 preserva posição/freeze/recarga), preview
+  ativa≠seguinte, snapshot com os campos novos e estado entre peças.
+  Runner de rede passou a funcionar no Windows sem `/proc` (sem
+  inventar métricas). Evidências 32–39 e 9 capturas versionadas,
+  incluindo Web/Chromium local com 0 erros de console e 18 avisos
+  WebGL após resize declarados.
+- **Docs**: AGENTS.md do repo, README, CHANGELOG, PERFORMANCE,
+  ART_DIRECTION, TEST_PLAN, ARCHITECTURE e ADR-0001 atualizados de
+  forma coerente; versão `0.5.1-revisao-visual` consistente em
+  `project.godot:18`, `main_menu.gd:9` e README (a duplicação de
+  versão do P3-3 continua existindo, hoje sincronizada).
+
+### Seção 2 do handoff aplicada ao estado atual
+
+- **Arte em camadas editáveis**: fundo, pedestal/linha da runa
+  (`ArenaStatic`), peças, magos, ghost e HUD são elementos separados e
+  dinâmicos; nenhuma imagem única com HUD/peça embutidos. **Desvio
+  justificado**: o fundo é uma imagem pintada assada única
+  (`forest_background.gd:3-12`), sem os 3–4 planos de parallax da
+  seção 2.2 — foi a correção do lag reprovado pelo proprietário no
+  iPhone XR (draw calls 988→~110 em estresse no ambiente), decisão
+  posterior que prevalece pela regra 1.2. Vaga-lumes só na qualidade
+  Alta.
+- **Proporções/resize**: mundo lógico 1280×720 com letterbox cobre
+  16:9 sem faixas, 19,5:9 (844×390 → 693×390 + faixas laterais) e 4:3
+  (1024×768 → 1024×576 + faixas verticais), com capturas reais e
+  testes de resize em partida/cooldown executados. **Portrait
+  acidental não tem aviso de orientação** (só letterbox pequeno) e
+  **safe areas não são tratadas explicitamente** (nenhum uso de
+  `DisplayServer.get_display_safe_area`; o letterbox lateral em
+  19,5:9 mitiga notch, mas não foi verificado no XR real).
+- **Alvos de toque**: 80–84 unidades lógicas de altura ≈ 45–48 px CSS
+  em janela 844×390 (escala 0,542) e ≈ 46–48 px CSS no XR paisagem
+  (896×414, escala 0,575) — dentro da proposta de ~44–48 px; a
+  **largura** dos botões ◀ ▶ (76 unidades ≈ 41–44 px CSS) fica no
+  limite inferior. Medição efetiva no aparelho continua pendente.
+
+### Seções 6/8/9 — conformidade
+
+- **Seção 6 (stack/arquitetura)**: conforme — Godot 4.7.2-stable,
+  GDScript tipado, Compatibility, 1280×720, Web sem threads, pt-BR,
+  landscape, function-first, Resources tipados, simulação × input ×
+  apresentação × rede separados, save JSON versionado validado.
+  Multiplayer autoritativo WebSocket até 4 já existe (Fase 3),
+  adiantado em relação ao handoff, com as aprovações registradas.
+- **Seção 8 (rotina)**: baseline/testes/Web/Git seguidos na revisão
+  visual com evidências versionadas e limitações declaradas (Chromium
+  local ≠ Safari físico; Windows/Intel ≠ iPhone). Builds fora do Git,
+  `.playwright-cli/` ignorado.
+- **Seção 9 (metas/gates)**: metas continuam metas — FPS/carga/toque/
+  áudio/safe areas no iPhone XR real, playtest com 5 pessoas e
+  aprovação estética **continuam pendentes do usuário**; nada disso é
+  afirmado. O gate da Fase 4 segue aguardando aprovação explícita.
+
+### Verificações executadas neste adendo (números de hoje)
+
+| Verificação | Resultado |
+|---|---|
+| Import headless, 1ª vez neste checkout (log inteiro lido) | exit 0, **mas com ERRORs**: tema customizado tentou carregar as fontes Noto antes de importadas (`game_theme.tres` Parse Error, "Error loading custom project theme"); a importação concluiu e se autocorrigiu |
+| Import headless, 2ª vez | exit 0, **0 ERROR** no log |
+| `--check-only` nos 5 scripts alterados por `f3bf6c3` | 5/5 exit 0, sem erro/warning |
+| Harness solo (inclui testes novos de resize/preview/snapshot) | **70/70 PASS**, exit 0, 0 `SCRIPT ERROR`; vazamento de 8 objetos/4 recursos no encerramento persiste (P3-5) |
+| Suíte de rede | **não reexecutada** neste adendo: `f3bf6c3` só adiciona campos ao snapshot e torna o sampler Windows-safe; a fragilidade do roteiro (6/7 na auditoria principal, 7/7 na execução final da revisão, divergência máx. 1,612 px) continua valendo como P1-4 |
+
+### Novos achados
+
+- **P2-8. Fontes Noto custam tamanho e draw calls.** Os três `.ttf`
+  somam 1,48 MB; o `index.pck` foi de 950.072 B (Fase 3) para
+  1.783.260 B (+88%) e a sonda da revisão mediu draw calls de estresse
+  109→137,4 no mesmo ambiente. Para Web mobile é custo de carga real:
+  subsetting das fontes aos glifos usados (latim pt-BR + símbolos da
+  UI) deve recuperar a maior parte sem perder cobertura. Esforço
+  estimado: 1–3 h + revalidação visual/Web.
+- **P2-9. Portrait sem aviso e safe area implícita.** Sem tela/aviso
+  "gire o aparelho" em retrato e sem leitura de safe area; depende só
+  do letterbox. Resolver junto da validação no XR (se o letterbox
+  bastar, registrar em ADR; senão, aviso em portrait + margens de
+  safe area). Esforço estimado: 1–2 h.
+- **P3-7. Primeiro import em checkout limpo polui o log com ERRORs do
+  tema/fontes** (reproduzido hoje; exit 0 e autocorreção no import).
+  Confunde a baseline da seção 8.1 ("ler o log inteiro") e pode
+  mascarar erro real. Mitigar documentando "rode o import duas vezes
+  em checkout limpo" no README/AGENTS ou adiando o tema customizado.
+- **P3-8. Dois documentos de agentes com nomes quase iguais**
+  (`AGENTS.md` × `AGENTS (1).md`) e estados conflitantes na superfície
+  — risco real de um agente futuro seguir o handoff desatualizado e
+  tentar "voltar à Fase 1". Consolidação proposta abaixo.
+
+Nenhum P0/P1 novo. Os P1-1 a P1-4 da auditoria principal continuam
+abertos e inalterados por estes commits.
+
+### Proposta de consolidação dos AGENTS (aguarda aprovação do proprietário)
+
+1. Manter **um único `AGENTS.md`** na raiz como contrato vivo,
+   incorporando do handoff o que ele traz de novo e ainda não está no
+   AGENTS atual: regra de conflito 1.2 explícita, critérios de
+   HUD/regiões e glifos da seção 2.3, resize/mundo lógico da 2.4
+   (já ADR-0007), rotina de baseline da seção 8, classificação
+   P0–P3 e formato de evidências da seção 9, e a identidade/paleta da
+   seção 5 como referência rápida (sem duplicar o GDD).
+2. Atualizar o estado no documento consolidado: Fase 3 MVP entregue
+   (0.5.1), gate da Fase 4 aguardando o usuário, pendências reais
+   (XR/FPS/playtest), agentes alternando Muse/Codex sob o mesmo
+   contrato.
+3. Aposentar o `AGENTS (1).md`: mover para
+   `docs/historico/AGENTS-handoff-codex-2026-12-29.md` (preserva o
+   histórico, some o nome duplicado da raiz) ou removê-lo após a
+   consolidação, conforme preferência do proprietário.
+4. Não consolidar sem aprovação: esta auditoria só propõe; nenhum dos
+   dois arquivos foi alterado neste adendo.
