@@ -132,20 +132,13 @@ var _mage_actors: Dictionary = {}  # slot -> MageActor (só CLIENT)
 var _mage_labels: Dictionary = {}  # slot -> Label (só CLIENT)
 var _mage_actors_key: String = ""
 var _last_event_seq_seen: int = -1  # CLIENT: eventos já reproduzidos
-var _cast_from: Vector2 = Vector2.ZERO
-var _cast_color: Color = Color(0.45, 0.80, 0.98)
+var _effects: ArenaEffects
 var _leaving_to_lobby: bool = false
 var _local_message: String = ""
 var _local_message_until_msec: int = 0
 var _message: String = ""
 var _message_timer: float = 0.0
-var _cast_beam_timer: float = 0.0
-var _cast_target: Vector2 = Vector2.ZERO
-var _blast_timer: float = 0.0
-var _blast_pos: Vector2 = Vector2.ZERO
-var _impacts: Array[Dictionary] = []
 var _impact_sound_cooldown: float = 0.0
-var _time: float = 0.0
 var _result: Dictionary = {}
 var _replicas: Dictionary = {}  # id -> PieceReplica (só CLIENT)
 var _net_state: Dictionary = {}  # último snapshot aplicado (só CLIENT)
@@ -158,7 +151,7 @@ func _init() -> void:
 	_sim.ghost_changed.connect(_sync_ghost_visual)
 	_sim.hud_changed.connect(_push_hud)
 	_sim.roots_changed.connect(_sync_roots_line)
-	_sim.redraw_requested.connect(queue_redraw)
+	_sim.redraw_requested.connect(_on_sim_redraw_requested)
 	_sim.message_requested.connect(_on_sim_message)
 	_sim.piece_dropped.connect(_on_sim_piece_dropped)
 	_sim.piece_impacted.connect(_on_piece_impacted)
@@ -188,6 +181,9 @@ func _ready() -> void:
 		_static_layer.z_index = -5
 		add_child(_static_layer)
 		_static_layer.setup(_sim.center_x, _sim.base_top_y, stage.base_width, goal_y())
+		_effects = ArenaEffects.new()
+		_effects.z_index = -1
+		add_child(_effects)
 	_build_base()
 	if mode != Mode.SERVER:
 		_mage = MageActor.new()
@@ -196,6 +192,7 @@ func _ready() -> void:
 			_sim.center_x - stage.base_width * 0.5 - 84.0, _sim.base_top_y + 16.0)
 		_mage.z_index = 5
 		add_child(_mage)
+		_effects.mage_actor = _mage
 		for i: int in 4:
 			var line := Line2D.new()
 			line.width = 7.0
@@ -317,8 +314,8 @@ func restart_match() -> void:
 		pending = _room_pending_bonus
 	_message = ""
 	_result = {}
-	_blast_timer = 0.0
-	_cast_beam_timer = 0.0
+	if _effects != null:
+		_effects.reset()
 	_sim.restart(pending)
 	_sync_ghost_visual()
 	_push_hud()
@@ -611,21 +608,18 @@ func _play_snapshot_events(snapshot: Dictionary) -> void:
 			"cast":
 				var def: MageDefinition = MageCatalog.get_mage(
 					SafeConvert.as_string(event.get("mage_id", "gelo"), "gelo"))
-				_cast_color = def.color
-				_cast_target = Vector2(
+				var target := Vector2(
 					SafeConvert.as_float(event.get("x", 640.0), 640.0),
 					SafeConvert.as_float(event.get("y", 300.0), 300.0))
-				_cast_from = _cast_target + Vector2(-260, 190)
+				_effects.cast_from = target + Vector2(-260, 190)
 				if _mage_actors.has(slot):
 					var actor: MageActor = _mage_actors[slot]
 					actor.play_cast()
-					_cast_from = actor.staff_tip()
-				_cast_beam_timer = 0.6
-				if SafeConvert.as_string(event.get("mage_id", ""), "") == "fogo":
-					_blast_pos = _cast_target
-					_blast_timer = 0.55
+					_effects.cast_from = actor.staff_tip()
+				_effects.play_cast(def.color, target,
+					SafeConvert.as_string(event.get("mage_id", ""), "") == "fogo")
 				AudioDirector.play_sfx("magic_" + str(def.id))
-				queue_redraw()
+				_effects.queue_redraw()
 			"drop":
 				AudioDirector.play_sfx("drop", 0.7)
 			"puzzle_ok":
@@ -813,20 +807,10 @@ func _on_result_action(action: String) -> void:
 			get_tree().change_scene_to_file(MENU_SCENE)
 
 func _process(delta: float) -> void:
-	_time += delta
 	_impact_sound_cooldown = maxf(0.0, _impact_sound_cooldown - delta)
-	if _cast_beam_timer > 0.0:
-		_cast_beam_timer = maxf(0.0, _cast_beam_timer - delta)
-		queue_redraw()
-	if _blast_timer > 0.0:
-		_blast_timer = maxf(0.0, _blast_timer - delta)
-		queue_redraw()
-	if not _impacts.is_empty():
-		for impact: Dictionary in _impacts:
-			impact["age"] = float(impact["age"]) + delta
-		_impacts = _impacts.filter(
-			func(i: Dictionary) -> bool: return float(i["age"]) < 0.45)
-		queue_redraw()
+	if _effects != null:
+		_effects.use_mage_tip = mode == Mode.SOLO
+		_effects.update(delta)
 	if _message_timer > 0.0:
 		_message_timer -= delta
 		if _message_timer <= 0.0 and mode != Mode.CLIENT \
@@ -886,6 +870,11 @@ func _sync_ghost_visual() -> void:
 
 # ------------------------------------- apresentação dos eventos da simulação
 
+func _on_sim_redraw_requested() -> void:
+	if _effects != null:
+		_effects.queue_redraw()
+
+
 func _on_sim_message(text: String, seconds: float) -> void:
 	_message = text
 	_message_timer = seconds
@@ -897,7 +886,8 @@ func _on_sim_piece_dropped(_piece: Piece) -> void:
 
 
 func _on_piece_impacted(piece: Piece, strength: float) -> void:
-	_impacts.append({"pos": piece.global_position, "age": 0.0, "strength": strength})
+	if _effects != null:
+		_effects.add_impact(piece.global_position, strength)
 	if mode == Mode.SOLO and _impact_sound_cooldown <= 0.0:
 		_impact_sound_cooldown = 0.15
 		AudioDirector.play_sfx("impact",
@@ -906,16 +896,13 @@ func _on_piece_impacted(piece: Piece, strength: float) -> void:
 
 func _on_sim_cast_presented(cast_mage_id: String, _slot: int,
 		color: Color, target: Vector2) -> void:
-	_cast_color = color
-	_cast_target = target
-	_cast_beam_timer = 0.6
-	if cast_mage_id == "fogo":
-		_blast_pos = target
-		_blast_timer = 0.55
+	if _effects != null:
+		_effects.play_cast(color, target, cast_mage_id == "fogo")
 	if mode == Mode.SOLO:
 		if _mage != null:
 			_mage.play_cast()
-			_cast_from = _mage.staff_tip()
+			if _effects != null:
+				_effects.cast_from = _mage.staff_tip()
 		AudioDirector.play_sfx("magic_" + cast_mage_id)
 
 
@@ -1267,67 +1254,3 @@ func set_goal_height_for_test(height: float) -> void:
 func set_lost_limit_for_test(limit: int) -> void:
 	stage.lost_piece_limit = limit
 
-func _draw() -> void:
-	# Só efeitos transitórios. Fundo, pedestal, runa, peças, fantasma e
-	# mago são nós em cache (v4) — nada de redesenho por frame.
-	if _cast_beam_timer > 0.0:
-		_draw_cast_beam()
-	if _blast_timer > 0.0:
-		_draw_blast()
-	for impact: Dictionary in _impacts:
-		_draw_impact(impact)
-
-func _draw_cast_beam() -> void:
-	var alpha: float = clampf(_cast_beam_timer / 0.6, 0.0, 1.0)
-	var from: Vector2 = _cast_from
-	if mode == Mode.SOLO and _mage != null:
-		from = _mage.staff_tip()
-	var to: Vector2 = _cast_target
-	var beam: Color = _cast_color
-	if not GameSettings.reduce_effects:
-		draw_line(from, to, Color(beam, alpha * 0.22), 15.0, true)
-		draw_line(from, to, Color(beam.lightened(0.25), alpha * 0.55), 8.0, true)
-	draw_line(from, to, Color(beam.lightened(0.65), alpha * 0.95), 3.2, true)
-	if not GameSettings.reduce_effects:
-		var burst: float = 1.0 - alpha
-		draw_circle(to, 26.0 * alpha + 10.0, Color(beam, alpha * 0.35))
-		draw_arc(to, 16.0 + burst * 52.0, 0.0, TAU, 32,
-			Color(beam.lightened(0.6), alpha * 0.85), 4.0, true)
-
-func _draw_blast() -> void:
-	var t: float = 1.0 - clampf(_blast_timer / 0.55, 0.0, 1.0)
-	var fade: float = 1.0 - t
-	var radius: float = 30.0 + t * 165.0
-	draw_circle(_blast_pos, radius * 0.55,
-		Color(1.0, 0.55, 0.18, 0.30 * fade))
-	draw_arc(_blast_pos, radius, 0.0, TAU, 40,
-		Color(1.0, 0.72, 0.25, 0.85 * fade), 6.0, true)
-	if GameSettings.rich_effects():
-		var rng := RandomNumberGenerator.new()
-		rng.seed = 99
-		for i: int in 10:
-			var ang: float = rng.randf_range(0.0, TAU)
-			var dist: float = radius * rng.randf_range(0.5, 1.05)
-			draw_circle(_blast_pos + Vector2(cos(ang), sin(ang)) * dist,
-				rng.randf_range(4.0, 10.0) * fade + 2.0,
-				Color(1.0, 0.62, 0.20, 0.55 * fade))
-
-func _draw_impact(impact: Dictionary) -> void:
-	var age: float = float(impact["age"])
-	var pos: Vector2 = impact["pos"]
-	var strength: float = clampf(float(impact["strength"]) / 420.0, 0.35, 1.4)
-	var t: float = age / 0.45
-	var fade: float = 1.0 - t
-	if GameSettings.rich_effects():
-		var rng := RandomNumberGenerator.new()
-		rng.seed = int(pos.x * 3.0 + pos.y)
-		for i: int in 6:
-			var ang: float = rng.randf_range(PI * 0.95, PI * 2.05)
-			var dist: float = (14.0 + t * 56.0 * strength) * rng.randf_range(0.55, 1.15)
-			var puff: Vector2 = pos + Vector2(cos(ang) * dist, sin(ang) * dist * 0.45) \
-				+ Vector2(0, -t * 14.0)
-			draw_circle(puff, (5.0 + t * 10.0) * strength,
-				Color(0.88, 0.84, 0.78, 0.28 * fade))
-	if not GameSettings.reduce_effects:
-		draw_arc(pos, (18.0 + t * 110.0) * strength, 0.0, TAU, 32,
-			Color(1, 1, 1, 0.50 * fade), 3.5, true)
