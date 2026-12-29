@@ -24,7 +24,9 @@ const INTENT_ABILITY: int = 7
 const INTENT_PUZZLE: int = 8
 
 var _next_label: Label
+var _following_label: Label
 var _objective_label: Label
+var _stability_label: Label
 var _stability_bar: ProgressBar
 var _message_panel: PanelContainer
 var _message_label: Label
@@ -49,37 +51,42 @@ var _net_puzzle_state: Dictionary = {}
 
 func _ready() -> void:
 	# Painel esquerdo: próxima peça + contagem.
-	var left_panel := _make_panel(Vector2(14, 12), Vector2(352, 84))
+	var left_panel := _make_panel(Vector2(14, 12), Vector2(326, 100))
 	var left_box := VBoxContainer.new()
 	left_box.add_theme_constant_override("separation", 2)
 	left_panel.add_child(left_box)
-	_next_label = _make_label(20)
+	_next_label = _make_label(20, MedievalUI.PARCHMENT)
 	left_box.add_child(_next_label)
-	_pieces_label = _make_label(17, MedievalUI.INK.lightened(0.18))
+	_following_label = _make_label(18, MedievalUI.PARCHMENT_DARK)
+	left_box.add_child(_following_label)
+	_pieces_label = _make_label(17, MedievalUI.PARCHMENT_DARK)
 	left_box.add_child(_pieces_label)
 
 	# Painel central: objetivo + barra de estabilidade.
 	var center_panel := PanelContainer.new()
-	center_panel.add_theme_stylebox_override("panel", MedievalUI.parchment_panel())
+	center_panel.add_theme_stylebox_override("panel", MedievalUI.dark_panel())
 	center_panel.anchor_left = 0.5
 	center_panel.anchor_right = 0.5
-	center_panel.offset_left = -300
-	center_panel.offset_right = 300
+	center_panel.offset_left = -270
+	center_panel.offset_right = 270
 	center_panel.offset_top = 12
-	center_panel.offset_bottom = 96
+	center_panel.offset_bottom = 112
 	add_child(center_panel)
 	var center_box := VBoxContainer.new()
-	center_box.add_theme_constant_override("separation", 6)
+	center_box.add_theme_constant_override("separation", 3)
 	center_panel.add_child(center_box)
-	_objective_label = _make_label(20)
+	_objective_label = _make_label(20, MedievalUI.PARCHMENT)
 	_objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center_box.add_child(_objective_label)
+	_stability_label = _make_label(15, MedievalUI.PARCHMENT_DARK)
+	_stability_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	center_box.add_child(_stability_label)
 	_stability_bar = ProgressBar.new()
 	_stability_bar.min_value = 0.0
 	_stability_bar.max_value = 1.0
 	_stability_bar.value = 0.0
 	_stability_bar.show_percentage = false
-	_stability_bar.custom_minimum_size = Vector2(0, 18)
+	_stability_bar.custom_minimum_size = Vector2(0, 14)
 	var bar_bg := StyleBoxFlat.new()
 	bar_bg.bg_color = Color(0.30, 0.19, 0.10)
 	bar_bg.border_color = MedievalUI.WOOD
@@ -115,13 +122,13 @@ func _ready() -> void:
 	_message_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_message_panel.add_child(_message_label)
 
-	var restart := _make_button("↻ Reiniciar", Control.PRESET_TOP_RIGHT,
-		Vector2(-196, 12), Vector2(182, 58), MedievalUI.WOOD)
+	var restart := _make_button("Reiniciar", Control.PRESET_TOP_RIGHT,
+		Vector2(-180, 12), Vector2(164, 80), MedievalUI.WOOD)
 	restart.pressed.connect(func() -> void:
 		AudioDirector.play_ui_click()
 		intent_requested.emit(INTENT_RESTART, 0.0))
-	var menu := _make_button("⌂ Menu", Control.PRESET_TOP_RIGHT,
-		Vector2(-196, 78), Vector2(182, 52), MedievalUI.WOOD)
+	var menu := _make_button("Menu", Control.PRESET_TOP_RIGHT,
+		Vector2(-180, 102), Vector2(164, 80), MedievalUI.WOOD)
 	menu.pressed.connect(func() -> void:
 		AudioDirector.play_ui_click()
 		intent_requested.emit(INTENT_MENU, 0.0))
@@ -147,30 +154,30 @@ func _ready() -> void:
 	_net_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_net_panel.add_child(_net_label)
 
-	var left := _make_button("◀", Control.PRESET_BOTTOM_LEFT, Vector2(16, -94),
-		Vector2(86, 78), MedievalUI.WOOD)
+	var left := _make_button("◀", Control.PRESET_BOTTOM_LEFT, Vector2(16, -98),
+		Vector2(76, 84), MedievalUI.WOOD)
 	left.pressed.connect(func() -> void: intent_requested.emit(INTENT_MOVE_BY, -42.0))
-	var right := _make_button("▶", Control.PRESET_BOTTOM_LEFT, Vector2(114, -94),
-		Vector2(86, 78), MedievalUI.WOOD)
+	var right := _make_button("▶", Control.PRESET_BOTTOM_LEFT, Vector2(102, -98),
+		Vector2(76, 84), MedievalUI.WOOD)
 	right.pressed.connect(func() -> void: intent_requested.emit(INTENT_MOVE_BY, 42.0))
-	var rotate := _make_button("⟳ Girar", Control.PRESET_BOTTOM_LEFT, Vector2(212, -94),
-		Vector2(134, 78), MedievalUI.WOOD)
+	var rotate := _make_button("Girar", Control.PRESET_BOTTOM_LEFT, Vector2(188, -98),
+		Vector2(132, 84), MedievalUI.WOOD)
 	rotate.pressed.connect(func() -> void: intent_requested.emit(INTENT_ROTATE, 1.0))
 
 	# Puzzle durante a fase (solo): acima dos controles de movimento.
 	_puzzle_button = _make_button("✦ Runas", Control.PRESET_BOTTOM_LEFT,
-		Vector2(16, -182), Vector2(196, 72), Color(0.50, 0.24, 0.72))
+		Vector2(16, -188), Vector2(196, 80), Color(0.50, 0.24, 0.72))
 	_puzzle_button.pressed.connect(func() -> void:
 		AudioDirector.play_ui_click()
 		intent_requested.emit(INTENT_PUZZLE, 0.0))
 	_puzzle_button.visible = false
 
 	_ability_button = _make_button("❄ Congelar", Control.PRESET_BOTTOM_RIGHT,
-		Vector2(-474, -94), Vector2(280, 78), MedievalUI.ICE)
+		Vector2(-444, -98), Vector2(248, 84), MedievalUI.ICE)
 	_ability_button.pressed.connect(
 		func() -> void: intent_requested.emit(INTENT_ABILITY, 0.0))
-	var drop := _make_button("⬇ SOLTAR", Control.PRESET_BOTTOM_RIGHT,
-		Vector2(-182, -94), Vector2(166, 78), MedievalUI.NATURE)
+	var drop := _make_button("↓ SOLTAR", Control.PRESET_BOTTOM_RIGHT,
+		Vector2(-180, -98), Vector2(164, 84), MedievalUI.NATURE)
 	drop.pressed.connect(func() -> void: intent_requested.emit(INTENT_DROP, 0.0))
 	_control_buttons = [left, right, rotate, drop]
 	_build_net_puzzle_panel()
@@ -307,9 +314,9 @@ func _build_result_panel() -> void:
 	var actions: Array = [
 		["between_puzzle", "✦ Puzzle da Floresta (+500)", Color(0.50, 0.24, 0.72)],
 		["next", "▶ Próxima fase", MedievalUI.NATURE],
-		["repeat", "↻ Jogar de novo", MedievalUI.WOOD],
-		["map", "🗺 Mapa da floresta", MedievalUI.WOOD],
-		["menu", "⌂ Menu", MedievalUI.WOOD],
+		["repeat", "Jogar de novo", MedievalUI.WOOD],
+		["map", "Mapa da floresta", MedievalUI.WOOD],
+		["menu", "Menu", MedievalUI.WOOD],
 	]
 	for entry: Array in actions:
 		var action: String = entry[0]
@@ -326,10 +333,13 @@ func _build_result_panel() -> void:
 
 
 func update_state(state: Dictionary) -> void:
-	_set_label(_next_label, "next", "Próxima: %s" % str(state.get("next_piece", "—")))
-	_set_label(_pieces_label, "pieces", "Peças: %d restantes · perdidas: %d/%d" % [
+	_set_label(_next_label, "next", "Atual: %s" % str(state.get("next_piece", "—")))
+	_set_label(_following_label, "following", "A seguir: %s" % str(
+		state.get("following_piece", "—")))
+	_set_label(_pieces_label, "pieces", "%d restantes  ·  %d/%d perdidas" % [
 		int(state.get("pieces_left", 0)), int(state.get("lost", 0)), int(state.get("lost_limit", 4))])
 	_set_label(_objective_label, "objective", str(state.get("objective", "")))
+	_set_label(_stability_label, "stability_text", str(state.get("stability_text", "")))
 	var stability: float = snappedf(float(state.get("stability_ratio", 0.0)), 0.02)
 	if _cache.get("stability", -1.0) != stability:
 		_cache["stability"] = stability
@@ -411,7 +421,7 @@ func _update_result(result: Variant) -> void:
 	(_result_buttons["map"] as Button).visible = \
 		bool(data.get("show_map", true))
 	(_result_buttons["map"] as Button).text = str(data.get(
-		"map_label", "🗺 Mapa da floresta"))
+		"map_label", "Mapa da floresta"))
 
 
 func _set_label(label: Label, key: String, text: String) -> void:
@@ -427,7 +437,7 @@ func refresh_fps_visibility() -> void:
 
 func _make_panel(pos: Vector2, size: Vector2) -> PanelContainer:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", MedievalUI.parchment_panel())
+	panel.add_theme_stylebox_override("panel", MedievalUI.dark_panel())
 	panel.position = pos
 	panel.size = size
 	add_child(panel)

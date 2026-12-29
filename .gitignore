@@ -13,6 +13,7 @@ builds/
 Thumbs.db
 .vscode/
 .idea/
+.playwright-cli/
 
 # Python / Node (ferramentas locais)
 __pycache__/

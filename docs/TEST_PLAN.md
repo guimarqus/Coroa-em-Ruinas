@@ -2,6 +2,8 @@
 
 Regra central: **nunca inventar resultado.** Todo registro diz o tipo de teste: automatizado × simulado × navegador (desktop/mobile) × dispositivo físico × playtest com pessoas. Código de saída 0 não prova ausência de erro: ler o log. Sucesso HTTP **não** é teste de navegador.
 
+Revisão visual de 2026-12-29: relatório e capturas em `RELATORIO_REVISAO_VISUAL_FASE_1.md`. Harness solo 69/69 com verificações novas de peça atual/seguinte, snapshot e resize durante cooldown; render local nas janelas 1280×720, 844×390 e 1024×768. Toque/Safari no iPhone XR e playtest com 5 pessoas continuam pendentes.
+
 Atualizado na correção do gate da Fase 0 (achado A03 da auditoria independente, `docs/auditoria/`).
 
 ## Aparelho e navegadores de referência

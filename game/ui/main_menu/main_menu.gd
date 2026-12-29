@@ -6,7 +6,7 @@ extends Control
 ## entrada rápida e lobby da sala. Mesma linguagem v4 do HUD.
 ## Com `-- --server --port=8910` este menu vira o servidor headless.
 
-const GAME_VERSION: String = "0.5.0-fase3-mvp"
+const GAME_VERSION: String = "0.5.1-revisao-visual"
 const TARGET_GODOT_VERSION: String = "4.7.2-stable"
 const ARENA_SCENE: String = "res://stages/forest_arena/forest_arena.tscn"
 
@@ -172,9 +172,10 @@ func _screen_box() -> VBoxContainer:
 
 func _build_main_screen() -> VBoxContainer:
 	var box := _screen_box()
+	box.add_theme_constant_override("separation", 5)
 	var crown: Control = load(
 		"res://ui/main_menu/crown_icon.gd").new()
-	crown.custom_minimum_size = Vector2(220, 58)
+	crown.custom_minimum_size = Vector2(220, 50)
 	crown.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(crown)
 	var title := Label.new()
@@ -200,25 +201,25 @@ func _build_main_screen() -> VBoxContainer:
 	var play := _make_button("▶ Jogar", MedievalUI.NATURE, 30)
 	play.pressed.connect(_on_play_pressed)
 	grid.add_child(play)
-	var map_button := _make_button("🗺 Mapa da floresta", MedievalUI.WOOD, 26)
+	var map_button := _make_button("Mapa da floresta", MedievalUI.WOOD, 26)
 	map_button.pressed.connect(show_map)
 	grid.add_child(map_button)
 	var mages := _make_button("✦ Escolher mago", MedievalUI.WOOD, 26)
 	mages.pressed.connect(show_mage_selection)
 	grid.add_child(mages)
-	var multiplayer := _make_button("👥 Multiplayer (até 4)", MedievalUI.ICE, 26)
+	var multiplayer := _make_button("Multiplayer (até 4)", MedievalUI.ICE, 26)
 	multiplayer.pressed.connect(show_multiplayer)
 	grid.add_child(multiplayer)
 	var settings := _make_button("⚙ Configurações", MedievalUI.WOOD, 26)
 	settings.pressed.connect(show_settings)
 	grid.add_child(settings)
-	var credits := _make_button("📜 Créditos", MedievalUI.WOOD, 26)
+	var credits := _make_button("Créditos", MedievalUI.WOOD, 26)
 	credits.pressed.connect(show_credits)
 	grid.add_child(credits)
 	var help := Label.new()
-	help.text = "Mouse/toque move · clique ou SOLTAR solta · Q/E ou ⟳ gira · F habilidade · P runas · R reinicia"
+	help.text = "Arraste para mover · SOLTAR posiciona · GIRAR ou Q/E roda · HABILIDADE ou F · RUNAS ou P"
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	MedievalUI.style_label(help, 18, MedievalUI.INK.lightened(0.15))
+	MedievalUI.style_label(help, 16, MedievalUI.INK.lightened(0.15))
 	box.add_child(help)
 	return box
 
@@ -364,9 +365,9 @@ func _build_map_screen() -> VBoxContainer:
 		card_box.add_theme_constant_override("separation", 6)
 		card.add_child(card_box)
 		var mushroom := Label.new()
-		mushroom.text = "🍄"
+		mushroom.text = "✦"
 		mushroom.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		mushroom.add_theme_font_size_override("font_size", 54)
+		MedievalUI.style_label(mushroom, 54, MedievalUI.GOLD)
 		card_box.add_child(mushroom)
 		var name_label := Label.new()
 		name_label.text = stage.display_name
@@ -413,8 +414,8 @@ func _refresh_map_cards() -> void:
 			button.disabled = false
 			MedievalUI.style_button(button, MedievalUI.NATURE, 24)
 		else:
-			record_label.text = "🔒 Vença a fase anterior"
-			button.text = "🔒 Bloqueada"
+			record_label.text = "Vença a fase anterior"
+			button.text = "Bloqueada"
 			button.disabled = true
 			MedievalUI.style_button(button, MedievalUI.WOOD, 24)
 
@@ -451,8 +452,8 @@ func _build_settings_screen() -> VBoxContainer:
 		GameSettings.set_muted(not GameSettings.muted)
 		_refresh_settings_labels())
 	grid.add_child(_mute_button)
-	for entry: Array in [["musica", "🎵 Música"], ["efeitos", "🔊 Efeitos"],
-			["ui", "🖱 Interface"]]:
+	for entry: Array in [["musica", "Música"], ["efeitos", "Efeitos"],
+			["ui", "Interface"]]:
 		var row := HBoxContainer.new()
 		row.alignment = BoxContainer.ALIGNMENT_CENTER
 		row.add_theme_constant_override("separation", 12)
@@ -525,7 +526,7 @@ func _refresh_settings_labels() -> void:
 	_effects_button.text = "Reduzir efeitos: %s" % (
 		"sim" if GameSettings.reduce_effects else "não")
 	_mute_button.text = "Som: %s" % (
-		"mudo 🔇" if GameSettings.muted else "ligado 🔊")
+		"mudo" if GameSettings.muted else "ligado")
 	_refresh_volume_labels()
 
 
@@ -533,15 +534,15 @@ func _build_credits_screen() -> VBoxContainer:
 	var box := _screen_box()
 	box.add_child(_screen_title("Créditos"))
 	var text := Label.new()
-	text.text = "COROA EM RUÍNAS — puzzle de construção com física, magia e puzzles.\n\n" \
-		+ "Arte v4 original gerada por IA (Muse) a partir da folha de conceito dos magos do próprio projeto: fundo da floresta, os 4 magos, texturas de peças/pedestal/UI. Textura do cogumelo derivada da textura v4 de madeira.\n\n" \
-		+ "Áudio original sintetizado por script (efeitos e loop musical), sem assets de terceiros.\n\n" \
-		+ "Feito com Godot 4.7.2 (engine MIT). Origem e licenças de tudo: docs/ASSET_LICENSES.md no repositório.\n\n" \
-		+ "Quatro aprendizes, uma coroa fragmentada e um vale-almoço da cantina real em jogo."
+	text.text = "COROA EM RUÍNAS — puzzle de construção com física e magia.\n\n" \
+		+ "Arte v4 original gerada por IA (Muse) a partir do conceito do projeto: floresta, 4 magos, peças e interface.\n\n" \
+		+ "Fontes Noto Sans e Noto Symbols (The Noto Project Authors), SIL Open Font License 1.1.\n\n" \
+		+ "Áudio original sintetizado por script. Feito com Godot 4.7.2 (MIT).\n\n" \
+		+ "Origem e licenças: docs/ASSET_LICENSES.md no repositório."
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size = Vector2(920, 0)
-	MedievalUI.style_label(text, 21, MedievalUI.INK)
+	MedievalUI.style_label(text, 18, MedievalUI.INK)
 	box.add_child(text)
 	box.add_child(_back_button())
 	return box
@@ -741,7 +742,7 @@ func _refresh_lobby() -> void:
 		lines.append("J%d · %s %s (%s)%s%s%s" % [
 			int(player.get("slot", 0)) + 1, def.ability_icon,
 			str(player.get("name", "")), def.display_name,
-			" 👑 anfitrião" if bool(player.get("host", false)) else "",
+			" · anfitrião" if bool(player.get("host", false)) else "",
 			" · você" if int(player.get("slot", -1)) == NetSession.current.my_slot else "",
 			"" if is_connected else " · ● desconectado (slot reservado)"])
 	_lobby_players_label.text = "\n".join(lines)

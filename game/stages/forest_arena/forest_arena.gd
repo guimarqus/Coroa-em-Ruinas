@@ -126,19 +126,13 @@ func _ready() -> void:
 			return
 	mode = NetSession.current.mode
 	_resolve_match_config()
-	var view: Vector2 = get_viewport_rect().size
-	if mode == Mode.SOLO:
-		_center_x = view.x * 0.5
-		_base_top_y = view.y - 80.0
-	else:
-		# Multiplayer: coordenadas autoritativas fixas do espaço de design
-		# 1280x720, independente do viewport do servidor/cliente.
-		_center_x = 640.0
-		_base_top_y = 640.0
+	# Mundo lógico único: resize só escala a apresentação, sem mover corpos.
+	_center_x = 640.0
+	_base_top_y = 640.0
 	_load_catalog()
 	if mode != Mode.SERVER:
 		_background = ForestBackground.new()
-		_background.view_size = view
+		_background.view_size = Vector2(1280, 720)
 		_background.z_index = -10
 		add_child(_background)
 		_static_layer = ArenaStatic.new()
@@ -1343,7 +1337,7 @@ func _finish_solo(won: bool, reason: String, pieces_left: int) -> void:
 			lines.append("Nova fase desbloqueada no mapa!")
 	else:
 		lines.append(reason)
-	lines.append("Pontos: %d  (base %d + peças %d − tempo %d − perdidas %d%s%s)" % [
+	lines.append("Pontos: %d  (base %d + peças %d - tempo %d - perdidas %d%s%s)" % [
 		int(_score["total"]), int(_score["base"]), int(_score["pieces"]),
 		int(_score["time_penalty"]), int(_score["lost_penalty"]),
 		" + puzzle %d" % int(_score["puzzle_bonus"])
@@ -1383,7 +1377,7 @@ func _finish_server(won: bool, reason: String, pieces_left: int) -> void:
 		lines.append("%s  %s" % [stage.display_name, star_text])
 	else:
 		lines.append(reason)
-	lines.append("Pontos da sala: %d  (base %d + peças %d − tempo %d − perdidas %d%s%s)" % [
+	lines.append("Pontos da sala: %d  (base %d + peças %d - tempo %d - perdidas %d%s%s)" % [
 		int(_score["total"]), int(_score["base"]), int(_score["pieces"]),
 		int(_score["time_penalty"]), int(_score["lost_penalty"]),
 		" + runas %d" % int(_score["puzzle_bonus"])
@@ -1542,21 +1536,25 @@ func _wind_text() -> String:
 
 func _hud_state() -> Dictionary:
 	var next_text: String = "—"
+	var following_text: String = "—"
 	if _has_ghost:
 		next_text = "%s de %s" % [_ghost_def.display_name, _ghost_material.display_name.to_lower()]
-	elif _queue_index < stage.piece_queue.size():
+	if _queue_index < stage.piece_queue.size():
 		var parts: PackedStringArray = stage.piece_queue[_queue_index].split(":")
-		next_text = "%s de %s" % [
+		following_text = "%s de %s" % [
 			(_definitions[parts[0]] as PieceDefinition).display_name,
 			(_materials[parts[1]] as MaterialDefinition).display_name.to_lower()]
 	var ratio: float = height_ratio()
 	return {
 		"next_piece": next_text,
+		"following_piece": following_text,
 		"pieces_left": stage.piece_queue.size() - _queue_index + (1 if _has_ghost else 0),
 		"lost": _lost_count,
 		"lost_limit": stage.lost_piece_limit,
-		"objective": "%s · altura %d%%%s" % [
-			stage.display_name, int(ratio * 100.0), _wind_text()],
+		"objective": "Alcance a runa · altura %d%%%s" % [
+			int(ratio * 100.0), _wind_text()],
+		"stability_text": "Estável %.1f / %.1f s" % [
+			_stable_timer, stage.stability_seconds],
 		"height_ratio": ratio,
 		"stability_ratio": clampf(_stable_timer / stage.stability_seconds, 0.0, 1.0),
 		"message": _message,
@@ -1674,7 +1672,10 @@ func snapshot_state() -> Dictionary:
 			roots.append(pair)
 	var hud: Dictionary = _hud_state()
 	var hud_min: Dictionary = {
-		"next_piece": hud["next_piece"], "pieces_left": hud["pieces_left"],
+		"next_piece": hud["next_piece"],
+		"following_piece": hud["following_piece"],
+		"stability_text": hud["stability_text"],
+		"pieces_left": hud["pieces_left"],
 		"lost": hud["lost"], "lost_limit": hud["lost_limit"],
 		"objective": hud["objective"],
 		"stability_ratio": snappedf(float(hud["stability_ratio"]), 0.01),

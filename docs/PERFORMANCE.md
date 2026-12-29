@@ -5,7 +5,7 @@ Atualizado na correção do gate da Fase 0 (achados A03/A08). Nenhum número aba
 ## Decisões que ancoram a performance
 
 - Renderer **Compatibility**; export Web **sem threads** (hospedagem estática simples, sem COOP/COEP) — ADR-0001. Reavaliar threads só com medição que justifique.
-- Resolução base 1280×720, stretch `canvas_items`/`expand`, orientação horizontal (enum `Landscape=0` em `project.godot`).
+- Resolução base 1280×720, stretch `canvas_items`/`keep` desde a revisão visual de 2026-12-29 (ADR-0007), orientação horizontal (enum `Landscape=0` em `project.godot`). O histórico até a Fase 3 usou `expand`.
 - Física 2D nativa em thread principal inicialmente; mudar só com perfil medido.
 
 ## Orçamento inicial [hipótese]
@@ -104,3 +104,14 @@ rede: snapshot médio ~1.980 B a 20,5 Hz, ~40,5 KB/s por cliente;
 servidor CPU média 3,50% de 1 núcleo e RSS ~134 MB na suíte com 4
 jogadores (evidência 28). **FPS no iPhone XR continua pendente do
 usuário** (contador no menu/F3, qualidade Baixa padrão).
+
+## Revisão visual 0.5.1 (2026-12-29) — Windows/Intel local
+
+Sonda `perf_probe.tscn`, 300 quadros por cena, Compatibility e qualidade
+Baixa. Após integrar fontes Noto, arena vazia: **79,0 draw calls**,
+**1,926 ms** médio / **3,236 ms** p95. Estresse comparável com 9 peças e
+3 perdas: **137,4 draw calls**, **2,759 ms** médio / **4,881 ms** p95.
+Antes das fontes neste mesmo ambiente, foram 81/109 draw calls; o custo
+de glifos adicionais no estresse precisa ser observado no iPhone XR.
+`index.pck` da exportação final: **1.783.260 B**. Evidências 33, 38 e 39;
+tempos de Windows/Intel não estimam FPS do Safari físico.

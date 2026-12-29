@@ -33,7 +33,7 @@ Regras: uma coisa = uma pasta folha (cena + script + `art/`/`data/`/`sound/` loc
 ## Configuração fixada na Fase 0
 
 - Godot **4.7.2-stable** (`4.7.2.stable.official.ed1daf0bf`), GDScript, renderer **Compatibility** (`gl_compatibility`, também no mobile).
-- Janela base 1280×720, stretch `canvas_items`, aspect `expand`, orientação `landscape`.
+- Janela base 1280×720, stretch `canvas_items`, aspect `keep` desde a revisão visual de 2026-12-29 (ADR-0007), orientação `landscape`. O registro anterior usava `expand`.
 - Locale fallback `pt_BR`. Preset Web sem threads (hospedagem estática simples, sem COOP/COEP) — reavaliar se performance exigir threads.
 - Física 2D nativa; thread separada de física 2D desligada inicialmente (simplicidade e previsibilidade; medir antes de mudar).
 

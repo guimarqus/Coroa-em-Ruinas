@@ -1,0 +1,1306 @@
+{
+  "label": "quad-vitoria",
+  "scenario": "quad_win",
+  "players": 4,
+  "duration_sec": 33.879584312438965,
+  "exits": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "success": true,
+  "bots": [
+    {
+      "checks": [
+        {
+          "detail": "código=8YYJS slot=0 erro=",
+          "name": "entrou na sala (lobby)",
+          "ok": true
+        },
+        {
+          "detail": "conectados=4",
+          "name": "sala cheia p/ iniciar (4)",
+          "ok": true
+        },
+        {
+          "detail": "",
+          "name": "partida iniciada pelo anfitrião",
+          "ok": true
+        },
+        {
+          "detail": "",
+          "name": "sala de 4 na fase 1",
+          "ok": true
+        },
+        {
+          "detail": "fase=1 altura_max=100% soltadas=14 perdidas=3",
+          "name": "vitória coletiva na fase 1",
+          "ok": true
+        },
+        {
+          "detail": "pontos=502 título=✦ Vitória! A runa brilha ✦",
+          "name": "resultado/pontuação compartilhados",
+          "ok": true
+        },
+        {
+          "detail": "",
+          "name": "puzzle entre fases disponível p/ a sala",
+          "ok": true
+        },
+        {
+          "detail": "meus toques=1",
+          "name": "puzzle entre fases resolvido cooperativamente",
+          "ok": true
+        },
+        {
+          "detail": "",
+          "name": "bônus de 500 pts da sala p/ próxima partida",
+          "ok": true
+        },
+        {
+          "detail": "stage=1",
+          "name": "anfitrião avançou p/ a fase 2 (cogumelo)",
+          "ok": true
+        },
+        {
+          "detail": "",
+          "name": "nova partida jogável após avançar",
+          "ok": true
+        }
+      ],
+      "code": "8YYJS",
+      "dropped_total": 1,
+      "duration_sec": 32.663,
+      "events": [
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 1.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 2.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 3.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 4.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 5.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 6.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 7.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 8.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 9.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 10.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 11.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 12.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 13.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 14.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "won",
+          "mage_id": "",
+          "seq": 15.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 340.0
+        },
+        {
+          "kind": "puzzle_ok",
+          "mage_id": "",
+          "seq": 16.0,
+          "slot": 0.0,
+          "x": 640.0,
+          "y": 200.0
+        },
+        {
+          "kind": "puzzle_ok",
+          "mage_id": "",
+          "seq": 17.0,
+          "slot": 1.0,
+          "x": 640.0,
+          "y": 200.0
+        },
+        {
+          "kind": "puzzle_ok",
+          "mage_id": "",
+          "seq": 18.0,
+          "slot": 2.0,
+          "x": 640.0,
+          "y": 200.0
+        },
+        {
+          "kind": "puzzle_solved",
+          "mage_id": "",
+          "seq": 19.0,
+          "slot": 3.0,
+          "x": 640.0,
+          "y": 200.0
+        }
+      ],
+      "lost": 0,
+      "mage_id": "fogo",
+      "max_height_ratio": 1.0,
+      "max_piece_speed": 0.0,
+      "name": "Ana",
+      "pending_bonus": 500,
+      "phase": 0,
+      "players": [
+        {
+          "connected": true,
+          "cooldown": 0.0,
+          "host": true,
+          "mage_id": "fogo",
+          "name": "Ana",
+          "occupied": true,
+          "slot": 0.0
+        },
+        {
+          "connected": true,
+          "cooldown": 0.0,
+          "host": false,
+          "mage_id": "gelo",
+          "name": "Beto",
+          "occupied": true,
+          "slot": 1.0
+        },
+        {
+          "connected": true,
+          "cooldown": 0.0,
+          "host": false,
+          "mage_id": "natureza",
+          "name": "Cris",
+          "occupied": true,
+          "slot": 2.0
+        },
+        {
+          "connected": true,
+          "cooldown": 0.0,
+          "host": false,
+          "mage_id": "arcano",
+          "name": "Duda",
+          "occupied": true,
+          "slot": 3.0
+        }
+      ],
+      "puzzle": {},
+      "puzzle_presses": 1,
+      "rejected": [],
+      "replicas": {
+        "1": [
+          640.0,
+          622.099975585938,
+          0.0
+        ]
+      },
+      "role": "p1",
+      "scenario": "quad_win",
+      "score_total": 0,
+      "settle_wait_sec": 2.38,
+      "settled": true,
+      "slot": 0,
+      "snapshot_pieces": {
+        "1": [
+          640.0,
+          622.1,
+          0.0
+        ]
+      },
+      "stage_index": 1,
+      "stats": {
+        "artificial_latency_ms": 0,
+        "bytes_in": 1646059,
+        "bytes_in_per_sec": 50441.5469003769,
+        "bytes_out": 2380,
+        "bytes_out_per_sec": 72.9323077865964,
+        "duration_sec": 32.633,
+        "rejected_received": 0,
+        "rtt_avg_ms": 16.5555555555556,
+        "rtt_count": 63,
+        "rtt_max_ms": 17.0,
+        "rtt_min_ms": 16.0,
+        "snapshot_avg_bytes": 2428.8552437223,
+        "snapshot_rate_hz": 20.7572082169067,
+        "snapshots_received": 677
+      },
+      "success": true,
+      "turn_order": [
+        0,
+        1,
+        2,
+        3,
+        0,
+        1,
+        2,
+        3,
+        0,
+        1,
+        2,
+        3,
+        0,
+        1,
+        0,
+        1
+      ],
+      "wind_max_abs": 0.0
+    },
+    {
+      "checks": [
+        {
+          "detail": "8YYJS",
+          "name": "código da sala recebido",
+          "ok": true
+        },
+        {
+          "detail": "código=8YYJS slot=1 erro=",
+          "name": "entrou na sala (lobby)",
+          "ok": true
+        },
+        {
+          "detail": "",
+          "name": "partida iniciada pelo anfitrião",
+          "ok": true
+        },
+        {
+          "detail": "",
+          "name": "sala de 4 na fase 1",
+          "ok": true
+        },
+        {
+          "detail": "fase=1 altura_max=100% soltadas=14 perdidas=3",
+          "name": "vitória coletiva na fase 1",
+          "ok": true
+        },
+        {
+          "detail": "pontos=502 título=✦ Vitória! A runa brilha ✦",
+          "name": "resultado/pontuação compartilhados",
+          "ok": true
+        },
+        {
+          "detail": "",
+          "name": "puzzle entre fases disponível p/ a sala",
+          "ok": true
+        },
+        {
+          "detail": "meus toques=1",
+          "name": "puzzle entre fases resolvido cooperativamente",
+          "ok": true
+        },
+        {
+          "detail": "",
+          "name": "bônus de 500 pts da sala p/ próxima partida",
+          "ok": true
+        },
+        {
+          "detail": "stage=1",
+          "name": "anfitrião avançou p/ a fase 2 (cogumelo)",
+          "ok": true
+        },
+        {
+          "detail": "",
+          "name": "nova partida jogável após avançar",
+          "ok": true
+        }
+      ],
+      "code": "8YYJS",
+      "dropped_total": 1,
+      "duration_sec": 31.734,
+      "events": [
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 1.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 2.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 3.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 4.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 5.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 6.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 7.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 8.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 9.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 10.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 11.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 12.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 13.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 14.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "won",
+          "mage_id": "",
+          "seq": 15.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 340.0
+        },
+        {
+          "kind": "puzzle_ok",
+          "mage_id": "",
+          "seq": 16.0,
+          "slot": 0.0,
+          "x": 640.0,
+          "y": 200.0
+        },
+        {
+          "kind": "puzzle_ok",
+          "mage_id": "",
+          "seq": 17.0,
+          "slot": 1.0,
+          "x": 640.0,
+          "y": 200.0
+        },
+        {
+          "kind": "puzzle_ok",
+          "mage_id": "",
+          "seq": 18.0,
+          "slot": 2.0,
+          "x": 640.0,
+          "y": 200.0
+        },
+        {
+          "kind": "puzzle_solved",
+          "mage_id": "",
+          "seq": 19.0,
+          "slot": 3.0,
+          "x": 640.0,
+          "y": 200.0
+        }
+      ],
+      "lost": 0,
+      "mage_id": "gelo",
+      "max_height_ratio": 1.0,
+      "max_piece_speed": 0.0,
+      "name": "Beto",
+      "pending_bonus": 500,
+      "phase": 0,
+      "players": [
+        {
+          "connected": true,
+          "cooldown": 0.0,
+          "host": true,
+          "mage_id": "fogo",
+          "name": "Ana",
+          "occupied": true,
+          "slot": 0.0
+        },
+        {
+          "connected": true,
+          "cooldown": 0.0,
+          "host": false,
+          "mage_id": "gelo",
+          "name": "Beto",
+          "occupied": true,
+          "slot": 1.0
+        },
+        {
+          "connected": true,
+          "cooldown": 0.0,
+          "host": false,
+          "mage_id": "natureza",
+          "name": "Cris",
+          "occupied": true,
+          "slot": 2.0
+        },
+        {
+          "connected": true,
+          "cooldown": 0.0,
+          "host": false,
+          "mage_id": "arcano",
+          "name": "Duda",
+          "occupied": true,
+          "slot": 3.0
+        }
+      ],
+      "puzzle": {},
+      "puzzle_presses": 1,
+      "rejected": [],
+      "replicas": {
+        "1": [
+          640.0,
+          622.099975585938,
+          0.0
+        ]
+      },
+      "role": "p2",
+      "scenario": "quad_win",
+      "score_total": 0,
+      "settle_wait_sec": 2.399,
+      "settled": true,
+      "slot": 1,
+      "snapshot_pieces": {
+        "1": [
+          640.0,
+          622.1,
+          0.0
+        ]
+      },
+      "stage_index": 1,
+      "stats": {
+        "artificial_latency_ms": 0,
+        "bytes_in": 1633160,
+        "bytes_in_per_sec": 51515.9926818497,
+        "bytes_out": 2113,
+        "bytes_out_per_sec": 66.651946249448,
+        "duration_sec": 31.702,
+        "rejected_received": 0,
+        "rtt_avg_ms": 17.7049180327869,
+        "rtt_count": 61,
+        "rtt_max_ms": 51.0,
+        "rtt_min_ms": 15.0,
+        "snapshot_avg_bytes": 2483.23287671233,
+        "snapshot_rate_hz": 20.7430830039526,
+        "snapshots_received": 657
+      },
+      "success": true,
+      "turn_order": [
+        0,
+        1,
+        2,
+        3,
+        0,
+        1,
+        2,
+        3,
+        0,
+        1,
+        2,
+        3,
+        0,
+        1,
+        0,
+        1
+      ],
+      "wind_max_abs": 0.0
+    },
+    {
+      "checks": [
+        {
+          "detail": "8YYJS",
+          "name": "código da sala recebido",
+          "ok": true
+        },
+        {
+          "detail": "código=8YYJS slot=2 erro=",
+          "name": "entrou na sala (lobby)",
+          "ok": true
+        },
+        {
+          "detail": "",
+          "name": "partida iniciada pelo anfitrião",
+          "ok": true
+        },
+        {
+          "detail": "",
+          "name": "sala de 4 na fase 1",
+          "ok": true
+        },
+        {
+          "detail": "fase=1 altura_max=100% soltadas=14 perdidas=3",
+          "name": "vitória coletiva na fase 1",
+          "ok": true
+        },
+        {
+          "detail": "pontos=502 título=✦ Vitória! A runa brilha ✦",
+          "name": "resultado/pontuação compartilhados",
+          "ok": true
+        },
+        {
+          "detail": "",
+          "name": "puzzle entre fases disponível p/ a sala",
+          "ok": true
+        },
+        {
+          "detail": "meus toques=1",
+          "name": "puzzle entre fases resolvido cooperativamente",
+          "ok": true
+        },
+        {
+          "detail": "",
+          "name": "bônus de 500 pts da sala p/ próxima partida",
+          "ok": true
+        },
+        {
+          "detail": "stage=1",
+          "name": "anfitrião avançou p/ a fase 2 (cogumelo)",
+          "ok": true
+        },
+        {
+          "detail": "",
+          "name": "nova partida jogável após avançar",
+          "ok": true
+        }
+      ],
+      "code": "8YYJS",
+      "dropped_total": 1,
+      "duration_sec": 30.807,
+      "events": [
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 1.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 2.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 3.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 4.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 5.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 6.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 7.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 8.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 9.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 10.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 11.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 12.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 13.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 14.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "won",
+          "mage_id": "",
+          "seq": 15.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 340.0
+        },
+        {
+          "kind": "puzzle_ok",
+          "mage_id": "",
+          "seq": 16.0,
+          "slot": 0.0,
+          "x": 640.0,
+          "y": 200.0
+        },
+        {
+          "kind": "puzzle_ok",
+          "mage_id": "",
+          "seq": 17.0,
+          "slot": 1.0,
+          "x": 640.0,
+          "y": 200.0
+        },
+        {
+          "kind": "puzzle_ok",
+          "mage_id": "",
+          "seq": 18.0,
+          "slot": 2.0,
+          "x": 640.0,
+          "y": 200.0
+        },
+        {
+          "kind": "puzzle_solved",
+          "mage_id": "",
+          "seq": 19.0,
+          "slot": 3.0,
+          "x": 640.0,
+          "y": 200.0
+        }
+      ],
+      "lost": 0,
+      "mage_id": "natureza",
+      "max_height_ratio": 1.0,
+      "max_piece_speed": 0.0,
+      "name": "Cris",
+      "pending_bonus": 500,
+      "phase": 0,
+      "players": [
+        {
+          "connected": true,
+          "cooldown": 0.0,
+          "host": true,
+          "mage_id": "fogo",
+          "name": "Ana",
+          "occupied": true,
+          "slot": 0.0
+        },
+        {
+          "connected": true,
+          "cooldown": 0.0,
+          "host": false,
+          "mage_id": "gelo",
+          "name": "Beto",
+          "occupied": true,
+          "slot": 1.0
+        },
+        {
+          "connected": true,
+          "cooldown": 0.0,
+          "host": false,
+          "mage_id": "natureza",
+          "name": "Cris",
+          "occupied": true,
+          "slot": 2.0
+        },
+        {
+          "connected": true,
+          "cooldown": 0.0,
+          "host": false,
+          "mage_id": "arcano",
+          "name": "Duda",
+          "occupied": true,
+          "slot": 3.0
+        }
+      ],
+      "puzzle": {},
+      "puzzle_presses": 1,
+      "rejected": [],
+      "replicas": {
+        "1": [
+          640.0,
+          622.099975585938,
+          0.0
+        ]
+      },
+      "role": "p3",
+      "scenario": "quad_win",
+      "score_total": 0,
+      "settle_wait_sec": 2.381,
+      "settled": true,
+      "slot": 2,
+      "snapshot_pieces": {
+        "1": [
+          640.0,
+          622.1,
+          0.0
+        ]
+      },
+      "stage_index": 1,
+      "stats": {
+        "artificial_latency_ms": 150,
+        "bytes_in": 1618923,
+        "bytes_in_per_sec": 52605.134037368,
+        "bytes_out": 1954,
+        "bytes_out_per_sec": 63.4930950446791,
+        "duration_sec": 30.775,
+        "rejected_received": 0,
+        "rtt_avg_ms": 170.745762711864,
+        "rtt_count": 59,
+        "rtt_max_ms": 201.0,
+        "rtt_min_ms": 166.0,
+        "snapshot_avg_bytes": 2546.91968503937,
+        "snapshot_rate_hz": 20.7352171637886,
+        "snapshots_received": 635
+      },
+      "success": true,
+      "turn_order": [
+        0,
+        1,
+        2,
+        3,
+        0,
+        1,
+        2,
+        3,
+        0,
+        1,
+        2,
+        3,
+        0,
+        1,
+        0,
+        1
+      ],
+      "wind_max_abs": 0.0
+    },
+    {
+      "checks": [
+        {
+          "detail": "8YYJS",
+          "name": "código da sala recebido",
+          "ok": true
+        },
+        {
+          "detail": "código=8YYJS slot=3 erro=",
+          "name": "entrou na sala (lobby)",
+          "ok": true
+        },
+        {
+          "detail": "",
+          "name": "partida iniciada pelo anfitrião",
+          "ok": true
+        },
+        {
+          "detail": "",
+          "name": "sala de 4 na fase 1",
+          "ok": true
+        },
+        {
+          "detail": "fase=1 altura_max=100% soltadas=14 perdidas=3",
+          "name": "vitória coletiva na fase 1",
+          "ok": true
+        },
+        {
+          "detail": "pontos=502 título=✦ Vitória! A runa brilha ✦",
+          "name": "resultado/pontuação compartilhados",
+          "ok": true
+        },
+        {
+          "detail": "",
+          "name": "puzzle entre fases disponível p/ a sala",
+          "ok": true
+        },
+        {
+          "detail": "meus toques=1",
+          "name": "puzzle entre fases resolvido cooperativamente",
+          "ok": true
+        },
+        {
+          "detail": "",
+          "name": "bônus de 500 pts da sala p/ próxima partida",
+          "ok": true
+        },
+        {
+          "detail": "stage=1",
+          "name": "anfitrião avançou p/ a fase 2 (cogumelo)",
+          "ok": true
+        },
+        {
+          "detail": "",
+          "name": "nova partida jogável após avançar",
+          "ok": true
+        }
+      ],
+      "code": "8YYJS",
+      "dropped_total": 1,
+      "duration_sec": 29.728,
+      "events": [
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 1.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 2.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 3.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 4.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 5.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 6.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 7.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 8.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 9.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 10.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 11.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 12.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 13.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "drop",
+          "mage_id": "",
+          "seq": 14.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 110.0
+        },
+        {
+          "kind": "won",
+          "mage_id": "",
+          "seq": 15.0,
+          "slot": -1.0,
+          "x": 640.0,
+          "y": 340.0
+        },
+        {
+          "kind": "puzzle_ok",
+          "mage_id": "",
+          "seq": 16.0,
+          "slot": 0.0,
+          "x": 640.0,
+          "y": 200.0
+        },
+        {
+          "kind": "puzzle_ok",
+          "mage_id": "",
+          "seq": 17.0,
+          "slot": 1.0,
+          "x": 640.0,
+          "y": 200.0
+        },
+        {
+          "kind": "puzzle_ok",
+          "mage_id": "",
+          "seq": 18.0,
+          "slot": 2.0,
+          "x": 640.0,
+          "y": 200.0
+        },
+        {
+          "kind": "puzzle_solved",
+          "mage_id": "",
+          "seq": 19.0,
+          "slot": 3.0,
+          "x": 640.0,
+          "y": 200.0
+        }
+      ],
+      "lost": 0,
+      "mage_id": "arcano",
+      "max_height_ratio": 1.0,
+      "max_piece_speed": 0.0,
+      "name": "Duda",
+      "pending_bonus": 500,
+      "phase": 0,
+      "players": [
+        {
+          "connected": true,
+          "cooldown": 0.0,
+          "host": true,
+          "mage_id": "fogo",
+          "name": "Ana",
+          "occupied": true,
+          "slot": 0.0
+        },
+        {
+          "connected": true,
+          "cooldown": 0.0,
+          "host": false,
+          "mage_id": "gelo",
+          "name": "Beto",
+          "occupied": true,
+          "slot": 1.0
+        },
+        {
+          "connected": true,
+          "cooldown": 0.0,
+          "host": false,
+          "mage_id": "natureza",
+          "name": "Cris",
+          "occupied": true,
+          "slot": 2.0
+        },
+        {
+          "connected": true,
+          "cooldown": 0.0,
+          "host": false,
+          "mage_id": "arcano",
+          "name": "Duda",
+          "occupied": true,
+          "slot": 3.0
+        }
+      ],
+      "puzzle": {},
+      "puzzle_presses": 1,
+      "rejected": [],
+      "replicas": {
+        "1": [
+          640.0,
+          622.099975585938,
+          0.0
+        ]
+      },
+      "role": "p4",
+      "scenario": "quad_win",
+      "score_total": 0,
+      "settle_wait_sec": 2.382,
+      "settled": true,
+      "slot": 3,
+      "snapshot_pieces": {
+        "1": [
+          640.0,
+          622.1,
+          0.0
+        ]
+      },
+      "stage_index": 1,
+      "stats": {
+        "artificial_latency_ms": 0,
+        "bytes_in": 1606502,
+        "bytes_in_per_sec": 54101.9061089782,
+        "bytes_out": 1897,
+        "bytes_out_per_sec": 63.8849599245639,
+        "duration_sec": 29.694,
+        "rejected_received": 0,
+        "rtt_avg_ms": 18.280701754386,
+        "rtt_count": 57,
+        "rtt_max_ms": 112.0,
+        "rtt_min_ms": 16.0,
+        "snapshot_avg_bytes": 2605.39772727273,
+        "snapshot_rate_hz": 20.7412903443391,
+        "snapshots_received": 616
+      },
+      "success": true,
+      "turn_order": [
+        0,
+        1,
+        2,
+        3,
+        0,
+        1,
+        2,
+        3,
+        0,
+        1,
+        2,
+        3,
+        0,
+        1,
+        0,
+        1
+      ],
+      "wind_max_abs": 0.0
+    }
+  ],
+  "divergence": {
+    "common_pieces": 1,
+    "max_replica_divergence_px": 0.0,
+    "max_replica_divergence_deg": 0.0,
+    "max_replica_vs_snapshot_px": 2.4414062067990017e-05
+  },
+  "probes": []
+}

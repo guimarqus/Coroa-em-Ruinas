@@ -11,7 +11,7 @@ Jogo indie 2D de construção com física, mobile first, jogável no navegador d
 - **Engine:** Godot **4.7.2-stable** (build oficial, sem C#), versão exata fixada. É a versão alvo/testada das skills godot-expert e estava disponível oficialmente para Linux/Windows/Web templates.
 - **Linguagem:** GDScript tipado.
 - **Renderer:** Compatibility (`gl_compatibility`), pela compatibilidade com Web e aparelhos modestos.
-- **Plataforma prioritária:** Web Mobile (horizontal, 1280×720 base, stretch `canvas_items`/`expand`). Complementares: Android, iOS, Windows.
+- **Plataforma prioritária:** Web Mobile (horizontal, 1280×720 base, stretch `canvas_items`; aspect inicial `expand`, alterado para `keep` pelo ADR-0007 em 2026-12-29). Complementares: Android, iOS, Windows.
 - **Export Web sem threads** inicialmente: hospedagem estática simples, sem cabeçalhos COOP/COEP; reavaliar com medições de performance.
 
 ## Evidência da Fase 0

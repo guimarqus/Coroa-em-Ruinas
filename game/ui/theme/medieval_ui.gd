@@ -19,6 +19,16 @@ const NATURE: Color = Color(0.18, 0.46, 0.24)
 const OUTLINE: Color = Color(0.23, 0.13, 0.07)
 
 
+static func dark_panel() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.10, 0.09, 0.18, 0.88)
+	style.border_color = GOLD.darkened(0.18)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(12)
+	style.set_content_margin_all(12)
+	return style
+
+
 static func parchment_panel(alpha: float = 0.96) -> StyleBoxTexture:
 	var style := StyleBoxTexture.new()
 	style.texture = TEX_PARCHMENT
@@ -56,13 +66,19 @@ static func style_button(button: Button, base: Color = WOOD, font_size: int = 24
 	button.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.65))
 	button.add_theme_constant_override("shadow_offset_x", 2)
 	button.add_theme_constant_override("shadow_offset_y", 2)
-	button.focus_mode = Control.FOCUS_NONE
+	button.focus_mode = Control.FOCUS_ALL
 	button.add_theme_stylebox_override("normal", _button_style(base, 1.0))
 	button.add_theme_stylebox_override("hover", _button_style(base.lightened(0.28), 1.08))
 	button.add_theme_stylebox_override("pressed", _button_style(base.darkened(0.30), 0.92, 3.0))
 	var disabled := _button_style(Color(0.42, 0.42, 0.50), 0.85)
 	disabled.modulate_color.a = 0.88
 	button.add_theme_stylebox_override("disabled", disabled)
+	var focus := StyleBoxFlat.new()
+	focus.bg_color = Color.TRANSPARENT
+	focus.border_color = GOLD
+	focus.set_border_width_all(3)
+	focus.set_corner_radius_all(8)
+	button.add_theme_stylebox_override("focus", focus)
 
 
 static func _button_style(base: Color, brightness: float,

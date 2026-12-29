@@ -147,3 +147,7 @@ pergaminho/madeira. Screenshots finais conferidas:
 Nenhum asset novo de terceiros nesta etapa; origem/licenças em
 `ASSET_LICENSES.md`. Aprovação estética no iPhone XR segue pendente do
 usuário.
+
+## Revisão de leitura da arena (2026-12-29)
+
+Sem trocar a arte pintada v4, o HUD da arena passou a usar índigo translúcido com filete dourado sobre a floresta, separando peça atual/próxima e exibindo segundos de estabilidade. Madeira pintada permanece nos botões, agora com alvos maiores e foco visível. Fontes Noto licenciadas foram integradas para exibir os glifos no Web; emojis sem cobertura viraram rótulos textuais. Capturas reais, proporções e pendências de validação no iPhone XR constam de `RELATORIO_REVISAO_VISUAL_FASE_1.md`.

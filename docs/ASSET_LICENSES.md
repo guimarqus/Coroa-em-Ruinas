@@ -7,6 +7,7 @@ Regra: todo asset/skill de terceiros entra aqui com origem, licença e uso permi
 | Skill godot-project-organization | github.com/grndctrl/godot-skills (commit 9cbc5ca) | MIT | Orientação de estrutura; conteúdo não copiado para o repo (ver `AUDITORIA_SKILLS.md`) |
 | Skills godot-* (14) | github.com/edemaistre/godot-expert-skills v0.1 (commit 3f3d5be) | **Sem licença na raiz nem em subpastas do clone (verificado 2026-12-28)** | Apenas leitura/orientação local; não copiadas, não redistribuídas |
 | Godot Engine 4.7.2 | godotengine.org / GitHub oficial | MIT (engine) | Ferramenta de desenvolvimento e exportação; binários fora do repo |
+| Noto Sans Regular, Noto Sans Symbols e Noto Sans Symbols 2 | The Noto Project Authors, [repositório oficial](https://github.com/notofonts/noto-fonts) | SIL Open Font License 1.1; texto em `game/ui/theme/fonts/OFL.txt` | Fontes da interface e dos glifos no Web; arquivos `.ttf` em `game/ui/theme/fonts/`, sem alteração |
 | Ícone `game/icon.svg` | Original, criado na Fase 0 | Do projeto | Ícone placeholder |
 | Conceito dos magos `docs/art/conceito-magos.png` (1280×960) | **Gerado por IA generativa (Muse), 2026-12-28** | Gerado para o projeto; uso interno como **conceito** | **Aguardando aprovação do usuário; não é arte final, não é sprite, fora do export.** Pipeline/direitos a aprovar antes de qualquer distribuição |
 | Screenshot `docs/art/screenshot-fase0.png` e captura da correção do gate | Captura real da cena placeholder (Godot/Xvfb) | Do projeto | Evidência de execução |

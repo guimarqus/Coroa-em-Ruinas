@@ -23,6 +23,7 @@ func _ready() -> void:
 	_test_puzzle_session_logic()
 	_arena = _make_arena(0, "gelo")
 	await _wait_physics(5)
+	await _test_resize_and_piece_preview()
 	await _test_spawn_move_rotate_drop()
 	await _test_materials_differ()
 	await _test_stacking_and_stability()
@@ -99,6 +100,28 @@ func _stack_pieces(count: int) -> void:
 		_arena.apply_intent(ForestArena.Intent.MOVE_TO, center)
 		_arena.drop_ghost()
 		await _wait_until_settled()
+
+
+func _test_resize_and_piece_preview() -> void:
+	var before: Dictionary = _arena.debug_state()
+	var ghost_before: Vector2 = _arena._ghost_pos
+	var preview: Dictionary = _arena._hud_state()
+	_check("HUD: peça ativa e seguinte são distintas",
+		str(preview["next_piece"]) != str(preview["following_piece"])
+		and str(preview["following_piece"]) != "—")
+	var replicated: Dictionary = _arena.snapshot_state().get("hud", {})
+	_check("snapshot: cliente recebe peça seguinte e estabilidade",
+		replicated.get("following_piece", "") == preview["following_piece"]
+		and replicated.has("stability_text"))
+	get_window().size = Vector2i(844, 390)
+	await _wait_physics(3)
+	var after: Dictionary = _arena.debug_state()
+	_check("resize: mundo e peça ativa preservam coordenadas",
+		float(after["center_x"]) == float(before["center_x"])
+		and float(after["base_top_y"]) == float(before["base_top_y"])
+		and _arena._ghost_pos == ghost_before)
+	get_window().size = Vector2i(1280, 720)
+	await _wait_physics(3)
 
 
 # ------------------------------------------------------- save e pontuação
@@ -292,6 +315,10 @@ func _test_spawn_move_rotate_drop() -> void:
 	_arena.apply_intent(ForestArena.Intent.ROTATE, -1.0)
 	var piece: Piece = _arena.drop_ghost()
 	_check("soltar: peça vira corpo físico", piece != null and piece is RigidBody2D)
+	var pending_preview: Dictionary = _arena._hud_state()
+	_check("HUD: entre peças, atual vazia e seguinte visível",
+		pending_preview["next_piece"] == "—"
+		and pending_preview["following_piece"] != "—")
 	var settled: bool = await _wait_until_settled()
 	_check("colisão: peça assenta sobre a base", settled
 		and piece.global_position.y < float(state["base_top_y"]) + 5.0
@@ -341,6 +368,15 @@ func _test_freeze_ability() -> void:
 		and target.physics_material_override.friction < 0.1)
 	_check("habilidade gelo: não recasta durante cooldown",
 		not _arena.cast_freeze())
+	var frozen_position: Vector2 = target.global_position
+	var cooldown_before: float = float(_arena.debug_state()["ability_cooldown"])
+	get_window().size = Vector2i(1024, 768)
+	await _wait_physics(3)
+	_check("resize durante cooldown: peça congelada e recarga preservadas",
+		target.global_position.distance_to(frozen_position) < 0.01
+		and target.is_frozen
+		and float(_arena.debug_state()["ability_cooldown"]) > cooldown_before - 0.2)
+	get_window().size = Vector2i(1280, 720)
 	_arena._freeze_timer = 0.01
 	await _wait_physics(10)
 	await get_tree().process_frame

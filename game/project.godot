@@ -15,7 +15,7 @@ config/description="Puzzle de construção com física, magia e puzzles. Quatro 
 run/main_scene="res://ui/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
-config/version="0.5.0-fase3-mvp"
+config/version="0.5.1-revisao-visual"
 
 [autoload]
 
@@ -27,12 +27,16 @@ AudioDirectorAutoload="*res://audio/audio_director.gd"
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
+window/stretch/aspect="keep"
 window/handheld/orientation=0
 
 [internationalization]
 
 locale/fallback="pt_BR"
+
+[gui]
+
+theme/custom="res://ui/theme/game_theme.tres"
 
 [physics]
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Revisão visual da experiência de Fase 1 — 2026-12-29
+- Versão `0.5.1-revisao-visual` sobre o MVP existente: HUD de arena índigo/dourado, peça ativa distinta da próxima, progresso de estabilidade em segundos, alvos de toque maiores, foco visível e glifos de menu corrigidos.
+- Mundo solo fixo 1280×720 com letterbox no resize (ADR-0007), sem alteração de regras/física. Fonte Noto com símbolos para evitar glifos ausentes no Web; exportação jogada no Chromium local com capturas reais. Regressão solo 70/70; detalhes em `RELATORIO_REVISAO_VISUAL_FASE_1.md`. Validação no iPhone XR e playtest externos pendentes.
+
 ## Fase 0 — 2026-12-28
 - Auditoria de ambiente e das skills; Godot 4.7.2-stable fixada e validada headless.
 - Projeto Godot criado (`game/`) com tela inicial placeholder e preset Web.

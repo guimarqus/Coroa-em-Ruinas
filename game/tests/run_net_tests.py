@@ -18,8 +18,9 @@ Suíte "fase3" (Etapa C, até 4 jogadores):
   - quad_win: vitória coletiva, puzzle entre fases cooperativo, bônus
     da sala e avanço p/ a fase 2 (um cliente com +150 ms artificiais)
 
-Amostra CPU/memória do servidor via /proc a cada 0,5 s. Escreve resumo
-JSON (--out) e logs por sessão (--workdir).
+Amostra CPU/memória do servidor via /proc a cada 0,5 s no Linux. Em
+Windows, executa a suíte sem métricas de processo. Escreve resumo JSON
+(--out) e logs por sessão (--workdir).
 
 Uso: python3 game/tests/run_net_tests.py --godot /caminho/Godot \
        --suite fase3 --out /tmp/resumo.json --workdir /tmp/fase3-net
@@ -38,14 +39,15 @@ GAME = os.path.join(REPO, "game")
 
 
 class ServerSampler(threading.Thread):
-    """Amostra CPU% (delta de utime+stime) e RSS do servidor via /proc."""
+    """Amostra CPU% e RSS via /proc quando disponível."""
 
     def __init__(self, pid):
         super().__init__(daemon=True)
         self.pid = pid
         self.samples = []
         self._stop = threading.Event()
-        self._clk = os.sysconf("SC_CLK_TCK")
+        self._available = os.path.exists(f"/proc/{pid}/stat")
+        self._clk = os.sysconf("SC_CLK_TCK") if self._available else 0
 
     def _read(self):
         with open(f"/proc/{self.pid}/stat") as fh:
@@ -59,6 +61,8 @@ class ServerSampler(threading.Thread):
         return ticks, rss_kb / 1024.0
 
     def run(self):
+        if not self._available:
+            return
         prev_ticks, _ = self._read()
         prev_t = time.time()
         while not self._stop.wait(0.5):

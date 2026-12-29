@@ -58,6 +58,8 @@ A pasta de saída precisa existir antes de exportar. Aparelho de referência: iP
 
 Saída headless é a verdade: código de saída 0 **não** garante ausência de erro de parse — leia o log inteiro.
 
+Atualização 2026-12-29: revisão visual da experiência de Fase 1 sobre o checkout da Fase 3, versão `0.5.1-revisao-visual`. HUD/legibilidade, fontes Noto para glifos Web e resize com mundo lógico fixo; ADR-0007, capturas de Godot e navegador local e auditoria em `docs/RELATORIO_REVISAO_VISUAL_FASE_1.md`. Não altera os gates já registrados. iPhone XR/Safari, playtest com 5 pessoas e aprovação estética continuam pendentes; não iniciar Fase 4 sem aprovação explícita.
+
 ## Skills por fase (matriz resumida)
 
 | Fase | Skills orientadoras |

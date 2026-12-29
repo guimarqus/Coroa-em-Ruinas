@@ -4,6 +4,8 @@ Puzzle de construção com física, magia e puzzles de raciocínio. Quatro magos
 
 ## Estado atual
 
+**Revisão visual em 2026-12-29:** versão `0.5.1-revisao-visual` sobre o MVP existente; HUD, leitura da fila e resize da arena melhorados. Evidências em [`docs/RELATORIO_REVISAO_VISUAL_FASE_1.md`](docs/RELATORIO_REVISAO_VISUAL_FASE_1.md). O gate da Fase 4 continua pendente.
+
 **Fase 3 — MVP completo (versão 0.5.0-fase3-mvp), entregue em 2026-12-28; gate da Fase 4 aguarda o usuário.** Loop solo completo (menu/mapa/seleção dos 4 magos, 3 fases da Floresta dos Cogumelos Rebeldes, puzzles de runas durante/entre fases, 4 habilidades, pontuação/estrelas, save JSON versionado, áudio sintetizado, configurações com qualidade Baixa padrão e contador de FPS) e **multiplayer cooperativo até 4 jogadores** (salas por código, até 8 salas por servidor, entrada rápida, lobby com mago por jogador, anfitrião escolhe a fase, turnos em rotação, habilidades e puzzles sincronizados, reconexão ao mesmo slot). Testes: harness solo 65/65, suíte multiplayer Fase 3 7/7 sessões (1–4 jogadores), regressão Fase 2 13/13, performance sem regressão (draw calls 80/107–111 no ambiente, contra 632/988 da v3 reprovada). Relatório: `docs/RELATORIO_FASE_3.md`. Pendentes: FPS/toque/áudio/estética no iPhone XR/Safari real, partida LAN com pessoas, playtest com 5 pessoas.
 
 ## Como jogar (MVP solo)
@@ -14,7 +16,7 @@ No menu: escolha seu mago, abra o mapa da floresta e jogue as 3 fases em sequên
 |---|---|---|
 | Mover a peça | Mouse ou ←/→ (A/D) | Arrastar na tela ou botões ◀ ▶ |
 | Girar | Q / E ou clique direito | Botão ⟳ Girar |
-| Soltar | Clique esquerdo ou Espaço | Botão ⬇ SOLTAR |
+| Soltar | Clique esquerdo ou Espaço | Botão ↓ SOLTAR |
 | Habilidade do mago escolhido | F | Botão da habilidade (ícone + nome) |
 | Puzzle de runas (após 40% da altura) | P | Botão ✦ Runas |
 | Reiniciar | R | Botão ↻ Reiniciar |
@@ -104,6 +106,8 @@ py -m http.server 8000 --directory builds\web
 ```
 
 Ou abra `game/project.godot` no editor e pressione F5.
+
+O mundo mantém coordenadas 1280×720 ao redimensionar; em telas fora de 16:9 aparecem faixas para preservar a física. Há capturas reais da Godot e da exportação Web jogada no Chromium local no relatório de revisão. A validação no iPhone XR/Safari físico continua pendente.
 
 ## Reproduzir no Linux
 
