@@ -1,6 +1,11 @@
 # ADR-0006 — Protocolo multiplayer da Fase 2: JSON sobre WebSocketPeer, uma sala por processo
 
-Data: 2026-12-28 · Status: **aceito e implementado na Fase 2** (refina o ADR-0002)
+Data: 2026-12-28 · Status: **sucedido pelo ADR-0008** (2026-12-29) —
+o protocolo vigente é o do ADR-0008 (até 4 jogadores, até 8 salas por
+processo, lobby, puzzles coletivos, reconexão código+nome). Este ADR
+fica preservado como registro histórico da prova de 2 jogadores da
+Fase 2; não usar como referência do estado atual.
+Status original: aceito e implementado na Fase 2 (refina o ADR-0002).
 
 ## Contexto
 

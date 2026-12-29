@@ -1,6 +1,18 @@
-# Performance — orçamentos iniciais [metas a validar, nada medido ainda]
+# Performance — orçamentos e medições registradas
 
-Atualizado na correção do gate da Fase 0 (achados A03/A08). Nenhum número abaixo é resultado: são orçamentos de partida a confirmar com medições no **iPhone XR / Safari** (aparelho de referência; versão do iOS a confirmar pelo usuário) e no navegador desktop a definir.
+Atualizado na correção do gate da Fase 0 (achados A03/A08) e nas Etapas
+A–C da Fase 3 e na revisão visual `0.5.1` (2026-12-29). **Estado real:**
+há medições registradas abaixo (sonda em ambiente Xvfb/llvmpipe e
+Windows/Intel local — draw calls, frame, tamanho de pacote, banda/CPU do
+servidor), mas **nenhum FPS de aparelho foi medido ainda**: FPS, toque,
+áudio e carregamento no **iPhone XR / Safari** real (aparelho de
+referência; versão do iOS a confirmar pelo usuário) e no navegador
+desktop a definir continuam pendentes do usuário e fazem parte do gate
+da Fase 4. Os orçamentos da tabela seguinte continuam sendo metas a
+validar no aparelho, não resultados; cada medição abaixo declara seu
+ambiente e não deve ser lida como desempenho do XR. Relatórios:
+`RELATORIO_FASE_3.md`, `RELATORIO_REVISAO_VISUAL_FASE_1.md` e
+`AUDITORIA_CODIGO_2026-12-29.md`.
 
 ## Decisões que ancoram a performance
 

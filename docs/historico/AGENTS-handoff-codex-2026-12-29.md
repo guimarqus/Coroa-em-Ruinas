@@ -1,3 +1,13 @@
+> **Nota de contexto (2026-12-29) — documento histórico, não usar como
+> instrução vigente.** Este é o handoff de referência da Fase 1
+> (`0.1.0-fase1`) escrito para o Codex CLI em 29/12/2026 e originalmente
+> versionado na raiz como `AGENTS (1).md`. Ele foi superado pelas
+> aprovações explícitas do proprietário das Fases 2 e 3 (pela regra de
+> conflito da própria seção 1.2 deste documento) e pelo `AGENTS.md`
+> consolidado na raiz do repositório, que incorporou o que aqui continua
+> válido. Preservado apenas como histórico; o conteúdo original segue
+> abaixo, sem alterações.
+
 # AGENTS.md — COROA EM RUÍNAS
 
 **Versão do handoff:** 29/12/2026  

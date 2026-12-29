@@ -1,6 +1,20 @@
 # GDD — Coroa em Ruínas (fonte oficial das regras)
 
-Versão: Fase 0, 2026-12-28. Derivado do `PROMPT_MESTRE_REVISADO.md` aprovado. Marcação: **[aprovado]** requisito confirmado pelo usuário · **[hipótese]** a validar em protótipo/playtest · **[planejado]** visão futura ainda não implementada. Nada neste documento está implementado além da tela inicial placeholder da Fase 0.
+Versão: Fase 0, 2026-12-28, com regras das Fases 1–3 acrescentadas nas
+§12–15. Derivado do `PROMPT_MESTRE_REVISADO.md` aprovado. Marcação:
+**[aprovado]** requisito confirmado pelo usuário · **[hipótese]** a
+validar em protótipo/playtest · **[planejado]** visão futura ainda não
+implementada.
+
+**Estado de implementação (2026-12-29):** as Fases 0–3 estão entregues —
+MVP `0.5.0-fase3-mvp` + revisão visual `0.5.1` (§12 protótipo, §13 prova
+multiplayer de 2 jogadores, §14 MVP solo, §15 multiplayer até 4 estão
+implementados; relatórios em `RELATORIO_FASE_1.md` a
+`RELATORIO_FASE_3.md` e `RELATORIO_REVISAO_VISUAL_FASE_1.md`). O restante
+deste documento (§1–11) continua sendo a visão aprovada das fases
+futuras: **nada da Fase 4 em diante está implementado**, e o gate da
+Fase 4 aguarda o usuário (iPhone XR real, LAN com pessoas, playtest com
+5 pessoas).
 
 ## 1. Visão [aprovado]
 
