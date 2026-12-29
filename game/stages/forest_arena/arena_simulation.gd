@@ -85,14 +85,17 @@ var center_x: float = 640.0
 var base_top_y: float = 640.0
 var next_piece_id: int = 1
 
+
 func load_catalog() -> void:
 	for shape_id: String in ["tabua", "tabua_longa", "bloco", "pilar", "triangulo", "ele"]:
 		definitions[shape_id] = load(DATA_DIR + shape_id + ".tres")
 	for material_id: String in ["madeira", "pedra", "cogumelo"]:
 		materials[material_id] = load(DATA_DIR + material_id + ".tres")
 
+
 func goal_y() -> float:
 	return base_top_y - stage.goal_height
+
 
 func restart(pending_bonus: int) -> void:
 	_clear_roots()
@@ -125,8 +128,13 @@ func restart(pending_bonus: int) -> void:
 	pending_bonus_snapshot = pending_bonus
 	_spawn_ghost()
 
+
 ## Intenções de simulação já traduzidas pela arena (input/rede viram
+
+
 ## estas chamadas; MENU/PUZZLE/cliente ficam na arena).
+
+
 func move_ghost_to(value: float) -> void:
 	if has_ghost and phase == Phase.PLAYING:
 		ghost_pos.x = clampf(value, center_x - 330.0, center_x + 330.0)
@@ -140,6 +148,7 @@ func rotate_ghost(direction: float) -> void:
 	if has_ghost and phase == Phase.PLAYING:
 		ghost_rotation = wrapf(ghost_rotation + ROTATE_STEP * signf(direction),
 			-PI, PI)
+
 
 func drop_ghost() -> Piece:
 	if not has_ghost or phase != Phase.PLAYING:
@@ -165,15 +174,25 @@ func drop_ghost() -> Piece:
 	hud_changed.emit()
 	return piece
 
+
 ## Solo: habilidade do mago escolhido (slot 0). Servidor: cada jogador
+
+
 ## conjura a do seu mago com cooldown individual (cast_ability_as).
+
+
 func cast_ability(requested_mage_id: String) -> bool:
 	if requested_mage_id != mage_id:
 		return false
 	return cast_ability_as(0, requested_mage_id)
 
+
 ## Etapa C: valida fase/cooldown individual e executa o efeito do mago
+
+
 ## pedido. Quem chama no servidor já conferiu turno e dono do mago.
+
+
 func cast_ability_as(slot: int, requested_mage_id: String) -> bool:
 	if phase != Phase.PLAYING:
 		return false
@@ -203,12 +222,15 @@ func cast_ability_as(slot: int, requested_mage_id: String) -> bool:
 	hud_changed.emit()
 	return true
 
+
 func ability_cooldown_for(slot: int) -> float:
 	return float(cooldowns.get(slot, 0.0))
+
 
 func reset_all_cooldowns() -> void:
 	cooldowns.clear()
 	ability_cooldown = 0.0
+
 
 func _record_event(kind: String, slot: int, event_mage_id: String,
 		pos: Vector2) -> void:
@@ -219,9 +241,13 @@ func _record_event(kind: String, slot: int, event_mage_id: String,
 	while cast_events.size() > 8:
 		cast_events.pop_front()
 
+
 ## Compatibilidade Fase 1/2 (testes, bots, servidor).
+
+
 func cast_freeze() -> bool:
 	return cast_ability("gelo")
+
 
 func _cast_freeze() -> bool:
 	var target: Piece = highest_piece()
@@ -234,8 +260,13 @@ func _cast_freeze() -> bool:
 	cast_target = target.global_position
 	return true
 
+
 ## Fogo: detona a peça mais alta; vizinhas levam empurrão radial.
+
+
 ## Contrapartida: o empurrão pode derrubar a própria torre.
+
+
 func _cast_fire_blast(def: MageDefinition) -> bool:
 	var target: Piece = highest_piece()
 	if target == null:
@@ -265,8 +296,13 @@ func _cast_fire_blast(def: MageDefinition) -> bool:
 	redraw_requested.emit()
 	return true
 
+
 ## Natureza: junta física temporária entre as duas peças mais altas.
+
+
 ## Contrapartida: se uma cai, arrasta a outra; amortecimento alto.
+
+
 func _cast_roots(def: MageDefinition) -> bool:
 	var sorted: Array[Piece] = _pieces_by_height()
 	if sorted.size() < 2:
@@ -293,6 +329,7 @@ func _cast_roots(def: MageDefinition) -> bool:
 	roots_changed.emit()
 	return true
 
+
 func _clear_roots() -> void:
 	for root_set: Dictionary in roots_sets.duplicate():
 		_release_root_set(root_set)
@@ -301,6 +338,7 @@ func _clear_roots() -> void:
 	roots_timer = 0.0
 	roots_joint = null
 	roots_changed.emit()
+
 
 func _release_root_set(root_set: Dictionary) -> void:
 	for piece: Piece in root_set.get("pieces", []):
@@ -321,9 +359,16 @@ func _release_root_set(root_set: Dictionary) -> void:
 		roots_pieces.clear()
 		roots_timer = 0.0
 
+
 ## Arcano: a última peça solta (janela de 6 s) volta a ser a peça ativa.
+
+
 ## Se já nasceu a próxima, ela volta para a fila. Contrapartida: janela
+
+
 ## curta e cooldown de 20 s.
+
+
 func _cast_arcane_return(def: MageDefinition) -> bool:
 	var target: Piece = last_dropped
 	if target == null or not is_instance_valid(target) or target.is_lost \
@@ -347,6 +392,7 @@ func _cast_arcane_return(def: MageDefinition) -> bool:
 	ghost_changed.emit()
 	return true
 
+
 func _remove_piece(piece: Piece) -> void:
 	frozen.erase(piece)
 	if piece == frozen_piece:
@@ -361,6 +407,7 @@ func _remove_piece(piece: Piece) -> void:
 	pieces.erase(piece)
 	piece.queue_free()
 
+
 func _pieces_by_height() -> Array[Piece]:
 	var sorted: Array[Piece] = []
 	for piece: Piece in pieces:
@@ -370,14 +417,17 @@ func _pieces_by_height() -> Array[Piece]:
 		return a.top_y() < b.top_y())
 	return sorted
 
+
 func highest_piece() -> Piece:
 	var sorted: Array[Piece] = _pieces_by_height()
 	return sorted[0] if not sorted.is_empty() else null
+
 
 func can_cast_ability() -> bool:
 	if ability_cooldown > 0.0:
 		return false
 	return can_cast_ability_for(mage_id)
+
 
 func can_cast_ability_for(requested_mage_id: String) -> bool:
 	if phase != Phase.PLAYING:
@@ -400,6 +450,7 @@ func can_cast_ability_for(requested_mage_id: String) -> bool:
 					<= def.duration_seconds
 	return false
 
+
 func _spawn_ghost() -> void:
 	if queue_index >= stage.piece_queue.size():
 		has_ghost = false
@@ -412,14 +463,19 @@ func _spawn_ghost() -> void:
 	ghost_rotation = 0.0
 	has_ghost = true
 
+
 func _on_piece_first_contact(piece: Piece) -> void:
 	if piece == last_dropped and pending_spawn_timer > 0.4:
 		pending_spawn_timer = 0.4
 
+
 func _on_piece_impacted(piece: Piece, strength: float) -> void:
 	piece_impacted.emit(piece, strength)
 
+
 ## Peça assentada mais alta (já tocou algo): altura da estrutura.
+
+
 func _highest_settled_piece() -> Piece:
 	var best: Piece = null
 	for piece: Piece in pieces:
@@ -430,6 +486,7 @@ func _highest_settled_piece() -> Piece:
 			best = piece
 	return best
 
+
 func height_ratio() -> float:
 	var highest: Piece = _highest_settled_piece()
 	if highest == null:
@@ -437,10 +494,12 @@ func height_ratio() -> float:
 	return clampf((base_top_y - highest.top_y()) / stage.goal_height,
 		0.0, 1.0)
 
+
 func puzzle_available() -> bool:
 	return mode == Mode.SOLO and phase == Phase.PLAYING \
 		and not puzzle_done and not stage.during_puzzle_path.is_empty() \
 		and max_height_ratio >= PUZZLE_HEIGHT_RATIO
+
 
 func update_timers(delta: float) -> void:
 	elapsed += delta
@@ -501,13 +560,19 @@ func update_timers(delta: float) -> void:
 			ghost_changed.emit()
 			hud_changed.emit()
 
+
 ## Vento da fase 3: aceleração horizontal oscilante (px/s²), função pura
+
+
 ## do tempo de partida — testável e sincronizável na Etapa C.
+
+
 func wind_accel_at(elapsed: float) -> float:
 	if stage.wind_max_accel <= 0.0:
 		return 0.0
 	return stage.wind_max_accel * sin(
 		TAU * elapsed / stage.wind_period_seconds)
+
 
 func _apply_wind(delta: float) -> void:
 	var accel: float = wind_accel_at(elapsed)
@@ -521,6 +586,7 @@ func _apply_wind(delta: float) -> void:
 		if piece.sleeping:
 			piece.sleeping = false
 		piece.apply_central_force(Vector2(accel * piece.mass, 0.0))
+
 
 func physics_step(delta: float) -> void:
 	# Limpeza de peças fora da arena roda também após o fim da partida
@@ -575,6 +641,7 @@ func physics_step(delta: float) -> void:
 	else:
 		settled_timer = 0.0
 
+
 func _check_lost_pieces() -> void:
 	for piece: Piece in pieces.duplicate():
 		if not is_instance_valid(piece) or piece.is_lost:
@@ -589,10 +656,19 @@ func _check_lost_pieces() -> void:
 				finish(false, "%d peças caíram da arena!" % stage.lost_piece_limit)
 				return
 
+
 ## Encerra a partida: fixa fase, calcula pontuação/estrelas (mesma
+
+
 ## fórmula solo/servidor) e avisa a arena, que cuida de save, áudio,
+
+
 ## texto do resultado e HUD. No servidor, abre o puzzle entre fases e
+
+
 ## zera o bônus da sala consumido.
+
+
 func finish(won: bool, reason: String = "") -> void:
 	phase = Phase.WON if won else Phase.LOST
 	var pieces_left: int = stage.piece_queue.size() - queue_index \
@@ -616,6 +692,7 @@ func finish(won: bool, reason: String = "") -> void:
 			_open_net_puzzle(load(stage.between_puzzle_path), -1.0)
 	match_finished.emit(won, reason, pieces_left, stars, show_between)
 
+
 func _open_net_puzzle(definition: PuzzleDefinition, deadline: float) -> void:
 	net_puzzle = {
 		"kind": definition.kind, "title": definition.title,
@@ -626,7 +703,10 @@ func _open_net_puzzle(definition: PuzzleDefinition, deadline: float) -> void:
 		"deadline": deadline,
 	}
 
+
 ## Retorna "correct" | "wrong" | "solved" | "" (recusado).
+
+
 func press_net_puzzle_rune(rune_id: String, slot: int) -> String:
 	if mode != Mode.SERVER or not bool(net_puzzle.get("active", false)):
 		return ""
@@ -665,8 +745,13 @@ func press_net_puzzle_rune(rune_id: String, slot: int) -> String:
 	hud_changed.emit()
 	return "solved"
 
+
 ## Estado público do puzzle p/ snapshot/HUD (sequência só na memória;
+
+
 ## na ordem, a pista é o desafio e a sequência não viaja).
+
+
 func net_puzzle_state() -> Dictionary:
 	if net_puzzle.is_empty():
 		return {}
@@ -688,6 +773,7 @@ func net_puzzle_state() -> Dictionary:
 		state["sequence"] = (net_puzzle.get("sequence", []) as Array).duplicate()
 	return state
 
+
 func force_spawn_next() -> void:
 	pending_spawn_timer = -1.0
 	if not has_ghost and phase == Phase.PLAYING:
@@ -697,9 +783,17 @@ func force_spawn_next() -> void:
 
 
 ## SERVER: estado autoritativo serializável p/ snapshot (20 Hz).
+
+
 ## Etapa C: fase da sala, eventos de magia/puzzle, raízes ligadas,
+
+
 ## puzzle coletivo, resultado/pontuação e vento viajam daqui; a lista
+
+
 ## de jogadores (nome/mago/cooldown) é acrescentada pelo NetSession.
+
+
 func snapshot_state(hud_min: Dictionary, message: String,
 		result: Dictionary) -> Dictionary:
 	var piece_entries: Array[Dictionary] = []
@@ -751,6 +845,8 @@ func snapshot_state(hud_min: Dictionary, message: String,
 
 
 ## API de teste: estado da partida em dicionário.
+
+
 func debug_state() -> Dictionary:
 	return {
 		"phase": int(phase), "pieces": pieces.size(), "lost": lost_count,

@@ -122,6 +122,7 @@ var _ghost_view: ArenaGhostView
 var _hud_accum: float = 0.0
 var _mage: MageActor
 var _hud: Hud
+var _hud_presenter: ArenaHudPresenter = ArenaHudPresenter.new()
 var _client_view: ArenaClientView = ArenaClientView.new()
 var _puzzle_panel: RunePuzzlePanel
 var _roots_lines: Array[Line2D] = []
@@ -153,6 +154,7 @@ func _init() -> void:
 	_sim.cast_presented.connect(_on_sim_cast_presented)
 	_sim.between_puzzle_solved.connect(_on_between_puzzle_solved)
 	_sim.match_finished.connect(_on_match_finished)
+
 
 func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -212,6 +214,7 @@ func _ready() -> void:
 		_hud.result_action.connect(_on_result_action)
 		_hud.rune_pressed.connect(_on_net_rune_pressed)
 		add_child(_hud)
+		_hud_presenter.setup(_sim, _hud)
 		_puzzle_panel = RunePuzzlePanel.new()
 		_puzzle_panel.solved.connect(_on_puzzle_solved)
 		_puzzle_panel.closed.connect(_on_puzzle_closed)
@@ -233,10 +236,19 @@ func _ready() -> void:
 		["SOLO", "SERVER", "CLIENT"][mode], stage.display_name, mage_id,
 		stage.piece_queue.size()])
 
+
 ## Solo: fase/mago pedidos pelo menu ou pelo save. Servidor: fase da
+
+
 ## sala (requested_stage_index, validada pelo NetSession); o mago da
+
+
 ## arena é só exibição — cada jogador tem o seu (GDD §15). Cliente:
+
+
 ## começa na fase 1 e sincroniza fase/magos pelo snapshot.
+
+
 func _resolve_match_config() -> void:
 	if mode == Mode.SOLO:
 		if requested_stage_index >= 0:
@@ -264,7 +276,6 @@ func _resolve_match_config() -> void:
 	mage_id = str(mage_def.id)
 
 
-
 func _build_base() -> void:
 	var body := StaticBody2D.new()
 	body.position = Vector2(_sim.center_x, _sim.base_top_y + 22.0)
@@ -277,6 +288,7 @@ func _build_base() -> void:
 	phys.friction = 1.0
 	body.physics_material_override = phys
 	add_child(body)
+
 
 func goal_y() -> float:
 	return _sim.goal_y()
@@ -328,9 +340,16 @@ func apply_intent(intent: int, value: float) -> void:
 	_sync_ghost_visual()
 	_push_hud()
 
+
 ## CLIENT: intenções vão ao servidor (espelho local da regra de vez só
+
+
 ## para não spammar; quem valida de verdade é o servidor). MOVE é
+
+
 ## limitado a 20 Hz com o valor mais recente, igual aos snapshots.
+
+
 func _send_client_intent(intent: int, value: float) -> void:
 	var can_control: bool = _client_can_control()
 	match intent:
@@ -354,6 +373,7 @@ func _send_client_intent(intent: int, value: float) -> void:
 			if _hud != null:
 				_hud.toggle_net_puzzle()
 
+
 func _flush_pending_move() -> void:
 	if _pending_move_to >= 0.0:
 		NetSession.current.send_intent(Intent.MOVE_TO, _pending_move_to)
@@ -362,43 +382,30 @@ func _flush_pending_move() -> void:
 		NetSession.current.send_intent(Intent.MOVE_BY, _pending_move_by)
 		_pending_move_by = 0.0
 
-func _client_can_control() -> bool:
-	return NetSession.current.is_connected and not _net_state.is_empty() \
-		and SafeConvert.as_int(_net_state.get("turn", -1), -1) \
-			== NetSession.current.my_slot
 
-func _client_players_connected() -> int:
-	var count: int = 0
-	for player: Dictionary in SafeConvert.as_dict_array(
-			_net_state.get("players", [])):
-		if SafeConvert.as_bool(player.get("connected", false), false):
-			count += 1
-	return count
+func _client_can_control() -> bool:
+	return _hud_presenter.can_control(_net_state)
+
 
 func _client_can_freeze() -> bool:
-	if not NetSession.current.is_connected or _net_state.is_empty():
-		return false
-	if _phase != Phase.PLAYING:
-		return false
-	var mine: Dictionary = _my_player_entry()
-	if SafeConvert.as_float(mine.get("cooldown", 0.0), 0.0) > 0.0:
-		return false
-	return not _client_can_control() or _client_players_connected() < 2
+	return _hud_presenter.can_freeze(_net_state)
+
 
 func _my_player_entry() -> Dictionary:
-	for player: Dictionary in SafeConvert.as_dict_array(
-			_net_state.get("players", [])):
-		if SafeConvert.as_int(player.get("slot", -1), -1) \
-				== NetSession.current.my_slot:
-			return player
-	return {}
+	return _hud_presenter.my_player_entry(_net_state)
+
 
 func _on_net_rune_pressed(rune_id: String) -> void:
 	if mode == Mode.CLIENT:
 		NetSession.current.send_puzzle_rune(rune_id)
 
+
 ## CLIENT: aplica o snapshot autoritativo (fase, magos, fantasma,
+
+
 ## réplicas, eventos de magia, puzzle coletivo, HUD).
+
+
 func _apply_snapshot(snapshot: Dictionary) -> void:
 	_net_state = snapshot
 	# Snapshot é dado externo: todo campo passa por SafeConvert e
@@ -479,6 +486,7 @@ func _sync_roots_line() -> void:
 # ------------------------------------------- API da simulação (delegação)
 # Mesmas assinaturas/semântica de antes da extração (testes, menu, rede).
 
+
 func drop_ghost() -> Piece:
 	return _sim.drop_ghost()
 
@@ -500,6 +508,8 @@ func reset_all_cooldowns() -> void:
 
 
 ## Compatibilidade Fase 1/2 (testes, bots, servidor).
+
+
 func cast_freeze() -> bool:
 	return _sim.cast_freeze()
 
@@ -543,7 +553,10 @@ func _finish(won: bool, reason: String = "") -> void:
 func force_spawn_next() -> void:
 	_sim.force_spawn_next()
 
+
 ## Puzzle durante a fase (solo): construção pausa com o painel aberto.
+
+
 func open_during_puzzle() -> bool:
 	if not puzzle_available() or _puzzle_panel == null \
 			or _puzzle_panel.is_open():
@@ -552,6 +565,7 @@ func open_during_puzzle() -> bool:
 	_puzzle_panel.open(definition)
 	get_tree().paused = true
 	return true
+
 
 func _on_puzzle_solved(definition: PuzzleDefinition) -> void:
 	get_tree().paused = false
@@ -575,8 +589,10 @@ func _on_puzzle_solved(definition: PuzzleDefinition) -> void:
 				% definition.reward_points
 	_push_hud()
 
+
 func _on_puzzle_closed() -> void:
 	get_tree().paused = false
+
 
 func _on_result_action(action: String) -> void:
 	if mode == Mode.CLIENT:
@@ -609,6 +625,7 @@ func _on_result_action(action: String) -> void:
 			get_tree().change_scene_to_file(MENU_SCENE)
 		"menu":
 			get_tree().change_scene_to_file(MENU_SCENE)
+
 
 func _process(delta: float) -> void:
 	_impact_sound_cooldown = maxf(0.0, _impact_sound_cooldown - delta)
@@ -647,11 +664,13 @@ func _process(delta: float) -> void:
 		_hud_accum = 0.0
 		_push_hud()
 
+
 func _sync_ghost_visual() -> void:
 	if _ghost_view != null:
 		_ghost_view.sync(_sim)
 
 # ------------------------------------- apresentação dos eventos da simulação
+
 
 func _on_sim_redraw_requested() -> void:
 	if _effects != null:
@@ -716,6 +735,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_sim.physics_step(delta)
 
+
 func _finish_solo(won: bool, reason: String, pieces_left: int,
 		stars: int, show_between: bool) -> void:
 	var pending: int = _sim.pending_bonus_snapshot
@@ -754,8 +774,13 @@ func _finish_solo(won: bool, reason: String, pieces_left: int,
 	}
 	_message = ""
 
+
 ## Servidor: resultado compartilhado da sala (mesma fórmula do solo,
+
+
 ## sem gravar no save) + puzzle entre fases cooperativo (GDD §15).
+
+
 func _finish_server(won: bool, reason: String, pieces_left: int,
 		stars: int, show_between: bool) -> void:
 	var star_text: String = "★".repeat(stars) + "☆".repeat(3 - stars) \
@@ -784,6 +809,7 @@ func _finish_server(won: bool, reason: String, pieces_left: int,
 		"map_label": "⌂ Voltar ao lobby da sala",
 	}
 	_message = ""
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if mode == Mode.SERVER:
@@ -823,122 +849,22 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag:
 		apply_intent(Intent.MOVE_TO, (event as InputEventScreenDrag).position.x)
 
-func _wind_text() -> String:
-	if stage.wind_max_accel <= 0.0:
-		return ""
-	var accel: float = wind_accel_at(_elapsed)
-	if absf(accel) < 8.0:
-		return " · vento calmo"
-	var arrows: String = "→→" if accel > 34.0 else "→"
-	if accel < 0.0:
-		arrows = "←←" if accel < -34.0 else "←"
-	return " · vento " + arrows
 
 func _hud_state() -> Dictionary:
-	var next_text: String = "—"
-	var following_text: String = "—"
-	if _has_ghost:
-		next_text = "%s de %s" % [_ghost_def.display_name, _sim.ghost_material.display_name.to_lower()]
-	if _queue_index < stage.piece_queue.size():
-		var parts: PackedStringArray = stage.piece_queue[_queue_index].split(":")
-		following_text = "%s de %s" % [
-			(_sim.definitions[parts[0]] as PieceDefinition).display_name,
-			(_sim.materials[parts[1]] as MaterialDefinition).display_name.to_lower()]
-	var ratio: float = height_ratio()
-	return {
-		"next_piece": next_text,
-		"following_piece": following_text,
-		"pieces_left": stage.piece_queue.size() - _queue_index + (1 if _has_ghost else 0),
-		"lost": _lost_count,
-		"lost_limit": stage.lost_piece_limit,
-		"objective": "Alcance a runa · altura %d%%%s" % [
-			int(ratio * 100.0), _wind_text()],
-		"stability_text": "Estável %.1f / %.1f s" % [
-			_sim.stable_timer, stage.stability_seconds],
-		"height_ratio": ratio,
-		"stability_ratio": clampf(_sim.stable_timer / stage.stability_seconds, 0.0, 1.0),
-		"message": _message,
-		"ability_icon": mage_def.ability_icon,
-		"ability_name": mage_def.ability_name,
-		"ability_color": mage_def.color,
-		"ability_cooldown": _ability_cooldown,
-		"can_ability": can_cast_ability(),
-		"freeze_cooldown": _ability_cooldown,
-		"can_freeze": can_cast_ability(),
-		"show_puzzle": not stage.during_puzzle_path.is_empty(),
-		"puzzle_available": puzzle_available() if mode == Mode.SOLO \
-			else bool(_sim.net_puzzle.get("active", false)),
-		"puzzle_done": _puzzle_done,
-		"net_puzzle": {},
-		"result": _result if mode == Mode.SOLO else {},
-		"can_control": true,
-		"net_status": "",
-	}
+	return _hud_presenter.hud_state(_message, _result)
+
 
 func _push_hud() -> void:
-	if _hud == null:
-		return
-	if mode == Mode.CLIENT:
-		if _net_state.is_empty():
-			_hud.update_state({"next_piece": "—", "pieces_left": 0, "lost": 0,
-				"lost_limit": stage.lost_piece_limit,
-				"objective": "Conectando à sala…", "stability_ratio": 0.0,
-				"message": "", "ability_cooldown": 0.0, "can_ability": false,
-				"can_control": false, "net_status": NetSession.current.status_text})
-			return
-		var state: Dictionary = SafeConvert.as_dict(
-			_net_state.get("hud", {})).duplicate()
-		state["can_control"] = _client_can_control()
-		# Habilidade é a do MEU mago, com meu cooldown individual.
-		state["ability_icon"] = mage_def.ability_icon
-		state["ability_name"] = mage_def.ability_name
-		state["ability_color"] = mage_def.color
-		state["ability_cooldown"] = _ability_cooldown
-		state["can_ability"] = _client_can_freeze()
-		state["can_freeze"] = state["can_ability"]
-		var puzzle: Dictionary = SafeConvert.as_dict(_net_state.get("puzzle", {}))
-		state["net_puzzle"] = puzzle
-		state["puzzle_available"] = SafeConvert.as_bool(
-			puzzle.get("active", false), false)
-		state["puzzle_done"] = SafeConvert.as_bool(puzzle.get("done", false), false)
-		state["show_puzzle"] = true
-		state["result"] = SafeConvert.as_dict(_net_state.get("result", {}))
-		state["message"] = _local_message \
-			if Time.get_ticks_msec() < _local_message_until_msec else _message
-		state["net_status"] = _net_status_text()
-		_hud.update_state(state)
-		return
-	_hud.update_state(_hud_state())
+	_hud_presenter.push(_net_state, _message, _local_message,
+		_local_message_until_msec, _result)
 
-func _net_status_text() -> String:
-	if not NetSession.current.is_connected:
-		return "● Desconectado — volte ao menu e entre de novo com o código %s e o mesmo nome" \
-			% NetSession.current.room_code
-	var turn: int = SafeConvert.as_int(_net_state.get("turn", 0), 0)
-	var connected: int = _client_players_connected()
-	var rtt: float = NetSession.current.rtt_last_ms()
-	var rtt_text: String = " · RTT %.0f ms" % rtt if rtt >= 0.0 else ""
-	var player_bits: Array[String] = []
-	for player: Dictionary in SafeConvert.as_dict_array(
-			_net_state.get("players", [])):
-		if not SafeConvert.as_bool(player.get("occupied", false), false):
-			continue
-		var def: MageDefinition = MageCatalog.get_mage(
-			SafeConvert.as_string(player.get("mage_id", "gelo"), "gelo"))
-		player_bits.append("%sJ%d %s %s%s" % [
-			"▼" if SafeConvert.as_int(player.get("slot", -1), -1) == turn else "",
-			SafeConvert.as_int(player.get("slot", 0), 0) + 1,
-			SafeConvert.as_string(player.get("name", ""), ""), def.ability_icon,
-			"" if SafeConvert.as_bool(player.get("connected", false), false) else " (caiu)"])
-	return "Sala %s · Fase %d · Você J%d · Vez J%d%s · ●%d/4%s\n%s" % [
-		NetSession.current.room_code, stage_index + 1,
-		NetSession.current.my_slot + 1, turn + 1,
-		" (sua vez!)" if turn == NetSession.current.my_slot else "",
-		connected, rtt_text, " · ".join(player_bits)]
 
-## SERVER: estado autoritativo serializável p/ snapshot (20 Hz).
 ## A simulação serializa o estado; aqui entram só os campos de
+
+
 ## apresentação (hud mínimo, mensagem, resultado).
+
+
 func snapshot_state() -> Dictionary:
 	var hud: Dictionary = _hud_state()
 	var hud_min: Dictionary = {
@@ -952,17 +878,23 @@ func snapshot_state() -> Dictionary:
 	}
 	return _sim.snapshot_state(hud_min, _message, _result)
 
+
 func debug_state() -> Dictionary:
 	return _sim.debug_state()
 
+
 ## CLIENT (teste): posições atuais das réplicas interpoladas por id.
+
+
 func replica_positions() -> Dictionary:
 	return _client_view.replica_positions()
+
 
 func set_goal_height_for_test(height: float) -> void:
 	stage.goal_height = height
 	if _static_layer != null:
 		_static_layer.setup(_sim.center_x, _sim.base_top_y, stage.base_width, goal_y())
+
 
 func set_lost_limit_for_test(limit: int) -> void:
 	stage.lost_piece_limit = limit

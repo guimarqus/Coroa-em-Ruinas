@@ -30,8 +30,13 @@ func setup(sim: ArenaSimulation, effects: ArenaEffects,
 func invalidate_mage_actors() -> void:
 	_mage_actors_key = ""
 
+
 ## CLIENT: um sprite v4 por jogador ocupado (até 4, 1 draw call cada),
+
+
 ## com nome/mago/vez embaixo. Reconstrói só quando a sala muda.
+
+
 func sync_mage_actors(snapshot: Dictionary) -> void:
 	var players: Array[Dictionary] = SafeConvert.as_dict_array(
 		snapshot.get("players", []))
@@ -104,7 +109,11 @@ func sync_mage_actors(snapshot: Dictionary) -> void:
 
 
 ## CLIENT: reproduz eventos autoritativos novos (magia/puzzle/resultado)
+
+
 ## uma única vez, por número de sequência do servidor.
+
+
 func play_events(snapshot: Dictionary) -> void:
 	var events: Array[Dictionary] = SafeConvert.as_dict_array(
 		snapshot.get("events", []))
@@ -154,6 +163,8 @@ func play_events(snapshot: Dictionary) -> void:
 
 
 ## CLIENT: cria/atualiza/remove réplicas interpoladas das peças.
+
+
 func sync_replicas(snapshot: Dictionary) -> void:
 	var seen: Dictionary = {}
 	for entry: Dictionary in SafeConvert.as_dict_array(
@@ -212,6 +223,8 @@ func sync_roots_lines(snapshot: Dictionary) -> void:
 
 
 ## CLIENT (teste): posições atuais das réplicas interpoladas por id.
+
+
 func replica_positions() -> Dictionary:
 	var result: Dictionary = {}
 	for piece_id: int in replicas.keys():

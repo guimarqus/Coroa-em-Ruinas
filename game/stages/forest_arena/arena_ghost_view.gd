@@ -36,6 +36,8 @@ func _ready() -> void:
 
 
 ## Fantasma como nó visual em cache: só atualiza transformações.
+
+
 func sync(sim: ArenaSimulation) -> void:
 	var show: bool = sim.has_ghost and sim.phase == ArenaSimulation.Phase.PLAYING
 	_visual.visible = show
