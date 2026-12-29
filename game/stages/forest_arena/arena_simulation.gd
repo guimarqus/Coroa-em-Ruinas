@@ -694,3 +694,81 @@ func force_spawn_next() -> void:
 		_spawn_ghost()
 		ghost_changed.emit()
 		hud_changed.emit()
+
+
+## SERVER: estado autoritativo serializável p/ snapshot (20 Hz).
+## Etapa C: fase da sala, eventos de magia/puzzle, raízes ligadas,
+## puzzle coletivo, resultado/pontuação e vento viajam daqui; a lista
+## de jogadores (nome/mago/cooldown) é acrescentada pelo NetSession.
+func snapshot_state(hud_min: Dictionary, message: String,
+		result: Dictionary) -> Dictionary:
+	var piece_entries: Array[Dictionary] = []
+	for piece: Piece in pieces:
+		if not is_instance_valid(piece) or piece.is_lost:
+			continue
+		piece_entries.append({
+			"id": piece.net_id, "shape": str(piece.definition.id),
+			"material": str(piece.material_def.id),
+			"x": snappedf(piece.global_position.x, 0.1),
+			"y": snappedf(piece.global_position.y, 0.1),
+			"rot": snappedf(piece.rotation, 0.001),
+			"vx": snappedf(piece.linear_velocity.x, 0.1),
+			"vy": snappedf(piece.linear_velocity.y, 0.1),
+			"av": snappedf(piece.angular_velocity, 0.01),
+			"frozen": piece.is_frozen, "slippery": piece.is_slippery(),
+			"rooted": piece.is_rooted,
+		})
+	var ghost: Dictionary = {}
+	if has_ghost and phase == Phase.PLAYING:
+		ghost = {"shape": str(ghost_def.id), "material": str(ghost_material.id),
+			"x": snappedf(ghost_pos.x, 0.1), "y": snappedf(ghost_pos.y, 0.1),
+			"rot": snappedf(ghost_rotation, 0.001)}
+	var roots: Array = []
+	for root_set: Dictionary in roots_sets:
+		var pair: Array = []
+		for piece: Piece in root_set.get("pieces", []):
+			if is_instance_valid(piece):
+				pair.append(piece.net_id)
+		if pair.size() == 2:
+			roots.append(pair)
+	return {
+		"phase": int(phase), "message": message, "pieces": piece_entries,
+		"ghost": ghost, "hud": hud_min,
+		"lost": lost_count, "queue_index": queue_index,
+		"stage_index": stage_index, "mage_id": mage_id,
+		"stable_timer": stable_timer, "goal_y": goal_y(),
+		"center_x": center_x, "base_top_y": base_top_y,
+		"elapsed": snappedf(elapsed, 0.1),
+		"height_ratio": snappedf(height_ratio(), 0.001),
+		"max_height_ratio": snappedf(max_height_ratio, 0.001),
+		"wind_accel": snappedf(wind_accel_at(elapsed), 0.1),
+		"events": cast_events.duplicate(),
+		"roots": roots, "puzzle": net_puzzle_state(),
+		"result": result, "score_total": int(score.get("total", 0)),
+		"puzzle_bonus": puzzle_bonus,
+		"pending_bonus": room_pending_bonus,
+	}
+
+
+## API de teste: estado da partida em dicionário.
+func debug_state() -> Dictionary:
+	return {
+		"phase": int(phase), "pieces": pieces.size(), "lost": lost_count,
+		"has_ghost": has_ghost, "queue_index": queue_index, "mode": mode,
+		"stage_index": stage_index, "mage_id": mage_id,
+		"ability_cooldown": ability_cooldown,
+		"freeze_cooldown": ability_cooldown,
+		"stable_timer": stable_timer, "elapsed": elapsed,
+		"height_ratio": height_ratio(),
+		"max_height_ratio": max_height_ratio,
+		"puzzle_done": puzzle_done, "puzzle_bonus": puzzle_bonus,
+		"puzzle_available": puzzle_available(),
+		"rooted_pieces": roots_pieces.size(),
+		"roots_sets": roots_sets.size(),
+		"frozen_pieces": frozen.size(),
+		"net_puzzle": net_puzzle_state(),
+		"pending_bonus": room_pending_bonus,
+		"wind_accel": wind_accel_at(elapsed),
+		"score_total": int(score.get("total", 0)),
+		"goal_y": goal_y(), "base_top_y": base_top_y, "center_x": center_x,
+	}

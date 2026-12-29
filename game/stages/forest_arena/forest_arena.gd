@@ -118,20 +118,13 @@ var _puzzle_bonus: int:
 # Apresentação/input/rede/save (só arena).
 var _background: ForestBackground
 var _static_layer: ArenaStatic
-var _ghost_visual: PieceVisual
-var _ghost_guide: Line2D
-var _ghost_shadow: Polygon2D
-var _ghost_visual_key: String = ""
+var _ghost_view: ArenaGhostView
 var _hud_accum: float = 0.0
 var _mage: MageActor
 var _hud: Hud
-var _pieces_root: Node2D
+var _client_view: ArenaClientView = ArenaClientView.new()
 var _puzzle_panel: RunePuzzlePanel
 var _roots_lines: Array[Line2D] = []
-var _mage_actors: Dictionary = {}  # slot -> MageActor (só CLIENT)
-var _mage_labels: Dictionary = {}  # slot -> Label (só CLIENT)
-var _mage_actors_key: String = ""
-var _last_event_seq_seen: int = -1  # CLIENT: eventos já reproduzidos
 var _effects: ArenaEffects
 var _leaving_to_lobby: bool = false
 var _local_message: String = ""
@@ -140,7 +133,9 @@ var _message: String = ""
 var _message_timer: float = 0.0
 var _impact_sound_cooldown: float = 0.0
 var _result: Dictionary = {}
-var _replicas: Dictionary = {}  # id -> PieceReplica (só CLIENT)
+var _replicas: Dictionary:
+	get: return _client_view.replicas
+	set(value): _client_view.replicas = value
 var _net_state: Dictionary = {}  # último snapshot aplicado (só CLIENT)
 var _pending_move_to: float = -1.0
 var _pending_move_by: float = 0.0
@@ -206,10 +201,12 @@ func _ready() -> void:
 			add_child(line)
 			_roots_lines.append(line)
 	add_child(_sim)
-	_pieces_root = Node2D.new()
-	add_child(_pieces_root)
 	if mode != Mode.SERVER:
-		_build_ghost_visuals()
+		add_child(_client_view)
+	_client_view.setup(_sim, _effects, _roots_lines, _mage)
+	if mode != Mode.SERVER:
+		_ghost_view = ArenaGhostView.new()
+		add_child(_ghost_view)
 		_hud = Hud.new()
 		_hud.intent_requested.connect(apply_intent)
 		_hud.result_action.connect(_on_result_action)
@@ -266,28 +263,7 @@ func _resolve_match_config() -> void:
 	mage_def = MageCatalog.get_mage(mage_id)
 	mage_id = str(mage_def.id)
 
-func _build_ghost_visuals() -> void:
-	_ghost_shadow = Polygon2D.new()
-	var shadow_points := PackedVector2Array()
-	for i: int in 20:
-		var angle: float = TAU * float(i) / 20.0
-		shadow_points.append(Vector2(cos(angle), sin(angle)))
-	_ghost_shadow.polygon = shadow_points
-	_ghost_shadow.color = Color(0.03, 0.05, 0.10, 0.35)
-	_ghost_shadow.z_index = 3
-	_ghost_shadow.visible = false
-	add_child(_ghost_shadow)
-	_ghost_guide = Line2D.new()
-	_ghost_guide.width = 3.0
-	_ghost_guide.default_color = Color(0.85, 0.95, 1.0, 0.40)
-	_ghost_guide.z_index = 3
-	_ghost_guide.visible = false
-	add_child(_ghost_guide)
-	_ghost_visual = PieceVisual.new()
-	_ghost_visual.modulate = Color(1, 1, 1, 0.85)
-	_ghost_visual.z_index = 4
-	_ghost_visual.visible = false
-	add_child(_ghost_visual)
+
 
 func _build_base() -> void:
 	var body := StaticBody2D.new()
@@ -453,7 +429,7 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 		if _static_layer != null:
 			_static_layer.setup(_sim.center_x, _sim.base_top_y,
 				stage.base_width, goal_y())
-		_mage_actors_key = ""
+		_client_view.invalidate_mage_actors()
 	var mine: Dictionary = _my_player_entry()
 	var my_mage: String = SafeConvert.as_string(mine.get("mage_id",
 		NetSession.current.my_mage_id), NetSession.current.my_mage_id)
@@ -461,8 +437,8 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 		mage_id = my_mage
 		mage_def = MageCatalog.get_mage(mage_id)
 	_ability_cooldown = SafeConvert.as_float(mine.get("cooldown", 0.0), 0.0)
-	_sync_mage_actors(snapshot)
-	_play_snapshot_events(snapshot)
+	_client_view.sync_mage_actors(snapshot)
+	_client_view.play_events(snapshot)
 	var ghost: Dictionary = SafeConvert.as_dict(snapshot.get("ghost", {}))
 	var ghost_shape: String = SafeConvert.as_string(ghost.get("shape", ""), "")
 	var ghost_material: String = SafeConvert.as_string(
@@ -477,183 +453,11 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 		_ghost_pos = Vector2(SafeConvert.as_float(ghost.get("x", 0.0), 0.0),
 			SafeConvert.as_float(ghost.get("y", 0.0), 0.0))
 		_ghost_rotation = SafeConvert.as_float(ghost.get("rot", 0.0), 0.0)
-	var seen: Dictionary = {}
-	for entry: Dictionary in SafeConvert.as_dict_array(
-			snapshot.get("pieces", [])):
-		var shape_id: String = SafeConvert.as_string(entry.get("shape", ""), "")
-		var material_id: String = SafeConvert.as_string(
-			entry.get("material", ""), "")
-		if not _sim.definitions.has(shape_id) or not _sim.materials.has(material_id):
-			continue
-		var piece_id: int = SafeConvert.as_int(entry.get("id", -1), -1)
-		seen[piece_id] = true
-		var pos := Vector2(SafeConvert.as_float(entry.get("x", 0.0), 0.0),
-			SafeConvert.as_float(entry.get("y", 0.0), 0.0))
-		var rot: float = SafeConvert.as_float(entry.get("rot", 0.0), 0.0)
-		var frozen: bool = SafeConvert.as_bool(entry.get("frozen", false), false)
-		var slippery: bool = SafeConvert.as_bool(
-			entry.get("slippery", false), false)
-		var rooted: bool = SafeConvert.as_bool(entry.get("rooted", false), false)
-		if _replicas.has(piece_id):
-			(_replicas[piece_id] as PieceReplica).set_target(
-				pos, rot, frozen, slippery, rooted)
-		else:
-			var replica := PieceReplica.new()
-			replica.setup(piece_id, _sim.definitions[shape_id],
-				_sim.materials[material_id], pos, rot)
-			replica.set_target(pos, rot, frozen, slippery, rooted)
-			_pieces_root.add_child(replica)
-			_replicas[piece_id] = replica
-	for piece_id: int in _replicas.keys():
-		if not seen.has(piece_id):
-			(_replicas[piece_id] as PieceReplica).queue_free()
-			_replicas.erase(piece_id)
-	_sync_client_roots_lines(snapshot)
+	_client_view.sync_replicas(snapshot)
+	_client_view.sync_roots_lines(snapshot)
 	_sync_ghost_visual()
 	_push_hud()
 
-## CLIENT: um sprite v4 por jogador ocupado (até 4, 1 draw call cada),
-## com nome/mago/vez embaixo. Reconstrói só quando a sala muda.
-func _sync_mage_actors(snapshot: Dictionary) -> void:
-	var players: Array[Dictionary] = SafeConvert.as_dict_array(
-		snapshot.get("players", []))
-	var turn: int = SafeConvert.as_int(snapshot.get("turn", -1), -1)
-	var key_parts: Array[String] = [str(stage_index)]
-	for player: Dictionary in players:
-		key_parts.append("%d:%s:%s:%s" % [
-			SafeConvert.as_int(player.get("slot", -1), -1),
-			SafeConvert.as_string(player.get("mage_id", ""), ""),
-			SafeConvert.as_string(player.get("name", ""), ""),
-			str(SafeConvert.as_bool(player.get("connected", false), false))])
-	var key: String = "|".join(key_parts)
-	if _mage != null:
-		_mage.visible = false
-	if key != _mage_actors_key:
-		_mage_actors_key = key
-		for slot: int in _mage_actors.keys():
-			(_mage_actors[slot] as Node).queue_free()
-			(_mage_labels[slot] as Node).queue_free()
-		_mage_actors.clear()
-		_mage_labels.clear()
-		var offsets: Array[float] = [-452.0, -322.0, 322.0, 452.0]
-		for player: Dictionary in players:
-			if not SafeConvert.as_bool(player.get("occupied", false), false):
-				continue
-			var slot: int = SafeConvert.as_int(player.get("slot", 0), 0)
-			if slot < 0 or slot >= offsets.size():
-				continue
-			var def: MageDefinition = MageCatalog.get_mage(
-				SafeConvert.as_string(player.get("mage_id", "gelo"), "gelo"))
-			var actor := MageActor.new()
-			actor.setup(def)
-			actor.position = Vector2(_sim.center_x + offsets[slot],
-				_sim.base_top_y + 18.0)
-			var facing: float = -1.0 if slot >= 2 else 1.0
-			actor.scale = Vector2(0.66 * facing, 0.66)
-			actor.modulate = Color(1, 1, 1, 1) \
-				if SafeConvert.as_bool(player.get("connected", false), false) \
-				else Color(0.55, 0.55, 0.6, 0.55)
-			actor.z_index = 5
-			add_child(actor)
-			_mage_actors[slot] = actor
-			var label := Label.new()
-			label.text = "J%d %s %s" % [slot + 1, def.ability_icon,
-				SafeConvert.as_string(player.get("name", ""), "")]
-			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			label.position = Vector2(_sim.center_x + offsets[slot] - 80.0,
-				_sim.base_top_y - 196.0)
-			label.size = Vector2(160, 26)
-			label.add_theme_font_size_override("font_size", 17)
-			label.add_theme_color_override("font_color",
-				Color(1.0, 0.97, 0.88))
-			label.add_theme_color_override("font_shadow_color",
-				Color(0, 0, 0, 0.85))
-			label.add_theme_constant_override("shadow_offset_x", 1)
-			label.add_theme_constant_override("shadow_offset_y", 1)
-			label.z_index = 6
-			add_child(label)
-			_mage_labels[slot] = label
-	for slot: int in _mage_labels.keys():
-		var label: Label = _mage_labels[slot]
-		var base_text: String = label.text.trim_suffix(" ▼ VEZ")
-		var wanted: String = base_text + (" ▼ VEZ" if slot == turn else "")
-		if label.text != wanted:
-			label.text = wanted
-		var color: Color = Color(1.0, 0.85, 0.35) if slot == turn \
-			else Color(1.0, 0.97, 0.88)
-		if label.get_theme_color("font_color") != color:
-			label.add_theme_color_override("font_color", color)
-
-## CLIENT: reproduz eventos autoritativos novos (magia/puzzle/resultado)
-## uma única vez, por número de sequência do servidor.
-func _play_snapshot_events(snapshot: Dictionary) -> void:
-	var events: Array[Dictionary] = SafeConvert.as_dict_array(
-		snapshot.get("events", []))
-	if _last_event_seq_seen < 0:
-		# Primeiro snapshot (entrou/reconectou): não repetir o passado.
-		for event: Dictionary in events:
-			_last_event_seq_seen = maxi(_last_event_seq_seen,
-				SafeConvert.as_int(event.get("seq", 0), 0))
-		if _last_event_seq_seen < 0:
-			_last_event_seq_seen = 0
-		return
-	for event: Dictionary in events:
-		var seq: int = SafeConvert.as_int(event.get("seq", 0), 0)
-		if seq <= _last_event_seq_seen:
-			continue
-		_last_event_seq_seen = seq
-		var kind: String = SafeConvert.as_string(event.get("kind", ""), "")
-		var slot: int = SafeConvert.as_int(event.get("slot", -1), -1)
-		match kind:
-			"cast":
-				var def: MageDefinition = MageCatalog.get_mage(
-					SafeConvert.as_string(event.get("mage_id", "gelo"), "gelo"))
-				var target := Vector2(
-					SafeConvert.as_float(event.get("x", 640.0), 640.0),
-					SafeConvert.as_float(event.get("y", 300.0), 300.0))
-				_effects.cast_from = target + Vector2(-260, 190)
-				if _mage_actors.has(slot):
-					var actor: MageActor = _mage_actors[slot]
-					actor.play_cast()
-					_effects.cast_from = actor.staff_tip()
-				_effects.play_cast(def.color, target,
-					SafeConvert.as_string(event.get("mage_id", ""), "") == "fogo")
-				AudioDirector.play_sfx("magic_" + str(def.id))
-				_effects.queue_redraw()
-			"drop":
-				AudioDirector.play_sfx("drop", 0.7)
-			"puzzle_ok":
-				AudioDirector.play_sfx("puzzle_ok", 0.7)
-			"puzzle_wrong":
-				AudioDirector.play_sfx("puzzle_erro", 0.7)
-			"puzzle_solved":
-				AudioDirector.play_sfx("puzzle_ok")
-			"won":
-				AudioDirector.play_sfx("vitoria")
-			"lost":
-				AudioDirector.play_sfx("derrota")
-
-func _sync_client_roots_lines(snapshot: Dictionary) -> void:
-	var pairs: Array = SafeConvert.as_array(snapshot.get("roots", []))
-	for i: int in _roots_lines.size():
-		var line: Line2D = _roots_lines[i]
-		if i >= pairs.size():
-			line.visible = false
-			continue
-		var pair: Array = SafeConvert.as_array(pairs[i])
-		if pair.size() < 2:
-			line.visible = false
-			continue
-		var a_id: int = SafeConvert.as_int(pair[0], -1)
-		var b_id: int = SafeConvert.as_int(pair[1], -1)
-		if not _replicas.has(a_id) or not _replicas.has(b_id):
-			line.visible = false
-			continue
-		var a: Vector2 = (_replicas[a_id] as PieceReplica).position
-		var b: Vector2 = (_replicas[b_id] as PieceReplica).position
-		line.points = PackedVector2Array([a, (a + b) * 0.5
-			+ Vector2(0, 22), b])
-		line.visible = true
 
 func _sync_roots_line() -> void:
 	for i: int in _roots_lines.size():
@@ -821,7 +625,7 @@ func _process(delta: float) -> void:
 		_sync_roots_line()
 	if mode == Mode.CLIENT and not SafeConvert.as_array(
 			_net_state.get("roots", [])).is_empty():
-		_sync_client_roots_lines(_net_state)
+		_client_view.sync_roots_lines(_net_state)
 	if mode == Mode.CLIENT:
 		if _phase == Phase.PLAYING and _has_ghost:
 			var move: float = Input.get_axis("ui_left", "ui_right")
@@ -843,30 +647,9 @@ func _process(delta: float) -> void:
 		_hud_accum = 0.0
 		_push_hud()
 
-## Fantasma como nó visual em cache: só atualiza transformações.
 func _sync_ghost_visual() -> void:
-	if _ghost_visual == null:
-		return
-	var show: bool = _has_ghost and _phase == Phase.PLAYING
-	_ghost_visual.visible = show
-	_ghost_guide.visible = show
-	_ghost_shadow.visible = show
-	if not show:
-		return
-	var key: String = "%s:%s" % [_ghost_def.id, _sim.ghost_material.id]
-	if key != _ghost_visual_key:
-		_ghost_visual_key = key
-		_ghost_visual.setup(_ghost_def, _sim.ghost_material)
-	_ghost_visual.position = _ghost_pos
-	_ghost_visual.rotation = _ghost_rotation
-	_ghost_guide.points = PackedVector2Array([
-		_ghost_pos + Vector2(0, 38), Vector2(_ghost_pos.x, _sim.base_top_y - 4)])
-	var ratio: float = clampf((_sim.base_top_y - _ghost_pos.y) / 560.0, 0.0, 1.0)
-	var bounds: Vector2 = _ghost_def.bounds_size()
-	_ghost_shadow.position = Vector2(_ghost_pos.x, _sim.base_top_y + 10.0)
-	_ghost_shadow.scale = Vector2(
-		bounds.x * (0.34 - ratio * 0.12), 9.0 - ratio * 3.0)
-	_ghost_shadow.color.a = 0.38 - ratio * 0.18
+	if _ghost_view != null:
+		_ghost_view.sync(_sim)
 
 # ------------------------------------- apresentação dos eventos da simulação
 
@@ -1154,39 +937,9 @@ func _net_status_text() -> String:
 		connected, rtt_text, " · ".join(player_bits)]
 
 ## SERVER: estado autoritativo serializável p/ snapshot (20 Hz).
-## Etapa C: fase da sala, eventos de magia/puzzle, raízes ligadas,
-## puzzle coletivo, resultado/pontuação e vento viajam daqui; a lista
-## de jogadores (nome/mago/cooldown) é acrescentada pelo NetSession.
+## A simulação serializa o estado; aqui entram só os campos de
+## apresentação (hud mínimo, mensagem, resultado).
 func snapshot_state() -> Dictionary:
-	var pieces: Array[Dictionary] = []
-	for piece: Piece in _pieces:
-		if not is_instance_valid(piece) or piece.is_lost:
-			continue
-		pieces.append({
-			"id": piece.net_id, "shape": str(piece.definition.id),
-			"material": str(piece.material_def.id),
-			"x": snappedf(piece.global_position.x, 0.1),
-			"y": snappedf(piece.global_position.y, 0.1),
-			"rot": snappedf(piece.rotation, 0.001),
-			"vx": snappedf(piece.linear_velocity.x, 0.1),
-			"vy": snappedf(piece.linear_velocity.y, 0.1),
-			"av": snappedf(piece.angular_velocity, 0.01),
-			"frozen": piece.is_frozen, "slippery": piece.is_slippery(),
-			"rooted": piece.is_rooted,
-		})
-	var ghost: Dictionary = {}
-	if _has_ghost and _phase == Phase.PLAYING:
-		ghost = {"shape": str(_ghost_def.id), "material": str(_sim.ghost_material.id),
-			"x": snappedf(_ghost_pos.x, 0.1), "y": snappedf(_ghost_pos.y, 0.1),
-			"rot": snappedf(_ghost_rotation, 0.001)}
-	var roots: Array = []
-	for root_set: Dictionary in _sim.roots_sets:
-		var pair: Array = []
-		for piece: Piece in root_set.get("pieces", []):
-			if is_instance_valid(piece):
-				pair.append(piece.net_id)
-		if pair.size() == 2:
-			roots.append(pair)
 	var hud: Dictionary = _hud_state()
 	var hud_min: Dictionary = {
 		"next_piece": hud["next_piece"],
@@ -1197,54 +950,14 @@ func snapshot_state() -> Dictionary:
 		"objective": hud["objective"],
 		"stability_ratio": snappedf(float(hud["stability_ratio"]), 0.01),
 	}
-	return {
-		"phase": int(_phase), "message": _message, "pieces": pieces,
-		"ghost": ghost, "hud": hud_min,
-		"lost": _lost_count, "queue_index": _queue_index,
-		"stage_index": stage_index, "mage_id": mage_id,
-		"stable_timer": _sim.stable_timer, "goal_y": goal_y(),
-		"center_x": _sim.center_x, "base_top_y": _sim.base_top_y,
-		"elapsed": snappedf(_elapsed, 0.1),
-		"height_ratio": snappedf(height_ratio(), 0.001),
-		"max_height_ratio": snappedf(_max_height_ratio, 0.001),
-		"wind_accel": snappedf(wind_accel_at(_elapsed), 0.1),
-		"events": _sim.cast_events.duplicate(),
-		"roots": roots, "puzzle": net_puzzle_state(),
-		"result": _result, "score_total": int(_sim.score.get("total", 0)),
-		"puzzle_bonus": _puzzle_bonus,
-		"pending_bonus": _room_pending_bonus,
-	}
+	return _sim.snapshot_state(hud_min, _message, _result)
 
 func debug_state() -> Dictionary:
-	return {
-		"phase": int(_phase), "pieces": _pieces.size(), "lost": _lost_count,
-		"has_ghost": _has_ghost, "queue_index": _queue_index, "mode": mode,
-		"stage_index": stage_index, "mage_id": mage_id,
-		"ability_cooldown": _ability_cooldown,
-		"freeze_cooldown": _ability_cooldown,
-		"stable_timer": _sim.stable_timer, "elapsed": _elapsed,
-		"height_ratio": height_ratio(),
-		"max_height_ratio": _max_height_ratio,
-		"puzzle_done": _puzzle_done, "puzzle_bonus": _puzzle_bonus,
-		"puzzle_available": puzzle_available(),
-		"rooted_pieces": _roots_pieces.size(),
-		"roots_sets": _sim.roots_sets.size(),
-		"frozen_pieces": _sim.frozen.size(),
-		"net_puzzle": net_puzzle_state(),
-		"pending_bonus": _room_pending_bonus,
-		"wind_accel": wind_accel_at(_elapsed),
-		"score_total": int(_sim.score.get("total", 0)),
-		"goal_y": goal_y(), "base_top_y": _sim.base_top_y, "center_x": _sim.center_x,
-	}
+	return _sim.debug_state()
 
 ## CLIENT (teste): posições atuais das réplicas interpoladas por id.
 func replica_positions() -> Dictionary:
-	var result: Dictionary = {}
-	for piece_id: int in _replicas.keys():
-		var replica: PieceReplica = _replicas[piece_id]
-		result[str(piece_id)] = [replica.position.x, replica.position.y,
-			rad_to_deg(replica.rotation)]
-	return result
+	return _client_view.replica_positions()
 
 func set_goal_height_for_test(height: float) -> void:
 	stage.goal_height = height
