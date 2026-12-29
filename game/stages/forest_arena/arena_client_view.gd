@@ -32,8 +32,6 @@ func invalidate_mage_actors() -> void:
 
 
 ## CLIENT: um sprite v4 por jogador ocupado (até 4, 1 draw call cada),
-
-
 ## com nome/mago/vez embaixo. Reconstrói só quando a sala muda.
 
 
@@ -109,8 +107,6 @@ func sync_mage_actors(snapshot: Dictionary) -> void:
 
 
 ## CLIENT: reproduz eventos autoritativos novos (magia/puzzle/resultado)
-
-
 ## uma única vez, por número de sequência do servidor.
 
 

@@ -63,7 +63,7 @@ ADR-0006. Coordenadas autoritativas fixas 1280×720 nos modos de rede.
 ## Arena decomposta (P1-3 da auditoria, 2026-12-29)
 
 `ForestArena` (1.863 linhas/76 funções) virou orquestradora fina
-(901 linhas) sobre módulos na mesma pasta folha
+(886 linhas) sobre módulos na mesma pasta folha
 `game/stages/forest_arena/`, sem mudança de comportamento, regras,
 protocolo ou visual:
 

@@ -130,8 +130,6 @@ func restart(pending_bonus: int) -> void:
 
 
 ## Intenções de simulação já traduzidas pela arena (input/rede viram
-
-
 ## estas chamadas; MENU/PUZZLE/cliente ficam na arena).
 
 
@@ -176,8 +174,6 @@ func drop_ghost() -> Piece:
 
 
 ## Solo: habilidade do mago escolhido (slot 0). Servidor: cada jogador
-
-
 ## conjura a do seu mago com cooldown individual (cast_ability_as).
 
 
@@ -188,8 +184,6 @@ func cast_ability(requested_mage_id: String) -> bool:
 
 
 ## Etapa C: valida fase/cooldown individual e executa o efeito do mago
-
-
 ## pedido. Quem chama no servidor já conferiu turno e dono do mago.
 
 
@@ -262,8 +256,6 @@ func _cast_freeze() -> bool:
 
 
 ## Fogo: detona a peça mais alta; vizinhas levam empurrão radial.
-
-
 ## Contrapartida: o empurrão pode derrubar a própria torre.
 
 
@@ -298,8 +290,6 @@ func _cast_fire_blast(def: MageDefinition) -> bool:
 
 
 ## Natureza: junta física temporária entre as duas peças mais altas.
-
-
 ## Contrapartida: se uma cai, arrasta a outra; amortecimento alto.
 
 
@@ -361,11 +351,7 @@ func _release_root_set(root_set: Dictionary) -> void:
 
 
 ## Arcano: a última peça solta (janela de 6 s) volta a ser a peça ativa.
-
-
 ## Se já nasceu a próxima, ela volta para a fila. Contrapartida: janela
-
-
 ## curta e cooldown de 20 s.
 
 
@@ -562,8 +548,6 @@ func update_timers(delta: float) -> void:
 
 
 ## Vento da fase 3: aceleração horizontal oscilante (px/s²), função pura
-
-
 ## do tempo de partida — testável e sincronizável na Etapa C.
 
 
@@ -658,14 +642,8 @@ func _check_lost_pieces() -> void:
 
 
 ## Encerra a partida: fixa fase, calcula pontuação/estrelas (mesma
-
-
 ## fórmula solo/servidor) e avisa a arena, que cuida de save, áudio,
-
-
 ## texto do resultado e HUD. No servidor, abre o puzzle entre fases e
-
-
 ## zera o bônus da sala consumido.
 
 
@@ -747,8 +725,6 @@ func press_net_puzzle_rune(rune_id: String, slot: int) -> String:
 
 
 ## Estado público do puzzle p/ snapshot/HUD (sequência só na memória;
-
-
 ## na ordem, a pista é o desafio e a sequência não viaja).
 
 
@@ -783,14 +759,8 @@ func force_spawn_next() -> void:
 
 
 ## SERVER: estado autoritativo serializável p/ snapshot (20 Hz).
-
-
 ## Etapa C: fase da sala, eventos de magia/puzzle, raízes ligadas,
-
-
 ## puzzle coletivo, resultado/pontuação e vento viajam daqui; a lista
-
-
 ## de jogadores (nome/mago/cooldown) é acrescentada pelo NetSession.
 
 

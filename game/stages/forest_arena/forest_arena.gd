@@ -214,11 +214,12 @@ func _ready() -> void:
 		_hud.result_action.connect(_on_result_action)
 		_hud.rune_pressed.connect(_on_net_rune_pressed)
 		add_child(_hud)
-		_hud_presenter.setup(_sim, _hud)
 		_puzzle_panel = RunePuzzlePanel.new()
 		_puzzle_panel.solved.connect(_on_puzzle_solved)
 		_puzzle_panel.closed.connect(_on_puzzle_closed)
 		add_child(_puzzle_panel)
+	# Servidor não tem HUD, mas snapshot_state usa hud_state do presenter.
+	_hud_presenter.setup(_sim, _hud)
 	if mode == Mode.CLIENT:
 		NetSession.current.snapshot_received.connect(_apply_snapshot)
 		NetSession.current.disconnected.connect(_push_hud)
@@ -238,14 +239,8 @@ func _ready() -> void:
 
 
 ## Solo: fase/mago pedidos pelo menu ou pelo save. Servidor: fase da
-
-
 ## sala (requested_stage_index, validada pelo NetSession); o mago da
-
-
 ## arena é só exibição — cada jogador tem o seu (GDD §15). Cliente:
-
-
 ## começa na fase 1 e sincroniza fase/magos pelo snapshot.
 
 
@@ -342,11 +337,7 @@ func apply_intent(intent: int, value: float) -> void:
 
 
 ## CLIENT: intenções vão ao servidor (espelho local da regra de vez só
-
-
 ## para não spammar; quem valida de verdade é o servidor). MOVE é
-
-
 ## limitado a 20 Hz com o valor mais recente, igual aos snapshots.
 
 
@@ -401,8 +392,6 @@ func _on_net_rune_pressed(rune_id: String) -> void:
 
 
 ## CLIENT: aplica o snapshot autoritativo (fase, magos, fantasma,
-
-
 ## réplicas, eventos de magia, puzzle coletivo, HUD).
 
 
@@ -776,8 +765,6 @@ func _finish_solo(won: bool, reason: String, pieces_left: int,
 
 
 ## Servidor: resultado compartilhado da sala (mesma fórmula do solo,
-
-
 ## sem gravar no save) + puzzle entre fases cooperativo (GDD §15).
 
 
@@ -860,8 +847,6 @@ func _push_hud() -> void:
 
 
 ## A simulação serializa o estado; aqui entram só os campos de
-
-
 ## apresentação (hud mínimo, mensagem, resultado).
 
 
