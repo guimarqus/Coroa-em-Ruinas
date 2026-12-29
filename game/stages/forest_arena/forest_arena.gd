@@ -385,13 +385,15 @@ func _flush_pending_move() -> void:
 
 func _client_can_control() -> bool:
 	return NetSession.current.is_connected and not _net_state.is_empty() \
-		and int(_net_state.get("turn", -1)) == NetSession.current.my_slot
+		and SafeConvert.as_int(_net_state.get("turn", -1), -1) \
+			== NetSession.current.my_slot
 
 
 func _client_players_connected() -> int:
 	var count: int = 0
-	for player: Dictionary in _net_state.get("players", []):
-		if bool(player.get("connected", false)):
+	for player: Dictionary in SafeConvert.as_dict_array(
+			_net_state.get("players", [])):
+		if SafeConvert.as_bool(player.get("connected", false), false):
 			count += 1
 	return count
 
@@ -402,14 +404,16 @@ func _client_can_freeze() -> bool:
 	if _phase != Phase.PLAYING:
 		return false
 	var mine: Dictionary = _my_player_entry()
-	if float(mine.get("cooldown", 0.0)) > 0.0:
+	if SafeConvert.as_float(mine.get("cooldown", 0.0), 0.0) > 0.0:
 		return false
 	return not _client_can_control() or _client_players_connected() < 2
 
 
 func _my_player_entry() -> Dictionary:
-	for player: Dictionary in _net_state.get("players", []):
-		if int(player.get("slot", -1)) == NetSession.current.my_slot:
+	for player: Dictionary in SafeConvert.as_dict_array(
+			_net_state.get("players", [])):
+		if SafeConvert.as_int(player.get("slot", -1), -1) \
+				== NetSession.current.my_slot:
 			return player
 	return {}
 
@@ -423,20 +427,27 @@ func _on_net_rune_pressed(rune_id: String) -> void:
 ## réplicas, eventos de magia, puzzle coletivo, HUD).
 func _apply_snapshot(snapshot: Dictionary) -> void:
 	_net_state = snapshot
-	if str(snapshot.get("room_state", "playing")) == "lobby":
+	# Snapshot é dado externo: todo campo passa por SafeConvert e
+	# estruturas de tipo errado são ignoradas (P1-1).
+	if SafeConvert.as_string(snapshot.get("room_state", "playing"), "playing") == "lobby":
 		# Anfitrião voltou ao lobby: todos voltam para a tela da sala.
 		if not _leaving_to_lobby:
 			_leaving_to_lobby = true
 			GameSession.requested_menu_screen = "lobby"
 			get_tree().change_scene_to_file(MENU_SCENE)
 		return
-	_phase = int(snapshot.get("phase", Phase.PLAYING)) as Phase
-	_message = str(snapshot.get("message", ""))
-	_elapsed = float(snapshot.get("elapsed", _elapsed))
-	_max_height_ratio = float(snapshot.get("max_height_ratio", 0.0))
-	_puzzle_done = bool((snapshot.get("puzzle", {}) as Dictionary)
-		.get("done", false))
-	var snap_stage: int = int(snapshot.get("stage_index", stage_index))
+	_phase = clampi(SafeConvert.as_int(
+		snapshot.get("phase", Phase.PLAYING), Phase.PLAYING),
+		Phase.PLAYING, Phase.LOST) as Phase
+	_message = SafeConvert.as_string(snapshot.get("message", ""), "")
+	_elapsed = SafeConvert.as_float(snapshot.get("elapsed", _elapsed), _elapsed)
+	_max_height_ratio = SafeConvert.as_float(
+		snapshot.get("max_height_ratio", 0.0), 0.0)
+	_puzzle_done = SafeConvert.as_bool(
+		SafeConvert.as_dict(snapshot.get("puzzle", {})).get("done", false),
+		false)
+	var snap_stage: int = SafeConvert.as_int(
+		snapshot.get("stage_index", stage_index), stage_index)
 	if snap_stage != stage_index:
 		stage_index = clampi(snap_stage, 0, StageCatalog.count() - 1)
 		stage = StageCatalog.get_stage(stage_index).duplicate() \
@@ -446,41 +457,53 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 				stage.base_width, goal_y())
 		_mage_actors_key = ""
 	var mine: Dictionary = _my_player_entry()
-	var my_mage: String = str(mine.get("mage_id",
-		NetSession.current.my_mage_id))
+	var my_mage: String = SafeConvert.as_string(mine.get("mage_id",
+		NetSession.current.my_mage_id), NetSession.current.my_mage_id)
 	if my_mage != mage_id:
 		mage_id = my_mage
 		mage_def = MageCatalog.get_mage(mage_id)
-	_ability_cooldown = float(mine.get("cooldown", 0.0))
+	_ability_cooldown = SafeConvert.as_float(mine.get("cooldown", 0.0), 0.0)
 	_sync_mage_actors(snapshot)
 	_play_snapshot_events(snapshot)
-	var ghost: Dictionary = snapshot.get("ghost", {})
-	if ghost.is_empty():
+	var ghost: Dictionary = SafeConvert.as_dict(snapshot.get("ghost", {}))
+	var ghost_shape: String = SafeConvert.as_string(ghost.get("shape", ""), "")
+	var ghost_material: String = SafeConvert.as_string(
+		ghost.get("material", ""), "")
+	if ghost.is_empty() or not _definitions.has(ghost_shape) \
+			or not _materials.has(ghost_material):
 		_has_ghost = false
 	else:
 		_has_ghost = true
-		_ghost_def = _definitions[str(ghost["shape"])]
-		_ghost_material = _materials[str(ghost["material"])]
-		_ghost_pos = Vector2(float(ghost["x"]), float(ghost["y"]))
-		_ghost_rotation = float(ghost["rot"])
+		_ghost_def = _definitions[ghost_shape]
+		_ghost_material = _materials[ghost_material]
+		_ghost_pos = Vector2(SafeConvert.as_float(ghost.get("x", 0.0), 0.0),
+			SafeConvert.as_float(ghost.get("y", 0.0), 0.0))
+		_ghost_rotation = SafeConvert.as_float(ghost.get("rot", 0.0), 0.0)
 	var seen: Dictionary = {}
-	for entry: Dictionary in snapshot.get("pieces", []):
-		var piece_id: int = int(entry["id"])
+	for entry: Dictionary in SafeConvert.as_dict_array(
+			snapshot.get("pieces", [])):
+		var shape_id: String = SafeConvert.as_string(entry.get("shape", ""), "")
+		var material_id: String = SafeConvert.as_string(
+			entry.get("material", ""), "")
+		if not _definitions.has(shape_id) or not _materials.has(material_id):
+			continue
+		var piece_id: int = SafeConvert.as_int(entry.get("id", -1), -1)
 		seen[piece_id] = true
-		var pos := Vector2(float(entry["x"]), float(entry["y"]))
-		var rot: float = float(entry["rot"])
+		var pos := Vector2(SafeConvert.as_float(entry.get("x", 0.0), 0.0),
+			SafeConvert.as_float(entry.get("y", 0.0), 0.0))
+		var rot: float = SafeConvert.as_float(entry.get("rot", 0.0), 0.0)
+		var frozen: bool = SafeConvert.as_bool(entry.get("frozen", false), false)
+		var slippery: bool = SafeConvert.as_bool(
+			entry.get("slippery", false), false)
+		var rooted: bool = SafeConvert.as_bool(entry.get("rooted", false), false)
 		if _replicas.has(piece_id):
-			(_replicas[piece_id] as PieceReplica).set_target(pos, rot,
-				bool(entry.get("frozen", false)),
-				bool(entry.get("slippery", false)),
-				bool(entry.get("rooted", false)))
+			(_replicas[piece_id] as PieceReplica).set_target(
+				pos, rot, frozen, slippery, rooted)
 		else:
 			var replica := PieceReplica.new()
-			replica.setup(piece_id, _definitions[str(entry["shape"])],
-				_materials[str(entry["material"])], pos, rot)
-			replica.set_target(pos, rot, bool(entry.get("frozen", false)),
-				bool(entry.get("slippery", false)),
-				bool(entry.get("rooted", false)))
+			replica.setup(piece_id, _definitions[shape_id],
+				_materials[material_id], pos, rot)
+			replica.set_target(pos, rot, frozen, slippery, rooted)
 			_pieces_root.add_child(replica)
 			_replicas[piece_id] = replica
 	for piece_id: int in _replicas.keys():
@@ -495,13 +518,16 @@ func _apply_snapshot(snapshot: Dictionary) -> void:
 ## CLIENT: um sprite v4 por jogador ocupado (até 4, 1 draw call cada),
 ## com nome/mago/vez embaixo. Reconstrói só quando a sala muda.
 func _sync_mage_actors(snapshot: Dictionary) -> void:
-	var players: Array = snapshot.get("players", [])
-	var turn: int = int(snapshot.get("turn", -1))
+	var players: Array[Dictionary] = SafeConvert.as_dict_array(
+		snapshot.get("players", []))
+	var turn: int = SafeConvert.as_int(snapshot.get("turn", -1), -1)
 	var key_parts: Array[String] = [str(stage_index)]
 	for player: Dictionary in players:
-		key_parts.append("%d:%s:%s:%s" % [int(player.get("slot", -1)),
-			str(player.get("mage_id", "")), str(player.get("name", "")),
-			str(bool(player.get("connected", false)))])
+		key_parts.append("%d:%s:%s:%s" % [
+			SafeConvert.as_int(player.get("slot", -1), -1),
+			SafeConvert.as_string(player.get("mage_id", ""), ""),
+			SafeConvert.as_string(player.get("name", ""), ""),
+			str(SafeConvert.as_bool(player.get("connected", false), false))])
 	var key: String = "|".join(key_parts)
 	if _mage != null:
 		_mage.visible = false
@@ -514,11 +540,13 @@ func _sync_mage_actors(snapshot: Dictionary) -> void:
 		_mage_labels.clear()
 		var offsets: Array[float] = [-452.0, -322.0, 322.0, 452.0]
 		for player: Dictionary in players:
-			if not bool(player.get("occupied", false)):
+			if not SafeConvert.as_bool(player.get("occupied", false), false):
 				continue
-			var slot: int = int(player.get("slot", 0))
+			var slot: int = SafeConvert.as_int(player.get("slot", 0), 0)
+			if slot < 0 or slot >= offsets.size():
+				continue
 			var def: MageDefinition = MageCatalog.get_mage(
-				str(player.get("mage_id", "gelo")))
+				SafeConvert.as_string(player.get("mage_id", "gelo"), "gelo"))
 			var actor := MageActor.new()
 			actor.setup(def)
 			actor.position = Vector2(_center_x + offsets[slot],
@@ -526,14 +554,14 @@ func _sync_mage_actors(snapshot: Dictionary) -> void:
 			var facing: float = -1.0 if slot >= 2 else 1.0
 			actor.scale = Vector2(0.66 * facing, 0.66)
 			actor.modulate = Color(1, 1, 1, 1) \
-				if bool(player.get("connected", false)) \
+				if SafeConvert.as_bool(player.get("connected", false), false) \
 				else Color(0.55, 0.55, 0.6, 0.55)
 			actor.z_index = 5
 			add_child(actor)
 			_mage_actors[slot] = actor
 			var label := Label.new()
 			label.text = "J%d %s %s" % [slot + 1, def.ability_icon,
-				str(player.get("name", ""))]
+				SafeConvert.as_string(player.get("name", ""), "")]
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			label.position = Vector2(_center_x + offsets[slot] - 80.0,
 				_base_top_y - 196.0)
@@ -563,36 +591,38 @@ func _sync_mage_actors(snapshot: Dictionary) -> void:
 ## CLIENT: reproduz eventos autoritativos novos (magia/puzzle/resultado)
 ## uma única vez, por número de sequência do servidor.
 func _play_snapshot_events(snapshot: Dictionary) -> void:
-	var events: Array = snapshot.get("events", [])
+	var events: Array[Dictionary] = SafeConvert.as_dict_array(
+		snapshot.get("events", []))
 	if _last_event_seq_seen < 0:
 		# Primeiro snapshot (entrou/reconectou): não repetir o passado.
 		for event: Dictionary in events:
 			_last_event_seq_seen = maxi(_last_event_seq_seen,
-				int(event.get("seq", 0)))
+				SafeConvert.as_int(event.get("seq", 0), 0))
 		if _last_event_seq_seen < 0:
 			_last_event_seq_seen = 0
 		return
 	for event: Dictionary in events:
-		var seq: int = int(event.get("seq", 0))
+		var seq: int = SafeConvert.as_int(event.get("seq", 0), 0)
 		if seq <= _last_event_seq_seen:
 			continue
 		_last_event_seq_seen = seq
-		var kind: String = str(event.get("kind", ""))
-		var slot: int = int(event.get("slot", -1))
+		var kind: String = SafeConvert.as_string(event.get("kind", ""), "")
+		var slot: int = SafeConvert.as_int(event.get("slot", -1), -1)
 		match kind:
 			"cast":
 				var def: MageDefinition = MageCatalog.get_mage(
-					str(event.get("mage_id", "gelo")))
+					SafeConvert.as_string(event.get("mage_id", "gelo"), "gelo"))
 				_cast_color = def.color
-				_cast_target = Vector2(float(event.get("x", 640.0)),
-					float(event.get("y", 300.0)))
+				_cast_target = Vector2(
+					SafeConvert.as_float(event.get("x", 640.0), 640.0),
+					SafeConvert.as_float(event.get("y", 300.0), 300.0))
 				_cast_from = _cast_target + Vector2(-260, 190)
 				if _mage_actors.has(slot):
 					var actor: MageActor = _mage_actors[slot]
 					actor.play_cast()
 					_cast_from = actor.staff_tip()
 				_cast_beam_timer = 0.6
-				if str(event.get("mage_id", "")) == "fogo":
+				if SafeConvert.as_string(event.get("mage_id", ""), "") == "fogo":
 					_blast_pos = _cast_target
 					_blast_timer = 0.55
 				AudioDirector.play_sfx("magic_" + str(def.id))
@@ -612,15 +642,18 @@ func _play_snapshot_events(snapshot: Dictionary) -> void:
 
 
 func _sync_client_roots_lines(snapshot: Dictionary) -> void:
-	var pairs: Array = snapshot.get("roots", [])
+	var pairs: Array = SafeConvert.as_array(snapshot.get("roots", []))
 	for i: int in _roots_lines.size():
 		var line: Line2D = _roots_lines[i]
 		if i >= pairs.size():
 			line.visible = false
 			continue
-		var pair: Array = pairs[i]
-		var a_id: int = int(pair[0])
-		var b_id: int = int(pair[1])
+		var pair: Array = SafeConvert.as_array(pairs[i])
+		if pair.size() < 2:
+			line.visible = false
+			continue
+		var a_id: int = SafeConvert.as_int(pair[0], -1)
+		var b_id: int = SafeConvert.as_int(pair[1], -1)
 		if not _replicas.has(a_id) or not _replicas.has(b_id):
 			line.visible = false
 			continue
@@ -1097,7 +1130,8 @@ func _process(delta: float) -> void:
 			_push_hud()
 	if not _roots_sets.is_empty():
 		_sync_roots_line()
-	if mode == Mode.CLIENT and not (_net_state.get("roots", []) as Array).is_empty():
+	if mode == Mode.CLIENT and not SafeConvert.as_array(
+			_net_state.get("roots", [])).is_empty():
 		_sync_client_roots_lines(_net_state)
 	if mode == Mode.CLIENT:
 		if _phase == Phase.PLAYING and _has_ghost:
@@ -1587,7 +1621,8 @@ func _push_hud() -> void:
 				"message": "", "ability_cooldown": 0.0, "can_ability": false,
 				"can_control": false, "net_status": NetSession.current.status_text})
 			return
-		var state: Dictionary = (_net_state.get("hud", {}) as Dictionary).duplicate()
+		var state: Dictionary = SafeConvert.as_dict(
+			_net_state.get("hud", {})).duplicate()
 		state["can_control"] = _client_can_control()
 		# Habilidade é a do MEU mago, com meu cooldown individual.
 		state["ability_icon"] = mage_def.ability_icon
@@ -1596,12 +1631,13 @@ func _push_hud() -> void:
 		state["ability_cooldown"] = _ability_cooldown
 		state["can_ability"] = _client_can_freeze()
 		state["can_freeze"] = state["can_ability"]
-		var puzzle: Dictionary = _net_state.get("puzzle", {})
+		var puzzle: Dictionary = SafeConvert.as_dict(_net_state.get("puzzle", {}))
 		state["net_puzzle"] = puzzle
-		state["puzzle_available"] = bool(puzzle.get("active", false))
-		state["puzzle_done"] = bool(puzzle.get("done", false))
+		state["puzzle_available"] = SafeConvert.as_bool(
+			puzzle.get("active", false), false)
+		state["puzzle_done"] = SafeConvert.as_bool(puzzle.get("done", false), false)
 		state["show_puzzle"] = true
-		state["result"] = _net_state.get("result", {})
+		state["result"] = SafeConvert.as_dict(_net_state.get("result", {}))
 		state["message"] = _local_message \
 			if Time.get_ticks_msec() < _local_message_until_msec else _message
 		state["net_status"] = _net_status_text()
@@ -1614,21 +1650,22 @@ func _net_status_text() -> String:
 	if not NetSession.current.is_connected:
 		return "● Desconectado — volte ao menu e entre de novo com o código %s e o mesmo nome" \
 			% NetSession.current.room_code
-	var turn: int = int(_net_state.get("turn", 0))
+	var turn: int = SafeConvert.as_int(_net_state.get("turn", 0), 0)
 	var connected: int = _client_players_connected()
 	var rtt: float = NetSession.current.rtt_last_ms()
 	var rtt_text: String = " · RTT %.0f ms" % rtt if rtt >= 0.0 else ""
 	var player_bits: Array[String] = []
-	for player: Dictionary in _net_state.get("players", []):
-		if not bool(player.get("occupied", false)):
+	for player: Dictionary in SafeConvert.as_dict_array(
+			_net_state.get("players", [])):
+		if not SafeConvert.as_bool(player.get("occupied", false), false):
 			continue
 		var def: MageDefinition = MageCatalog.get_mage(
-			str(player.get("mage_id", "gelo")))
+			SafeConvert.as_string(player.get("mage_id", "gelo"), "gelo"))
 		player_bits.append("%sJ%d %s %s%s" % [
-			"▼" if int(player.get("slot", -1)) == turn else "",
-			int(player.get("slot", 0)) + 1,
-			str(player.get("name", "")), def.ability_icon,
-			"" if bool(player.get("connected", false)) else " (caiu)"])
+			"▼" if SafeConvert.as_int(player.get("slot", -1), -1) == turn else "",
+			SafeConvert.as_int(player.get("slot", 0), 0) + 1,
+			SafeConvert.as_string(player.get("name", ""), ""), def.ability_icon,
+			"" if SafeConvert.as_bool(player.get("connected", false), false) else " (caiu)"])
 	return "Sala %s · Fase %d · Você J%d · Vez J%d%s · ●%d/4%s\n%s" % [
 		NetSession.current.room_code, stage_index + 1,
 		NetSession.current.my_slot + 1, turn + 1,

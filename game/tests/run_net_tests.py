@@ -17,6 +17,8 @@ Suíte "fase3" (Etapa C, até 4 jogadores):
     (+ probe de 5º jogador em sala cheia durante a sessão)
   - quad_win: vitória coletiva, puzzle entre fases cooperativo, bônus
     da sala e avanço p/ a fase 2 (um cliente com +150 ms artificiais)
+  - adversarial: tipos errados/flood recusados sem SCRIPT ERROR no
+    servidor (P1-1/P1-2); o resumo conta SCRIPT ERRORs do server.log
 
 Amostra CPU/memória do servidor via /proc a cada 0,5 s no Linux. Em
 Windows, executa a suíte sem métricas de processo. Escreve resumo JSON
@@ -338,6 +340,11 @@ def fase3_sessions(godot, url, workdir):
     sessions.append(run_session(
         godot, url, workdir, "quad-vitoria",
         quad("quad_win", p3={"latency_ms": 150})))
+    # Adversarial curto (1 jogador): malformadas + flood, depois joga.
+    sessions.append(run_session(godot, url, workdir, "adversarial-tipos", [
+        {"role": "host", "scenario": "adversarial", "name": "Eva",
+         "mage": "gelo", "players": 1, "stage": 0},
+    ]))
     return sessions
 
 
@@ -396,8 +403,15 @@ def main():
         return {"avg": sum(values) / len(values), "min": min(values),
                 "max": max(values), "count": len(values)}
 
+    server_script_errors = 0
+    try:
+        with open(os.path.join(args.workdir, "server.log")) as fh:
+            server_script_errors = fh.read().count("SCRIPT ERROR")
+    except OSError:
+        pass
     summary = {
         "suite": args.suite,
+        "server_script_errors": server_script_errors,
         "total_duration_sec": time.time() - started,
         "sessions_total": len(sessions),
         "sessions_success": sum(1 for s in sessions if s["success"]),
@@ -416,7 +430,9 @@ def main():
         json.dump(summary, fh, indent=1, ensure_ascii=False)
     print(json.dumps({k: v for k, v in summary.items() if k != "sessions"},
                      indent=1, ensure_ascii=False))
-    return 0 if summary["sessions_success"] == summary["sessions_total"] else 1
+    ok = summary["sessions_success"] == summary["sessions_total"] \
+        and server_script_errors == 0
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

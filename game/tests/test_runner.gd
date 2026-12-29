@@ -20,9 +20,13 @@ func _ready() -> void:
 	_test_save_and_score()
 	_test_catalogs()
 	_test_settings_and_audio()
+	_test_adversarial_types()
+	_test_server_limits_unit()
+	await _test_server_peer_cap_real()
 	_test_puzzle_session_logic()
 	_arena = _make_arena(0, "gelo")
 	await _wait_physics(5)
+	_test_arena_garbage_snapshot()
 	await _test_resize_and_piece_preview()
 	await _test_spawn_move_rotate_drop()
 	await _test_materials_differ()
@@ -612,3 +616,341 @@ func _test_consecutive_restarts() -> void:
 		int(state["phase"]) == ForestArena.Phase.PLAYING
 		and int(state["pieces"]) == 0 and bool(state["has_ghost"])
 		and int(state["lost"]) == 0 and not bool(state["puzzle_done"]))
+
+
+# ------------------------------------------- P1-1/P1-2 (auditoria 2026-12-29)
+# Entrada externa com tipo errado nunca gera SCRIPT ERROR: cai no
+# padrão seguro (save/config/cliente) ou é recusada (servidor).
+# Limites do servidor testados com relógio injetável (sem esperas
+# reais) + teto de conexões com TCP/WebSocket reais em localhost.
+
+func _send_raw(session: NetSession, peer_id: int, msg: Variant,
+		now: int) -> void:
+	var text: String = msg if typeof(msg) == TYPE_STRING \
+		else JSON.stringify(msg)
+	session._handle_server_message(peer_id, text.to_utf8_buffer(), now)
+
+
+func _fake_peer(session: NetSession, peer_id: int, ip: String,
+		now: int) -> Dictionary:
+	var entry: Dictionary = session._new_peer_entry(null, ip, now)
+	session._peers[peer_id] = entry
+	return entry
+
+
+func _test_adversarial_types() -> void:
+	_check("SafeConvert: array/objeto caem no padrão, string numérica converte",
+		SafeConvert.as_int([], 7) == 7 and SafeConvert.as_int({}, 7) == 7
+		and SafeConvert.as_int("5", 7) == 5 and SafeConvert.as_int(2.9, 7) == 2
+		and SafeConvert.as_float([], 0.5) == 0.5
+		and SafeConvert.as_float("0.25", 0.5) == 0.25
+		and SafeConvert.as_bool([], true) == true
+		and SafeConvert.as_bool("false", true) == false
+		and SafeConvert.as_string([], "x") == "x"
+		and SafeConvert.as_string(7, "x") == "7"
+		and not SafeConvert.is_number_like([])
+		and SafeConvert.is_number_like("3.5"))
+	# Save: {"version": []} era o caso provado na auditoria (P1-1).
+	_write_test_save(JSON.stringify({"version": [], "selected_mage": "fogo",
+		"unlocked_stage": 1}))
+	_check("save adversarial: version array não quebra e campos válidos ficam",
+		SaveGame.selected_mage() == "fogo" and SaveGame.unlocked_stage() == 1)
+	_write_test_save(JSON.stringify({"version": 1, "selected_mage": [],
+		"unlocked_stage": {}, "pending_bonus": [],
+		"stages": {"fase1": {"best_score": [], "stars": {},
+			"completed": []}},
+		"between_puzzles_done": [[], {}, "fase1", 42]}))
+	var record: Dictionary = SaveGame.stage_record("fase1")
+	_check("save adversarial: todos os campos com tipo errado caem no padrão",
+		SaveGame.selected_mage() == "gelo" and SaveGame.unlocked_stage() == 0
+		and SaveGame.pending_bonus() == 0
+		and int(record["best_score"]) == 0 and int(record["stars"]) == 0
+		and not bool(record["completed"])
+		and SaveGame.between_puzzle_done("fase1")
+		and not SaveGame.between_puzzle_done("fase2"))
+	_write_test_save(JSON.stringify({"version": "1", "unlocked_stage": "2",
+		"pending_bonus": "300", "stages": [],
+		"between_puzzles_done": {"fase1": true}}))
+	_check("save adversarial: strings numéricas legítimas continuam valendo",
+		SaveGame.unlocked_stage() == 2 and SaveGame.pending_bonus() == 300
+		and not SaveGame.between_puzzle_done("fase1"))
+	_reset_test_files()
+	# Configurações corrompidas/editadas à mão com tipos errados.
+	var cfg := ConfigFile.new()
+	cfg.set_value("video", "qualidade", [])
+	cfg.set_value("video", "mostrar_fps", "sim")
+	cfg.set_value("acessibilidade", "reduzir_efeitos", {})
+	cfg.set_value("audio", "mudo", [])
+	cfg.set_value("audio", "volume_musica", "0.5")
+	cfg.set_value("audio", "volume_efeitos", [])
+	cfg.set_value("audio", "volume_ui", {})
+	cfg.set_value("jogador", "nome", [])
+	cfg.save(TEST_SETTINGS_PATH)
+	GameSettings.use_path_for_test(TEST_SETTINGS_PATH)
+	_check("config adversarial: tipos errados caem no padrão sem quebrar",
+		GameSettings.quality == GameSettings.Quality.LOW
+		and GameSettings.show_fps and not GameSettings.reduce_effects
+		and not GameSettings.muted
+		and is_equal_approx(GameSettings.music_volume, 0.5)
+		and is_equal_approx(GameSettings.sfx_volume, 0.9)
+		and is_equal_approx(GameSettings.ui_volume, 0.7)
+		and GameSettings.player_name == "")
+	_reset_test_files()
+
+
+func _test_server_limits_unit() -> void:
+	var previous_current: NetSession = NetSession.current
+	var now: int = 1000000
+	# --- mensagens malformadas: recusa legível, sem sala, sem quebrar
+	var session := NetSession.new()
+	_fake_peer(session, 1, "10.0.0.1", now)
+	var rejected_before: int = session._server_rejected
+	_send_raw(session, 1, {"type": "ping", "t": []}, now)
+	_send_raw(session, 1, {"type": "create_room", "mage_id": [],
+		"name": "Ana", "stage_index": 0}, now)
+	_send_raw(session, 1, {"type": "create_room", "mage_id": "gelo",
+		"name": {}, "stage_index": 0}, now)
+	_send_raw(session, 1, {"type": "create_room", "mage_id": "gelo",
+		"name": "Ana", "stage_index": []}, now)
+	_send_raw(session, 1, {"type": "join_room", "code": [],
+		"mage_id": "gelo", "name": "Ana"}, now)
+	_send_raw(session, 1, {"type": [], "code": "ABCDE"}, now)
+	_send_raw(session, 1, "[1,2,3]", now)
+	_send_raw(session, 1, "isto não é json", now)
+	_check("servidor adversarial: tipos errados recusados, nenhuma sala criada",
+		session._rooms.is_empty() and session._peers.has(1)
+		and session._server_rejected >= rejected_before + 6,
+		"rejected=%d" % session._server_rejected)
+	# Cliente legítimo continua: ping com t numérico (e string numérica).
+	rejected_before = session._server_rejected
+	_send_raw(session, 1, {"type": "ping", "t": 12345}, now)
+	_send_raw(session, 1, {"type": "ping", "t": "12345"}, now)
+	_send_raw(session, 1, {"type": "create_room", "mage_id": "fogo",
+		"name": "Ana", "stage_index": 0}, now)
+	_check("servidor: ping/create legítimos funcionam após os malformados",
+		session._server_rejected == rejected_before
+		and session._rooms.size() == 1
+		and int(session._peers[1]["slot"]) == 0)
+	# Intenções com valor/mago de tipo errado dentro da sala.
+	rejected_before = session._server_rejected
+	_send_raw(session, 1, {"type": "intent", "intent": "move_to",
+		"value": []}, now)
+	_send_raw(session, 1, {"type": "intent", "intent": "move_to",
+		"value": "abc"}, now)
+	_send_raw(session, 1, {"type": "intent", "intent": "set_mage",
+		"mage_id": [], "value": 0.0}, now)
+	_send_raw(session, 1, {"type": "intent", "intent": [],
+		"value": 0.0}, now)
+	_check("servidor adversarial: intenções com tipo errado recusadas",
+		session._server_rejected >= rejected_before + 4
+		and session._rooms.size() == 1)
+	# Cliente recebendo lixo do servidor também não quebra.
+	session._handle_client_message(JSON.stringify(
+		{"type": "welcome", "slot": [], "code": {}, "host_slot": [],
+		"name": [], "mage_id": {}, "reconnected": []}).to_utf8_buffer())
+	session._handle_client_message(JSON.stringify(
+		{"type": "pong", "t": []}).to_utf8_buffer())
+	session._handle_client_message(JSON.stringify(
+		{"type": "error", "message": []}).to_utf8_buffer())
+	_check("cliente adversarial: welcome/pong/error com tipo errado sem quebrar",
+		session.my_slot == -1 and session.last_error == "Erro do servidor.")
+	session.free()
+	# --- rate-limit de todas as mensagens (janela injetável)
+	var rl := NetSession.new()
+	var rl_entry: Dictionary = rl._new_peer_entry(null, "", 0)
+	var pings_ok: bool = true
+	for i: int in rl.max_pings_per_second:
+		pings_ok = rl._rate_limit_allows(rl_entry, "ping", 0) and pings_ok
+	_check("rate-limit: ping acima de %d/s é descartado, janela nova libera"
+			% rl.max_pings_per_second,
+		pings_ok and not rl._rate_limit_allows(rl_entry, "ping", 0)
+		and rl._rate_limit_allows(rl_entry, "ping", 1000))
+	var intent_entry: Dictionary = rl._new_peer_entry(null, "", 0)
+	var intents_ok: bool = true
+	for i: int in rl.max_intents_per_second:
+		intents_ok = rl._rate_limit_allows(intent_entry, "intent", 0) \
+			and intents_ok
+	_check("rate-limit: intenções mantêm o teto de %d/s"
+			% rl.max_intents_per_second,
+		intents_ok and not rl._rate_limit_allows(intent_entry, "intent", 0))
+	rl.max_messages_per_second = 3
+	var total_entry: Dictionary = rl._new_peer_entry(null, "", 0)
+	_check("rate-limit: teto total de mensagens vale entre categorias",
+		rl._rate_limit_allows(total_entry, "ping", 0)
+		and rl._rate_limit_allows(total_entry, "room_op", 0)
+		and rl._rate_limit_allows(total_entry, "other", 0)
+		and not rl._rate_limit_allows(total_entry, "ping", 0))
+	# Flood persistente desconecta; excedente isolado não.
+	rl.max_messages_per_second = NetSession.MAX_MESSAGES_PER_SECOND
+	rl.rate_flood_disconnect_drops = 3
+	_fake_peer(rl, 9, "10.0.0.9", now)
+	for i: int in 20:
+		if rl._peers.has(9):
+			_send_raw(rl, 9, {"type": "ping", "t": i}, now)
+	_check("rate-limit: flood persistente desconecta o peer",
+		not rl._peers.has(9) and rl._server_rate_dropped >= 3)
+	rl.free()
+	# --- força bruta de código: espera progressiva por peer
+	var bf := NetSession.new()
+	_fake_peer(bf, 1, "10.0.1.1", now)
+	_fake_peer(bf, 2, "10.0.1.2", now)
+	var t: int = now
+	for i: int in bf.join_failures_free:
+		t += 1100
+		_send_raw(bf, 1, {"type": "join_room", "code": "XXXXX",
+			"mage_id": "gelo", "name": "Ana"}, t)
+	_check("código: %d erros de digitação não geram espera"
+			% bf.join_failures_free,
+		int(bf._peers[1]["join_failures"]) == bf.join_failures_free
+		and int(bf._peers[1]["lockout_until_msec"]) == 0)
+	t += 1100
+	_send_raw(bf, 1, {"type": "join_room", "code": "XXXXX",
+		"mage_id": "gelo", "name": "Ana"}, t)
+	var lockout_until: int = int(bf._peers[1]["lockout_until_msec"])
+	_send_raw(bf, 2, {"type": "create_room", "mage_id": "gelo",
+		"name": "Host", "stage_index": 0}, t)
+	var room_code: String = str(bf._rooms.keys()[0])
+	t += 1100
+	_send_raw(bf, 1, {"type": "join_room", "code": room_code,
+		"mage_id": "gelo", "name": "Ana"}, t)
+	_check("código: 5º erro gera espera e nem o código certo entra nela",
+		lockout_until == t - 1100 + bf.join_lockout_base_msec
+		and int(bf._peers[1]["slot"]) == -1
+		and int(bf._peers[1]["join_failures"]) == bf.join_failures_free + 1)
+	t = lockout_until + 1100
+	_send_raw(bf, 1, {"type": "join_room", "code": room_code,
+		"mage_id": "gelo", "name": "Ana"}, t)
+	_check("código: após a espera, entrada legítima funciona e zera a trava",
+		int(bf._peers[1]["slot"]) >= 0
+		and int(bf._peers[1]["join_failures"]) == 0)
+	bf.free()
+	# --- força bruta por IP (trocar de peer não zera a conta)
+	var ip := NetSession.new()
+	ip.ip_join_failures_free = 2
+	ip.join_failures_free = 100
+	_fake_peer(ip, 1, "10.0.2.1", now)
+	_send_raw(ip, 1, {"type": "create_room", "mage_id": "gelo",
+		"name": "Host", "stage_index": 0}, now)
+	var ip_code: String = str(ip._rooms.keys()[0])
+	t = now
+	for peer_id: int in [2, 3, 4]:
+		_fake_peer(ip, peer_id, "10.0.2.9", t)
+		t += 1100
+		_send_raw(ip, peer_id, {"type": "join_room", "code": "XXXXX",
+			"mage_id": "gelo", "name": "X"}, t)
+	_fake_peer(ip, 5, "10.0.2.9", t)
+	t += 1100
+	_send_raw(ip, 5, {"type": "join_room", "code": ip_code,
+		"mage_id": "gelo", "name": "X"}, t)
+	_fake_peer(ip, 6, "10.0.2.10", t)
+	_send_raw(ip, 6, {"type": "join_room", "code": ip_code,
+		"mage_id": "gelo", "name": "Y"}, t)
+	_check("código: IP bloqueado após erros de vários peers; outro IP entra",
+		int(ip._peers[5]["slot"]) == -1 and int(ip._peers[6]["slot"]) >= 0)
+	ip.free()
+	# --- timeouts e expiração de lobby (relógio injetável)
+	var to := NetSession.new()
+	var no_room: Dictionary = to._new_peer_entry(null, "", 0)
+	_check("timeout: sem sala cai em %d s, antes disso fica"
+			% (to.peer_no_room_timeout_msec / 1000),
+		to._peer_timeout_reason(no_room, "", 89000) == ""
+		and to._peer_timeout_reason(no_room, "", 91000) != "")
+	var in_room: Dictionary = to._new_peer_entry(null, "", 0)
+	in_room["slot"] = 0
+	in_room["last_msg_msec"] = 0
+	_check("timeout: lobby ocioso cai; partida tem janela generosa",
+		to._peer_timeout_reason(in_room, "lobby", 601000) != ""
+		and to._peer_timeout_reason(in_room, "playing", 601000) == ""
+		and to._peer_timeout_reason(in_room, "playing", 1801000) != "")
+	_fake_peer(to, 1, "10.0.3.1", now)
+	_send_raw(to, 1, {"type": "create_room", "mage_id": "gelo",
+		"name": "Host", "stage_index": 0}, now)
+	var lobby_room: Dictionary = to._rooms[to._rooms.keys()[0]]
+	_check("lobby: sala não expira antes de %d min nem em partida"
+			% (to.lobby_room_expiry_msec / 60000),
+		not to._lobby_room_expired(lobby_room, now + 540000)
+		and to._lobby_room_expired(lobby_room, now + 601000))
+	lobby_room["state"] = "playing"
+	var playing_expired: bool = to._lobby_room_expired(
+		lobby_room, now + 3600000)
+	lobby_room["state"] = "lobby"
+	to._peers[1]["last_msg_msec"] = now + 600000
+	to._run_server_maintenance(now + 601000)
+	_check("lobby: expiração libera sala/código e desconecta quem estava",
+		not playing_expired and to._rooms.is_empty()
+		and not to._peers.has(1) and to._server_rooms_expired == 1)
+	to.free()
+	NetSession.current = previous_current
+
+
+func _test_server_peer_cap_real() -> void:
+	var previous_current: NetSession = NetSession.current
+	var server := NetSession.new()
+	server.max_peers = 2
+	add_child(server)
+	var started: bool = server.start_server(18917)
+	var clients: Array[WebSocketPeer] = []
+	for i: int in 3:
+		var client := WebSocketPeer.new()
+		client.connect_to_url("ws://127.0.0.1:18917")
+		clients.append(client)
+	var third_error: bool = false
+	for frame: int in 300:
+		for client: WebSocketPeer in clients:
+			client.poll()
+			while client.get_available_packet_count() > 0:
+				var parsed: Variant = JSON.parse_string(
+					client.get_packet().get_string_from_utf8())
+				if typeof(parsed) == TYPE_DICTIONARY \
+						and str(parsed.get("type", "")) == "error":
+					third_error = true
+		if third_error or clients[2].get_ready_state() \
+				== WebSocketPeer.STATE_CLOSED:
+			break
+		await get_tree().process_frame
+	_check("teto de conexões: 3º peer recusado com erro legível (máx. 2 no teste)",
+		started and server._active_peer_count() == 2 and third_error,
+		"ativos=%d erro=%s" % [server._active_peer_count(), third_error])
+	for client: WebSocketPeer in clients:
+		client.close()
+	if server._tcp != null:
+		server._tcp.stop()
+	remove_child(server)
+	server.free()
+	NetSession.current = previous_current
+	await get_tree().process_frame
+
+
+func _test_arena_garbage_snapshot() -> void:
+	_arena.mode = ForestArena.Mode.CLIENT
+	_arena._apply_snapshot({
+		"room_state": "playing", "phase": [], "message": {},
+		"elapsed": [], "max_height_ratio": {}, "puzzle": [],
+		"stage_index": [], "turn": {}, "hud": [], "result": [],
+		"players": [{"slot": 99, "occupied": true, "mage_id": [],
+			"name": {}, "connected": []}, [], "x"],
+		"ghost": {"shape": [], "material": {}, "x": [], "y": {}},
+		"pieces": [[], {"id": [], "shape": [], "material": {},
+			"x": [], "y": {}, "rot": "abc", "frozen": []}],
+		"events": [[], {"seq": [], "kind": []}],
+		"roots": [[[]], "x", [1]],
+	})
+	_check("snapshot adversarial: arena cliente ignora tipos errados",
+		not _arena._has_ghost and _arena._replicas.is_empty())
+	_arena._hud.update_state({"next_piece": [], "pieces_left": {},
+		"lost": [], "lost_limit": "x", "objective": [],
+		"stability_ratio": {}, "message": [], "ability_cooldown": {},
+		"ability_icon": [], "ability_name": {}, "can_ability": [],
+		"ability_color": "vermelho", "show_puzzle": [],
+		"net_puzzle": [], "net_status": {}, "can_control": [],
+		"result": {"title": [], "body": {}, "show_next": []}})
+	_arena._hud._net_puzzle_state = {"kind": "memoria", "title": [],
+		"sequence": [[], {}], "progress": [], "deadline": {},
+		"done": [], "expired": {}}
+	_arena._hud._net_puzzle_open = true
+	_arena._hud._refresh_net_puzzle_panel()
+	_check("snapshot adversarial: HUD/painel de runas com tipos errados",
+		_arena._hud._net_puzzle_panel.visible)
+	_arena._hud._net_puzzle_open = false
+	_arena.mode = ForestArena.Mode.SOLO
+	_arena.restart_match()

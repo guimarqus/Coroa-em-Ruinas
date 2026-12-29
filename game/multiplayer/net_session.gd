@@ -30,6 +30,36 @@ const MAX_MESSAGE_BYTES: int = 8192
 const MAX_INTENTS_PER_SECOND: int = 90
 const MAX_PLAYERS: int = 4
 const MAX_ROOMS: int = 8
+# Limites do servidor (P1-2, auditoria 2026-12-29; docs/MULTIPLAYER.md).
+# Teto de conexões: 8 salas x 4 jogadores = 32, + margem p/ reconexão
+# e probes. Acima disso, recusa legível e fechamento limpo.
+const MAX_PEERS: int = 48
+const MAX_REJECTED_PEERS: int = 16  # fila de recusa (handshake) tolerada
+# Peer conectado que nunca entra em sala cai em 90 s (ping não salva:
+# cliente legítimo cria/entra na sala logo ao conectar).
+const PEER_NO_ROOM_TIMEOUT_MSEC: int = 90000
+# Sem nenhuma mensagem válida: lobby 10 min; partida 30 min (cliente
+# legítimo pinga a cada 0,5 s — só cliente morto/travado cai nisso).
+const PEER_LOBBY_IDLE_TIMEOUT_MSEC: int = 600000
+const PEER_PLAYING_IDLE_TIMEOUT_MSEC: int = 1800000
+# Sala em lobby sem começar e sem atividade expira em 10 min.
+const LOBBY_ROOM_EXPIRY_MSEC: int = 600000
+# Rate-limit de TODAS as mensagens (janela de 1 s por peer). Cliente
+# legítimo: intenções até ~60/s (arrastar), ping 2/s, operações de
+# sala pontuais. Excedente é descartado; flood persistente desconecta.
+const MAX_MESSAGES_PER_SECOND: int = 120
+const MAX_PINGS_PER_SECOND: int = 10
+const MAX_ROOM_OPS_PER_SECOND: int = 10
+const RATE_FLOOD_DISCONNECT_DROPS: int = 200
+# Força bruta de código: 4 erros livres (digitação), depois espera
+# progressiva 10 s, 20 s, 40 s... até 120 s por peer. Por IP (quando
+# acessível), 30 erros em 10 min bloqueiam novas tentativas por 60 s.
+const JOIN_FAILURES_FREE: int = 4
+const JOIN_LOCKOUT_BASE_MSEC: int = 10000
+const JOIN_LOCKOUT_MAX_MSEC: int = 120000
+const IP_JOIN_FAILURES_FREE: int = 30
+const IP_JOIN_LOCKOUT_MSEC: int = 60000
+const IP_FAILURE_WINDOW_MSEC: int = 600000
 const RESTART_COOLDOWN_MSEC: int = 5000
 const CODE_ALPHABET: String = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 const MAGE_IDS: Array[String] = ["fogo", "gelo", "natureza", "arcano"]
@@ -98,6 +128,30 @@ var _server_bytes_in: int = 0
 var _server_rejected: int = 0
 var _rooms_completed: int = 0
 var _rooms_created: int = 0
+var _server_rate_dropped: int = 0
+var _server_timeouts: int = 0
+var _server_rooms_expired: int = 0
+var _server_join_lockouts: int = 0
+var _ip_join_state: Dictionary = {}  # ip -> {failures, window_start_msec, lockout_until_msec}
+
+# Limites como variáveis de instância (inicializadas das constantes)
+# para os testes reduzirem valores sem esperas reais longas.
+var max_peers: int = MAX_PEERS
+var max_intents_per_second: int = MAX_INTENTS_PER_SECOND
+var max_messages_per_second: int = MAX_MESSAGES_PER_SECOND
+var max_pings_per_second: int = MAX_PINGS_PER_SECOND
+var max_room_ops_per_second: int = MAX_ROOM_OPS_PER_SECOND
+var rate_flood_disconnect_drops: int = RATE_FLOOD_DISCONNECT_DROPS
+var peer_no_room_timeout_msec: int = PEER_NO_ROOM_TIMEOUT_MSEC
+var peer_lobby_idle_timeout_msec: int = PEER_LOBBY_IDLE_TIMEOUT_MSEC
+var peer_playing_idle_timeout_msec: int = PEER_PLAYING_IDLE_TIMEOUT_MSEC
+var lobby_room_expiry_msec: int = LOBBY_ROOM_EXPIRY_MSEC
+var join_failures_free: int = JOIN_FAILURES_FREE
+var join_lockout_base_msec: int = JOIN_LOCKOUT_BASE_MSEC
+var join_lockout_max_msec: int = JOIN_LOCKOUT_MAX_MSEC
+var ip_join_failures_free: int = IP_JOIN_FAILURES_FREE
+var ip_join_lockout_msec: int = IP_JOIN_LOCKOUT_MSEC
+var ip_failure_window_msec: int = IP_FAILURE_WINDOW_MSEC
 
 
 func _init() -> void:
@@ -141,11 +195,61 @@ func start_server(port: int) -> bool:
 	return true
 
 
+func _new_peer_entry(peer: WebSocketPeer, ip: String, now: int,
+		reject_full: bool = false) -> Dictionary:
+	return {"peer": peer, "room_code": "", "slot": -1, "ip": ip,
+		"connected_msec": now, "last_msg_msec": now,
+		"rate_window_start": now, "rate_counts": {}, "rate_drops": 0,
+		"rate_notified_window": -1, "join_failures": 0,
+		"lockout_until_msec": 0, "reject_full": reject_full,
+		"reject_deadline_msec": now + 5000 if reject_full else 0,
+		"closing_deadline_msec": 0, "closing_reason": ""}
+
+
+func _active_peer_count() -> int:
+	var count: int = 0
+	for peer_id: int in _peers.keys():
+		var entry: Dictionary = _peers[peer_id]
+		if not bool(entry.get("reject_full", false)) \
+				and int(entry.get("closing_deadline_msec", 0)) == 0:
+			count += 1
+	return count
+
+
+## Fecha com mensagem legível: envia o erro e só derruba depois de um
+## prazo curto, para o WebSocket fazer flush antes do close (erro e
+## close no mesmo frame descartam a mensagem). Sem peer aberto
+## (testes unitários), derruba na hora.
+func _close_peer_gracefully(peer_id: int, reason: String,
+		error_message: String, now: int) -> void:
+	if not _peers.has(peer_id):
+		return
+	var entry: Dictionary = _peers[peer_id]
+	var peer: WebSocketPeer = entry.get("peer")
+	if peer == null or peer.get_ready_state() != WebSocketPeer.STATE_OPEN:
+		if not error_message.is_empty():
+			_send_error(peer_id, error_message)
+		_drop_peer(peer_id, reason)
+		return
+	if not error_message.is_empty():
+		_send_error(peer_id, error_message)
+	entry["closing_deadline_msec"] = now + 500
+	entry["closing_reason"] = reason
+
+
 func _poll_server(delta: float) -> void:
 	if _tcp == null:
 		return
+	var now: int = Time.get_ticks_msec()
 	while _tcp.is_connection_available():
 		var stream: StreamPeerTCP = _tcp.take_connection()
+		# Teto de conexões (P1-2): acima dele, aceita só para recusar
+		# com mensagem legível assim que o handshake abre; flood de
+		# handshakes além da fila de recusa é fechado na hora.
+		if _peers.size() >= max_peers + MAX_REJECTED_PEERS:
+			stream.disconnect_from_host()
+			continue
+		var ip: String = stream.get_connected_host()
 		var peer := WebSocketPeer.new()
 		peer.inbound_buffer_size = 65536
 		peer.outbound_buffer_size = 262144
@@ -155,9 +259,13 @@ func _poll_server(delta: float) -> void:
 			continue
 		var peer_id: int = _next_peer_id
 		_next_peer_id += 1
-		_peers[peer_id] = {"peer": peer, "room_code": "", "slot": -1,
-			"intent_window_start": Time.get_ticks_msec(), "intent_count": 0}
-		print("[SERVIDOR] Conexão WebSocket aceita (peer %d)." % peer_id)
+		var reject_full: bool = _active_peer_count() >= max_peers
+		_peers[peer_id] = _new_peer_entry(peer, ip, now, reject_full)
+		if reject_full:
+			print("[SERVIDOR] Conexão acima do teto de %d peers (peer %d); recusando." % [
+				max_peers, peer_id])
+		else:
+			print("[SERVIDOR] Conexão WebSocket aceita (peer %d)." % peer_id)
 	for peer_id: int in _peers.keys():
 		if not _peers.has(peer_id):
 			continue
@@ -165,15 +273,30 @@ func _poll_server(delta: float) -> void:
 		var peer: WebSocketPeer = entry["peer"]
 		peer.poll()
 		var state: int = peer.get_ready_state()
+		if int(entry.get("closing_deadline_msec", 0)) > 0:
+			if state == WebSocketPeer.STATE_CLOSED \
+					or now >= int(entry["closing_deadline_msec"]):
+				_drop_peer(peer_id, str(entry.get("closing_reason", "")))
+			continue
+		if bool(entry.get("reject_full", false)):
+			if state == WebSocketPeer.STATE_OPEN:
+				_close_peer_gracefully(peer_id, "acima do teto de conexões",
+					"Servidor cheio: limite de %d conexões simultâneas. Tente de novo em instantes." % max_peers,
+					now)
+			elif state == WebSocketPeer.STATE_CLOSED \
+					or now >= int(entry.get("reject_deadline_msec", 0)):
+				_drop_peer(peer_id, "acima do teto de conexões")
+			continue
 		if state == WebSocketPeer.STATE_OPEN:
 			while peer.get_available_packet_count() > 0:
 				var packet: PackedByteArray = peer.get_packet()
 				_server_bytes_in += packet.size()
-				_handle_server_message(peer_id, packet)
+				_handle_server_message(peer_id, packet, now)
 				if not _peers.has(peer_id):
 					break
 		elif state == WebSocketPeer.STATE_CLOSED:
 			_drop_peer(peer_id, "conexão fechada")
+	_run_server_maintenance(now)
 	# Troca de vez quando a próxima peça nasce (após um drop válido):
 	# rotação entre conectados, pulando desconectados.
 	for code: String in _rooms.keys():
@@ -196,31 +319,235 @@ func _poll_server(delta: float) -> void:
 			_broadcast_snapshot(_rooms[code])
 
 
-func _handle_server_message(peer_id: int, packet: PackedByteArray) -> void:
-	if packet.size() > MAX_MESSAGE_BYTES:
-		_reject(peer_id, "mensagem", "mensagem grande demais")
+# ------------------------------------------------- limites (P1-2)
+# Funções com relógio injetável (now em msec) para teste unitário sem
+# esperas reais; o _poll_server passa Time.get_ticks_msec().
+
+func _rate_category(msg_type: String) -> String:
+	match msg_type:
+		"intent":
+			return "intent"
+		"ping":
+			return "ping"
+		"create_room", "join_room", "join_quick", "leave":
+			return "room_op"
+		_:
+			return "other"
+
+
+func _rate_limit_for(category: String) -> int:
+	match category:
+		"intent":
+			return max_intents_per_second
+		"ping":
+			return max_pings_per_second
+		"room_op":
+			return max_room_ops_per_second
+		_:
+			return max_room_ops_per_second
+
+
+## Janela fixa de 1 s por peer, por categoria e no total. Retorna
+## false quando a mensagem deve ser descartada por excesso.
+func _rate_limit_allows(entry: Dictionary, category: String,
+		now: int) -> bool:
+	if now - SafeConvert.as_int(entry.get("rate_window_start", 0), 0) >= 1000:
+		entry["rate_window_start"] = now
+		entry["rate_counts"] = {}
+	var counts: Dictionary = SafeConvert.as_dict(entry.get("rate_counts", {}))
+	entry["rate_counts"] = counts
+	var total: int = SafeConvert.as_int(counts.get("total", 0), 0) + 1
+	var own: int = SafeConvert.as_int(counts.get(category, 0), 0) + 1
+	counts["total"] = total
+	counts[category] = own
+	return own <= _rate_limit_for(category) \
+		and total <= max_messages_per_second
+
+
+## Excedente: descarta sem derrubar (avisa 1x por janela, exceto
+## intenções, que já eram descartadas em silêncio). Flood persistente
+## (rate_flood_disconnect_drops descartes) desconecta o peer.
+func _register_rate_drop(peer_id: int, entry: Dictionary,
+		category: String, now: int) -> void:
+	_server_rate_dropped += 1
+	_server_rejected += 1
+	entry["rate_drops"] = SafeConvert.as_int(entry.get("rate_drops", 0), 0) + 1
+	if int(entry["rate_drops"]) >= rate_flood_disconnect_drops:
+		_close_peer_gracefully(peer_id, "flood de mensagens",
+			"Desconectado: mensagens demais (limite do servidor).", now)
 		return
-	var parsed: Variant = JSON.parse_string(packet.get_string_from_utf8())
+	var window: int = SafeConvert.as_int(entry.get("rate_window_start", 0), 0)
+	if category != "intent" \
+			and SafeConvert.as_int(entry.get("rate_notified_window", -1), -1) != window:
+		entry["rate_notified_window"] = window
+		_reject(peer_id, "mensagem",
+			"muitas mensagens; aguarde um instante")
+
+
+func _join_lockout_remaining_msec(state: Dictionary, now: int) -> int:
+	return maxi(0, SafeConvert.as_int(
+		state.get("lockout_until_msec", 0), 0) - now)
+
+
+## Registra uma tentativa com código inválido. Erros livres primeiro
+## (digitação); depois espera progressiva dobrando até o teto.
+## Devolve a espera aplicada em msec (0 = ainda livre).
+func _register_join_failure(state: Dictionary, now: int,
+		free_failures: int, base_msec: int, max_msec: int) -> int:
+	var failures: int = SafeConvert.as_int(state.get("join_failures", 0), 0) + 1
+	state["join_failures"] = failures
+	if failures <= free_failures:
+		return 0
+	var exponent: int = mini(failures - free_failures - 1, 20)
+	var lockout: int = mini(max_msec, base_msec * (1 << exponent))
+	state["lockout_until_msec"] = now + lockout
+	_server_join_lockouts += 1
+	return lockout
+
+
+func _ip_state_for(ip: String, now: int) -> Dictionary:
+	if ip.is_empty():
+		return {}
+	var state: Dictionary = SafeConvert.as_dict(_ip_join_state.get(ip, {}))
+	if state.is_empty():
+		state = {"join_failures": 0, "window_start_msec": now,
+			"lockout_until_msec": 0}
+		_ip_join_state[ip] = state
+	elif now - SafeConvert.as_int(state.get("window_start_msec", now), now) \
+			>= ip_failure_window_msec \
+			and _join_lockout_remaining_msec(state, now) == 0:
+		state["join_failures"] = 0
+		state["window_start_msec"] = now
+	return state
+
+
+## "" = peer pode ficar; senão o motivo do timeout. Partida em
+## andamento tem janela generosa (30 min sem nenhuma mensagem).
+func _peer_timeout_reason(entry: Dictionary, room_state: String,
+		now: int) -> String:
+	if SafeConvert.as_int(entry.get("slot", -1), -1) < 0:
+		if now - SafeConvert.as_int(entry.get("connected_msec", now), now) \
+				>= peer_no_room_timeout_msec:
+			return "tempo esgotado sem entrar em sala"
+		return ""
+	var idle: int = now - SafeConvert.as_int(
+		entry.get("last_msg_msec", now), now)
+	if room_state == "playing":
+		if idle >= peer_playing_idle_timeout_msec:
+			return "sem mensagens durante a partida"
+	elif idle >= peer_lobby_idle_timeout_msec:
+		return "ocioso no lobby"
+	return ""
+
+
+func _lobby_room_expired(room: Dictionary, now: int) -> bool:
+	if str(room.get("state", "")) != "lobby":
+		return false
+	var last_activity: int = maxi(
+		SafeConvert.as_int(room.get("created_msec", now), now),
+		SafeConvert.as_int(room.get("last_activity_msec", 0), 0))
+	return now - last_activity >= lobby_room_expiry_msec
+
+
+func _run_server_maintenance(now: int) -> void:
+	for peer_id: int in _peers.keys():
+		if not _peers.has(peer_id):
+			continue
+		var entry: Dictionary = _peers[peer_id]
+		if bool(entry.get("reject_full", false)) \
+				or int(entry.get("closing_deadline_msec", 0)) > 0:
+			continue
+		var room_state: String = ""
+		var code: String = str(entry.get("room_code", ""))
+		if _rooms.has(code):
+			room_state = str(_rooms[code].get("state", ""))
+		var reason: String = _peer_timeout_reason(entry, room_state, now)
+		if not reason.is_empty():
+			_server_timeouts += 1
+			_close_peer_gracefully(peer_id, reason,
+				"Desconectado: %s." % reason, now)
+	for code: String in _rooms.keys():
+		if _rooms.has(code) and _lobby_room_expired(_rooms[code], now):
+			_expire_lobby_room(_rooms[code], now)
+	# Poda estados de IP velhos para o mapa não crescer sem limite.
+	for ip: String in _ip_join_state.keys():
+		var state: Dictionary = _ip_join_state[ip]
+		if now - SafeConvert.as_int(state.get("window_start_msec", now), now) \
+				>= ip_failure_window_msec \
+				and _join_lockout_remaining_msec(state, now) == 0:
+			_ip_join_state.erase(ip)
+
+
+func _expire_lobby_room(room: Dictionary, now: int) -> void:
+	_server_rooms_expired += 1
+	print("[SERVIDOR] Sala %s expirou no lobby (sem atividade); código liberado." % room["code"])
+	for slot: int in MAX_PLAYERS:
+		var peer_id: int = int(room["slots"][slot]["peer_id"])
+		if peer_id >= 0 and _peers.has(peer_id):
+			_close_peer_gracefully(peer_id, "sala em lobby expirada",
+				"A sala expirou por inatividade no lobby. Crie ou entre em outra sala.",
+				now)
+	_close_room(room)
+
+
+## Campo string de mensagem externa: ausente ou escalar simples é
+## aceitável (número vira texto, como antes); array/objeto não.
+func _field_string_ok(msg: Dictionary, key: String) -> bool:
+	if not msg.has(key):
+		return true
+	return typeof(msg[key]) in [TYPE_STRING, TYPE_INT, TYPE_FLOAT, TYPE_BOOL]
+
+
+func _handle_server_message(peer_id: int, packet: PackedByteArray,
+		now: int = -1) -> void:
+	if now < 0:
+		now = Time.get_ticks_msec()
+	if not _peers.has(peer_id):
+		return
+	var entry: Dictionary = _peers[peer_id]
+	if bool(entry.get("reject_full", false)) \
+			or int(entry.get("closing_deadline_msec", 0)) > 0:
+		return
+	if packet.size() > MAX_MESSAGE_BYTES:
+		if _rate_limit_allows(entry, "other", now):
+			_reject(peer_id, "mensagem", "mensagem grande demais")
+		else:
+			_register_rate_drop(peer_id, entry, "other", now)
+		return
+	var parsed: Variant = SafeConvert.parse_json(packet.get_string_from_utf8())
 	if typeof(parsed) != TYPE_DICTIONARY:
-		_reject(peer_id, "mensagem", "JSON inválido")
+		if _rate_limit_allows(entry, "other", now):
+			_reject(peer_id, "mensagem", "JSON inválido")
+		else:
+			_register_rate_drop(peer_id, entry, "other", now)
 		return
 	var msg: Dictionary = parsed
-	match str(msg.get("type", "")):
+	var msg_type: String = SafeConvert.as_string(msg.get("type", ""), "")
+	var category: String = _rate_category(msg_type)
+	if not _rate_limit_allows(entry, category, now):
+		_register_rate_drop(peer_id, entry, category, now)
+		return
+	entry["last_msg_msec"] = now
+	match msg_type:
 		"create_room":
-			_handle_create_room(peer_id, msg)
+			_handle_create_room(peer_id, msg, now)
 		"join_room":
-			_handle_join_room(peer_id, msg)
+			_handle_join_room(peer_id, msg, now)
 		"join_quick":
-			_handle_join_quick(peer_id, msg)
+			_handle_join_quick(peer_id, msg, now)
 		"intent":
-			_handle_intent(peer_id, msg)
+			_handle_intent(peer_id, msg, now)
 		"ping":
-			_send_to_peer(peer_id, {"type": "pong", "t": int(msg.get("t", 0))})
+			if msg.has("t") and not SafeConvert.is_number_like(msg["t"]):
+				_reject(peer_id, "ping", "ping inválido (campo t não numérico)")
+			else:
+				_send_to_peer(peer_id, {"type": "pong",
+					"t": SafeConvert.as_int(msg.get("t", 0), 0)})
 		"leave":
 			_drop_peer(peer_id, "saiu da sala")
 		_:
 			# Tentativa de ditar estado (ex.: enviar snapshot/posição) cai aqui.
-			_reject(peer_id, str(msg.get("type", "?")),
+			_reject(peer_id, msg_type.substr(0, 32) if not msg_type.is_empty() else "?",
 				"tipo de mensagem não aceito; cliente só envia intenções")
 
 
@@ -243,11 +570,15 @@ func _valid_mage_id(raw: String) -> String:
 func _valid_stage_index(raw: Variant) -> int:
 	if typeof(raw) != TYPE_FLOAT and typeof(raw) != TYPE_INT:
 		return -1
+	if typeof(raw) == TYPE_FLOAT and not is_finite(raw):
+		return -1
 	var index: int = int(raw)
 	return index if index >= 0 and index < StageCatalog.count() else -1
 
 
-func _new_room(stage_index: int) -> Dictionary:
+func _new_room(stage_index: int, now: int = -1) -> Dictionary:
+	if now < 0:
+		now = Time.get_ticks_msec()
 	var code: String = ""
 	if not fixed_room_code.is_empty() and not _rooms.has(fixed_room_code):
 		code = fixed_room_code
@@ -262,14 +593,15 @@ func _new_room(stage_index: int) -> Dictionary:
 		"code": code, "state": "lobby", "stage_index": stage_index,
 		"host_slot": 0, "slots": slots, "turn": 0,
 		"turn_switch_pending": false, "arena": null, "viewport": null,
-		"restart_ready_msec": 0, "created_msec": Time.get_ticks_msec(),
+		"restart_ready_msec": 0, "created_msec": now,
+		"last_activity_msec": now,
 	}
 	_rooms[code] = room
 	_rooms_created += 1
 	return room
 
 
-func _handle_create_room(peer_id: int, msg: Dictionary) -> void:
+func _handle_create_room(peer_id: int, msg: Dictionary, now: int) -> void:
 	if int(_peers[peer_id]["slot"]) >= 0:
 		_send_error(peer_id, "Você já está em uma sala.")
 		return
@@ -277,33 +609,67 @@ func _handle_create_room(peer_id: int, msg: Dictionary) -> void:
 		_send_error(peer_id,
 			"Servidor cheio: %d salas ativas. Tente de novo em instantes." % MAX_ROOMS)
 		return
-	var mage_id: String = _valid_mage_id(str(msg.get("mage_id", "gelo")))
+	if not _field_string_ok(msg, "mage_id") or not _field_string_ok(msg, "name"):
+		_send_error(peer_id, "Mago ou nome inválidos.")
+		return
+	var mage_id: String = _valid_mage_id(
+		SafeConvert.as_string(msg.get("mage_id", "gelo"), ""))
 	var stage_index: int = _valid_stage_index(msg.get("stage_index", 0))
 	if mage_id.is_empty() or stage_index < 0:
 		_send_error(peer_id, "Mago ou fase inválidos.")
 		return
-	var room: Dictionary = _new_room(stage_index)
+	var room: Dictionary = _new_room(stage_index, now)
 	_assign_slot(peer_id, room, 0, false,
-		_sanitize_name(str(msg.get("name", ""))), mage_id)
+		_sanitize_name(SafeConvert.as_string(msg.get("name", ""), "")), mage_id, now)
 	print("[SERVIDOR] Sala criada: código %s (fase %d, anfitrião %s/%s). Salas ativas: %d" % [
 		room["code"], stage_index + 1, room["slots"][0]["name"], mage_id,
 		_rooms.size()])
 
 
-func _handle_join_room(peer_id: int, msg: Dictionary) -> void:
-	if int(_peers[peer_id]["slot"]) >= 0:
+func _handle_join_room(peer_id: int, msg: Dictionary, now: int) -> void:
+	var peer_entry: Dictionary = _peers[peer_id]
+	if int(peer_entry["slot"]) >= 0:
 		_send_error(peer_id, "Você já está em uma sala.")
 		return
-	var code: String = str(msg.get("code", "")).strip_edges().to_upper()
-	var mage_id: String = _valid_mage_id(str(msg.get("mage_id", "gelo")))
+	# Trava anti-força-bruta: espera progressiva por peer e por IP.
+	var ip_state: Dictionary = _ip_state_for(str(peer_entry.get("ip", "")), now)
+	var wait_msec: int = maxi(_join_lockout_remaining_msec(peer_entry, now),
+		_join_lockout_remaining_msec(ip_state, now) if not ip_state.is_empty() else 0)
+	if wait_msec > 0:
+		_send_error(peer_id,
+			"Muitas tentativas com código inválido. Aguarde %d s e tente de novo." % int(ceilf(wait_msec / 1000.0)))
+		return
+	if not _field_string_ok(msg, "code") or not _field_string_ok(msg, "mage_id") \
+			or not _field_string_ok(msg, "name"):
+		_register_join_failure(peer_entry, now, join_failures_free,
+			join_lockout_base_msec, join_lockout_max_msec)
+		if not ip_state.is_empty():
+			_register_join_failure(ip_state, now, ip_join_failures_free,
+				ip_join_lockout_msec, ip_join_lockout_msec)
+		_send_error(peer_id, "Código, mago ou nome inválidos.")
+		return
+	var code: String = SafeConvert.as_string(msg.get("code", ""), "") \
+		.strip_edges().to_upper()
+	var mage_id: String = _valid_mage_id(
+		SafeConvert.as_string(msg.get("mage_id", "gelo"), ""))
 	if mage_id.is_empty():
 		_send_error(peer_id, "Mago inválido.")
 		return
 	if not _rooms.has(code):
-		_send_error(peer_id, "Código de sala inválido ou sala encerrada.")
+		var lockout: int = _register_join_failure(peer_entry, now,
+			join_failures_free, join_lockout_base_msec, join_lockout_max_msec)
+		if not ip_state.is_empty():
+			_register_join_failure(ip_state, now, ip_join_failures_free,
+				ip_join_lockout_msec, ip_join_lockout_msec)
+		if lockout > 0:
+			_send_error(peer_id,
+				"Código de sala inválido ou sala encerrada. Muitas tentativas: aguarde %d s." % int(ceilf(lockout / 1000.0)))
+		else:
+			_send_error(peer_id, "Código de sala inválido ou sala encerrada.")
 		return
 	var room: Dictionary = _rooms[code]
-	var player_name: String = _sanitize_name(str(msg.get("name", "")))
+	var player_name: String = _sanitize_name(
+		SafeConvert.as_string(msg.get("name", ""), ""))
 	# Reconexão: mesmo código + mesmo nome devolve o slot reservado
 	# (com o mago original), mesmo com a sala cheia.
 	for slot: int in MAX_PLAYERS:
@@ -312,13 +678,13 @@ func _handle_join_room(peer_id: int, msg: Dictionary) -> void:
 				and not player_name.is_empty() \
 				and str(entry["name"]).to_lower() == player_name.to_lower():
 			_assign_slot(peer_id, room, slot, true,
-				str(entry["name"]), str(entry["mage_id"]))
+				str(entry["name"]), str(entry["mage_id"]), now)
 			print("[SERVIDOR] Jogador %d (%s) reconectou à sala %s." % [
 				slot + 1, player_name, code])
 			return
 	for slot: int in MAX_PLAYERS:
 		if not bool(room["slots"][slot]["occupied"]):
-			_assign_slot(peer_id, room, slot, false, player_name, mage_id)
+			_assign_slot(peer_id, room, slot, false, player_name, mage_id, now)
 			print("[SERVIDOR] Jogador %d (%s/%s) entrou na sala %s." % [
 				slot + 1, room["slots"][slot]["name"], mage_id, code])
 			return
@@ -326,11 +692,15 @@ func _handle_join_room(peer_id: int, msg: Dictionary) -> void:
 		"Sala cheia (%d jogadores). Se você caiu, entre com o mesmo nome para reconectar." % MAX_PLAYERS)
 
 
-func _handle_join_quick(peer_id: int, msg: Dictionary) -> void:
+func _handle_join_quick(peer_id: int, msg: Dictionary, now: int) -> void:
 	if int(_peers[peer_id]["slot"]) >= 0:
 		_send_error(peer_id, "Você já está em uma sala.")
 		return
-	var mage_id: String = _valid_mage_id(str(msg.get("mage_id", "gelo")))
+	if not _field_string_ok(msg, "mage_id") or not _field_string_ok(msg, "name"):
+		_send_error(peer_id, "Mago ou nome inválidos.")
+		return
+	var mage_id: String = _valid_mage_id(
+		SafeConvert.as_string(msg.get("mage_id", "gelo"), ""))
 	var stage_index: int = _valid_stage_index(msg.get("stage_index", 0))
 	if mage_id.is_empty() or stage_index < 0:
 		_send_error(peer_id, "Mago ou fase inválidos.")
@@ -353,24 +723,32 @@ func _handle_join_quick(peer_id: int, msg: Dictionary) -> void:
 			best = room
 			best_connected = connected
 	if best.is_empty():
-		_handle_create_room(peer_id, msg)
+		_handle_create_room(peer_id, msg, now)
 		return
-	var player_name: String = _sanitize_name(str(msg.get("name", "")))
+	var player_name: String = _sanitize_name(
+		SafeConvert.as_string(msg.get("name", ""), ""))
 	for slot: int in MAX_PLAYERS:
 		if not bool(best["slots"][slot]["occupied"]):
-			_assign_slot(peer_id, best, slot, false, player_name, mage_id)
+			_assign_slot(peer_id, best, slot, false, player_name, mage_id, now)
 			print("[SERVIDOR] Entrada rápida: Jogador %d (%s) na sala %s." % [
 				slot + 1, best["slots"][slot]["name"], best["code"]])
 			return
 
 
 func _assign_slot(peer_id: int, room: Dictionary, slot: int,
-		reconnected: bool, player_name: String, mage_id: String) -> void:
+		reconnected: bool, player_name: String, mage_id: String,
+		now: int = -1) -> void:
+	if now < 0:
+		now = Time.get_ticks_msec()
 	var final_name: String = player_name
 	if final_name.is_empty():
 		final_name = "Jogador %d" % (slot + 1)
 	_peers[peer_id]["slot"] = slot
 	_peers[peer_id]["room_code"] = str(room["code"])
+	# Entrada legítima (incl. reconexão) zera a trava do peer.
+	_peers[peer_id]["join_failures"] = 0
+	_peers[peer_id]["lockout_until_msec"] = 0
+	room["last_activity_msec"] = now
 	room["slots"][slot] = {"peer_id": peer_id, "occupied": true,
 		"connected": true, "name": final_name, "mage_id": mage_id}
 	_send_to_peer(peer_id, {"type": "welcome", "slot": slot,
@@ -439,29 +817,25 @@ func _destroy_arena(room: Dictionary) -> void:
 	room["arena"] = null
 
 
-func _handle_intent(peer_id: int, msg: Dictionary) -> void:
+func _handle_intent(peer_id: int, msg: Dictionary, now: int) -> void:
 	var entry: Dictionary = _peers[peer_id]
 	var slot: int = int(entry["slot"])
-	var intent_name: String = str(msg.get("intent", ""))
+	var intent_name: String = SafeConvert.as_string(
+		msg.get("intent", ""), "").substr(0, 32)
 	if slot < 0 or not _rooms.has(str(entry.get("room_code", ""))):
 		_reject(peer_id, intent_name, "sem sala")
 		return
-	# Limite simples anti-spam por peer.
-	var now: int = Time.get_ticks_msec()
-	if now - int(entry["intent_window_start"]) >= 1000:
-		entry["intent_window_start"] = now
-		entry["intent_count"] = 0
-	entry["intent_count"] = int(entry["intent_count"]) + 1
-	if int(entry["intent_count"]) > MAX_INTENTS_PER_SECOND:
-		_server_rejected += 1
-		return
+	# Rate-limit já aplicado em _handle_server_message (todas as
+	# mensagens); aqui só validação de tipo/regra da intenção.
 	var room: Dictionary = _rooms[str(entry["room_code"])]
-	var value: float = float(msg.get("value", 0.0))
-	if not is_finite(value):
-		_reject(peer_id, intent_name, "valor inválido")
+	if msg.has("value") and not SafeConvert.is_number_like(msg["value"]):
+		_reject(peer_id, intent_name, "valor inválido (não numérico)")
 		return
+	var value: float = SafeConvert.as_float(msg.get("value", 0.0), 0.0)
 	var is_host: bool = slot == int(room["host_slot"])
 	var in_lobby: bool = str(room["state"]) == "lobby"
+	if in_lobby:
+		room["last_activity_msec"] = now
 	var arena: ForestArena = room.get("arena")
 	match intent_name:
 		"set_mage":
@@ -469,7 +843,8 @@ func _handle_intent(peer_id: int, msg: Dictionary) -> void:
 				_reject(peer_id, intent_name,
 					"mago só muda no lobby da sala")
 				return
-			var mage_id: String = _valid_mage_id(str(msg.get("mage_id", "")))
+			var mage_id: String = _valid_mage_id(
+				SafeConvert.as_string(msg.get("mage_id", ""), ""))
 			if mage_id.is_empty():
 				_reject(peer_id, intent_name, "mago inválido")
 				return
@@ -517,6 +892,7 @@ func _handle_intent(peer_id: int, msg: Dictionary) -> void:
 			_destroy_arena(room)
 			room["state"] = "lobby"
 			room["turn_switch_pending"] = false
+			room["last_activity_msec"] = now
 			print("[SERVIDOR] Sala %s: voltou ao lobby." % room["code"])
 		"move_to", "move_by", "rotate", "drop":
 			if in_lobby or arena == null:
@@ -542,7 +918,8 @@ func _handle_intent(peer_id: int, msg: Dictionary) -> void:
 			# Habilidade é do jogador fora da vez, do próprio mago,
 			# com cooldown individual (GDD §15).
 			var own_mage: String = str(room["slots"][slot]["mage_id"])
-			var mage_id: String = str(msg.get("mage_id", own_mage))
+			var mage_id: String = SafeConvert.as_string(
+				msg.get("mage_id", own_mage), "")
 			if intent_name == "freeze":
 				mage_id = own_mage
 			if mage_id != own_mage:
@@ -564,7 +941,7 @@ func _handle_intent(peer_id: int, msg: Dictionary) -> void:
 				_reject(peer_id, intent_name, "partida não iniciada")
 				return
 			var result: String = arena.press_net_puzzle_rune(
-				str(msg.get("rune", "")), slot)
+				SafeConvert.as_string(msg.get("rune", ""), ""), slot)
 			if result.is_empty():
 				_reject(peer_id, intent_name,
 					"puzzle coletivo não está ativo ou runa inválida")
@@ -602,8 +979,8 @@ func _drop_peer(peer_id: int, reason: String) -> void:
 	var entry: Dictionary = _peers[peer_id]
 	var slot: int = int(entry["slot"])
 	var code: String = str(entry.get("room_code", ""))
-	var peer: WebSocketPeer = entry["peer"]
-	if peer.get_ready_state() == WebSocketPeer.STATE_OPEN:
+	var peer: WebSocketPeer = entry.get("peer")
+	if peer != null and peer.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		peer.close(1000, "adeus")
 	_peers.erase(peer_id)
 	if slot < 0 or not _rooms.has(code):
@@ -689,8 +1066,8 @@ func _send_to_peer(peer_id: int, msg: Dictionary) -> void:
 func _send_text_to_peer(peer_id: int, text: String) -> void:
 	if not _peers.has(peer_id):
 		return
-	var peer: WebSocketPeer = _peers[peer_id]["peer"]
-	if peer.get_ready_state() == WebSocketPeer.STATE_OPEN:
+	var peer: WebSocketPeer = _peers[peer_id].get("peer")
+	if peer != null and peer.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		peer.send_text(text)
 		_server_bytes_out += text.to_utf8_buffer().size()
 		if text.contains("\"snapshot\""):
@@ -698,6 +1075,7 @@ func _send_text_to_peer(peer_id: int, text: String) -> void:
 
 
 func _send_error(peer_id: int, message: String) -> void:
+	_server_rejected += 1
 	print("[SERVIDOR] Erro p/ peer %d: %s" % [peer_id, message])
 	_send_to_peer(peer_id, {"type": "error", "message": message})
 
@@ -721,7 +1099,12 @@ func server_stats() -> Dictionary:
 	return {"snapshots_sent": _server_snapshots_sent, "bytes_out": _server_bytes_out,
 		"bytes_in": _server_bytes_in, "rejected": _server_rejected,
 		"rooms_created": _rooms_created,
-		"rooms_completed": _rooms_completed, "rooms_active": _rooms.size()}
+		"rooms_completed": _rooms_completed, "rooms_active": _rooms.size(),
+		"peers_active": _active_peer_count(),
+		"rate_dropped": _server_rate_dropped,
+		"timeouts": _server_timeouts,
+		"rooms_expired": _server_rooms_expired,
+		"join_lockouts": _server_join_lockouts}
 
 
 # ----------------------------------------------------------------- cliente
@@ -863,21 +1246,23 @@ func _poll_client(delta: float) -> void:
 
 
 func _handle_client_message(packet: PackedByteArray) -> void:
-	var parsed: Variant = JSON.parse_string(packet.get_string_from_utf8())
+	var parsed: Variant = SafeConvert.parse_json(packet.get_string_from_utf8())
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return
 	var msg: Dictionary = parsed
-	match str(msg.get("type", "")):
+	# Servidor também é dado externo p/ o cliente: tipo errado cai no
+	# padrão seguro, nunca SCRIPT ERROR (P1-1).
+	match SafeConvert.as_string(msg.get("type", ""), ""):
 		"welcome":
-			my_slot = int(msg.get("slot", -1))
-			room_code = str(msg.get("code", ""))
-			room_state = str(msg.get("room_state", "lobby"))
-			host_slot = int(msg.get("host_slot", -1))
-			my_name = str(msg.get("name", my_name))
-			my_mage_id = str(msg.get("mage_id", my_mage_id))
+			my_slot = SafeConvert.as_int(msg.get("slot", -1), -1)
+			room_code = SafeConvert.as_string(msg.get("code", ""), "")
+			room_state = SafeConvert.as_string(msg.get("room_state", "lobby"), "lobby")
+			host_slot = SafeConvert.as_int(msg.get("host_slot", -1), -1)
+			my_name = SafeConvert.as_string(msg.get("name", my_name), my_name)
+			my_mage_id = SafeConvert.as_string(msg.get("mage_id", my_mage_id), my_mage_id)
 			_set_status("Sala %s · você é o Jogador %d (%s)%s" % [
 				room_code, my_slot + 1, my_name,
-				" (reconectado)" if bool(msg.get("reconnected", false)) else ""])
+				" (reconectado)" if SafeConvert.as_bool(msg.get("reconnected", false), false) else ""])
 			room_ready.emit()
 		"snapshot":
 			var now: int = Time.get_ticks_msec()
@@ -887,18 +1272,21 @@ func _handle_client_message(packet: PackedByteArray) -> void:
 			_snapshots_received += 1
 			_snapshot_bytes += packet.size()
 			last_snapshot = msg
-			room_state = str(msg.get("room_state", room_state))
-			host_slot = int(msg.get("host_slot", host_slot))
+			room_state = SafeConvert.as_string(msg.get("room_state", room_state), room_state)
+			host_slot = SafeConvert.as_int(msg.get("host_slot", host_slot), host_slot)
 			snapshot_received.emit(msg)
 		"pong":
-			var rtt: float = float(Time.get_ticks_msec() - int(msg.get("t", 0)))
+			var rtt: float = float(Time.get_ticks_msec()
+				- SafeConvert.as_int(msg.get("t", 0), 0))
 			if rtt >= 0.0 and _rtt_samples_ms.size() < 20000:
 				_rtt_samples_ms.append(rtt)
 		"rejected":
 			_rejected_received += 1
-			intent_rejected.emit(str(msg.get("intent", "")), str(msg.get("reason", "")))
+			intent_rejected.emit(SafeConvert.as_string(msg.get("intent", ""), ""),
+				SafeConvert.as_string(msg.get("reason", ""), ""))
 		"error":
-			_fail_client(str(msg.get("message", "Erro do servidor.")))
+			_fail_client(SafeConvert.as_string(
+				msg.get("message", "Erro do servidor."), "Erro do servidor."))
 
 
 func _send_client_text(text: String, immediate: bool = false) -> void:

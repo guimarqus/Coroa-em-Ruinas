@@ -3,7 +3,8 @@ extends Node
 ## arena em modo CLIENT com réplicas) contra um servidor real via
 ## WebSocket. Cenários: short | match | disconnect | hold | probe |
 ## party (1–4 jogadores) | quad (4 magos/fase 3/puzzle/desconexão) |
-## quad_win (vitória + puzzle entre fases + próxima fase) | quick.
+## quad_win (vitória + puzzle entre fases + próxima fase) | quick |
+## adversarial (tipos errados/flood recusados sem derrubar o servidor).
 ## Uso: godot --headless --path game res://tests/net_bot.tscn -- \
 ##   --role=host|guest|p1..p4|probe --scenario=quad \
 ##   --url=ws://127.0.0.1:8911 --code-file=/tmp/codigo.txt \
@@ -145,6 +146,8 @@ func _run() -> void:
 			await _run_quad_win()
 		"lobby_wait":
 			await _run_lobby_wait()
+		"adversarial":
+			await _run_adversarial()
 		_:
 			await _run_short()
 
@@ -644,6 +647,45 @@ func _run_quad_win() -> void:
 
 
 ## Entra no lobby e espera a sala encher (apoio p/ screenshot do lobby).
+## P1-1/P1-2 em rede real: mensagens com tipo errado e flood de ping
+## são recusados/descartados com motivo legível; o servidor continua
+## vivo e a partida legítima acontece depois (sem SCRIPT ERROR — o
+## orquestrador confere o server.log).
+func _run_adversarial() -> void:
+	if not await _enter_lobby():
+		return
+	var rejected_before: int = _rejected.size()
+	NetSession.current.send_raw_for_test({"type": "ping", "t": []})
+	NetSession.current.send_raw_for_test({"type": "intent",
+		"intent": "move_to", "value": []})
+	NetSession.current.send_raw_for_test({"type": "intent",
+		"intent": "move_to", "value": "abc"})
+	NetSession.current.send_raw_for_test({"type": "intent",
+		"intent": "set_mage", "mage_id": [], "value": 0.0})
+	NetSession.current.send_raw_for_test({"type": [], "code": "ABCDE"})
+	NetSession.current.send_raw_for_test({"type": "set_state",
+		"pieces": [{"id": 99}]})
+	var got: bool = await _wait_until(
+		func() -> bool: return _rejected.size() >= rejected_before + 6, 8.0)
+	_check("adversarial: 6 mensagens malformadas recusadas com motivo", got,
+		"recusadas=%d" % (_rejected.size() - rejected_before))
+	# Flood de ping acima do rate-limit: excedente cai, conexão fica.
+	for i: int in 30:
+		NetSession.current.send_raw_for_test({"type": "ping", "t": i})
+	await get_tree().create_timer(1.2).timeout
+	_check("adversarial: flood de ping não derruba a conexão legítima",
+		NetSession.current.is_connected and _failed_message.is_empty(),
+		"erro=%s" % _failed_message)
+	if not await _enter_arena():
+		return
+	NetSession.current.send_intent(ForestArena.Intent.DROP, 0.0)
+	var dropped: bool = await _wait_until(
+		func() -> bool: return _pieces_count() >= 1, 10.0)
+	_check("adversarial: servidor segue autoritativo após o abuso", dropped,
+		"peças=%d" % _pieces_count())
+	_finish(_all_checks_ok())
+
+
 func _run_lobby_wait() -> void:
 	if not await _enter_lobby():
 		return

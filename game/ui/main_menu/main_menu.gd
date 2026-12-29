@@ -226,9 +226,9 @@ func _build_main_screen() -> VBoxContainer:
 
 func _continue_stage_index() -> int:
 	for i: int in StageCatalog.count():
-		if SaveGame.is_unlocked(i) and not bool(
+		if SaveGame.is_unlocked(i) and not SafeConvert.as_bool(
 				SaveGame.stage_record(str(StageCatalog.get_stage(i).id))
-				.get("completed", false)):
+				.get("completed", false), false):
 			return i
 	return SaveGame.unlocked_stage()
 
@@ -405,11 +405,12 @@ func _refresh_map_cards() -> void:
 		var button: Button = entry["button"]
 		var unlocked: bool = SaveGame.is_unlocked(i)
 		var record: Dictionary = SaveGame.stage_record(str(stage.id))
-		var stars: int = int(record.get("stars", 0))
+		var stars: int = clampi(
+			SafeConvert.as_int(record.get("stars", 0), 0), 0, 3)
 		if unlocked:
 			record_label.text = "%s · recorde: %d pts" % [
 				"★".repeat(stars) + "☆".repeat(3 - stars),
-				int(record.get("best_score", 0))]
+				SafeConvert.as_int(record.get("best_score", 0), 0)]
 			button.text = "▶ Jogar"
 			button.disabled = false
 			MedievalUI.style_button(button, MedievalUI.NATURE, 24)
@@ -724,26 +725,30 @@ func _refresh_lobby() -> void:
 	if key == _lobby_refresh_key:
 		return
 	_lobby_refresh_key = key
-	var stage_index: int = int(snap.get("stage_index", _net_stage_index))
+	var stage_index: int = clampi(SafeConvert.as_int(
+		snap.get("stage_index", _net_stage_index), _net_stage_index),
+		0, StageCatalog.count() - 1)
 	_net_stage_index = stage_index
 	var stage: StageDefinition = StageCatalog.get_stage(stage_index)
 	_lobby_title.text = "Sala %s — lobby" % NetSession.current.room_code
 	var lines: Array[String] = []
 	var connected: int = 0
-	for player: Dictionary in snap.get("players", []):
-		if not bool(player.get("occupied", false)):
-			lines.append("J%d · — vaga aberta —" % (int(player.get("slot", 0)) + 1))
+	for player: Dictionary in SafeConvert.as_dict_array(snap.get("players", [])):
+		if not SafeConvert.as_bool(player.get("occupied", false), false):
+			lines.append("J%d · — vaga aberta —" % (
+				SafeConvert.as_int(player.get("slot", 0), 0) + 1))
 			continue
 		var def: MageDefinition = MageCatalog.get_mage(
-			str(player.get("mage_id", "gelo")))
-		var is_connected: bool = bool(player.get("connected", false))
+			SafeConvert.as_string(player.get("mage_id", "gelo"), "gelo"))
+		var is_connected: bool = SafeConvert.as_bool(
+			player.get("connected", false), false)
 		if is_connected:
 			connected += 1
 		lines.append("J%d · %s %s (%s)%s%s%s" % [
-			int(player.get("slot", 0)) + 1, def.ability_icon,
-			str(player.get("name", "")), def.display_name,
-			" · anfitrião" if bool(player.get("host", false)) else "",
-			" · você" if int(player.get("slot", -1)) == NetSession.current.my_slot else "",
+			SafeConvert.as_int(player.get("slot", 0), 0) + 1, def.ability_icon,
+			SafeConvert.as_string(player.get("name", ""), ""), def.display_name,
+			" · anfitrião" if SafeConvert.as_bool(player.get("host", false), false) else "",
+			" · você" if SafeConvert.as_int(player.get("slot", -1), -1) == NetSession.current.my_slot else "",
 			"" if is_connected else " · ● desconectado (slot reservado)"])
 	_lobby_players_label.text = "\n".join(lines)
 	var am_host: bool = NetSession.current.is_host()
@@ -835,7 +840,7 @@ func _on_room_ready() -> void:
 
 
 func _on_net_snapshot(snapshot: Dictionary) -> void:
-	if str(snapshot.get("room_state", "")) == "playing" \
+	if SafeConvert.as_string(snapshot.get("room_state", ""), "") == "playing" \
 			and NetSession.current.my_slot >= 0:
 		_go_to_arena()
 	elif _screens.has("lobby") and (_screens["lobby"] as Control).visible:

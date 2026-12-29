@@ -52,6 +52,33 @@ ADR-0006); este documento descreve o estado atual.
 - **Indicadores**: sala, fase, sua posição (J1–J4), vez, jogadores com
   nome/mago/conectado e RTT (ping a cada 0,5 s). Coordenadas
   autoritativas fixas 1280×720, independente do viewport.
+- **Validação de tipos (P1-1, 2026-12-29)**: todo campo de mensagem
+  recebida (tipo, nome, código, mago, fase, valor/coordenadas, runa,
+  ping) é conferido por tipo antes de converter (`SafeConvert` em
+  `game/common/`); tipo errado recebe `rejected`/`error` legível, sem
+  alterar estado e sem `SCRIPT ERROR` no servidor. O cliente trata o
+  snapshot do mesmo jeito. Strings numéricas legítimas ("5") seguem
+  aceitas onde já eram.
+- **Limites do servidor (P1-2, 2026-12-29)** — constantes em
+  `net_session.gd`, comportamento LAN normal inalterado:
+  - **Teto de 48 conexões simultâneas** por processo (8 salas × 4 = 32
+    + margem); acima disso, erro legível e fechamento limpo.
+  - **Timeouts**: peer que não entra em sala cai em **90 s**; sem
+    nenhuma mensagem válida, **10 min no lobby** e **30 min em
+    partida** (cliente legítimo pinga a cada 0,5 s).
+  - **Rate-limit de todas as mensagens** (janela de 1 s por peer):
+    intenções **90/s**, ping **10/s**, operações de sala/outras
+    **10/s**, total **120/s**. Excedente é descartado (aviso 1× por
+    janela fora das intenções); **200 descartes** acumulados
+    desconectam o peer (flood persistente).
+  - **Sala em lobby expira após 10 min** sem começar e sem atividade
+    (criação/entrada/intenções de lobby renovam o relógio; voltar ao
+    lobby reinicia): quem estava recebe erro, o código e os slots são
+    liberados. Sala em partida não expira por esse relógio.
+  - **Força bruta de código**: **4 erros livres** por peer (digitação),
+    depois espera progressiva de **10 s dobrando até 120 s**; por IP,
+    **30 erros em 10 min** bloqueiam novas tentativas por **60 s**.
+    Entrada legítima/reconexão zera a conta do peer.
 
 ## Como jogar em LAN (resumo; passo a passo no README)
 
@@ -73,7 +100,9 @@ permissão para a Godot/Python na rede privada — autorize só na rede local.
 ## Limitações declaradas
 
 - Sem contas/login/autenticação: o código da sala é a única credencial —
-  adequado a LAN, **não** à internet pública. Sem hospedagem pública/
+  adequado a LAN, **não** à internet pública. Os limites acima (P1-2)
+  fecham abuso básico, mas exposição fora da LAN continua exigindo
+  WSS/autenticação/decisão de hospedagem. Sem hospedagem pública/
   paga, rankings online, Party Mode ou outros biomas (fases futuras).
 - Snapshot JSON completo a 20 Hz (sem delta/compressão): medido
   ~1.980 B/snapshot e ~40,5 KB/s de entrada por cliente na suíte com 4

@@ -46,12 +46,14 @@ static func load_data(force: bool = false) -> Dictionary:
 		return _data
 	var text: String = file.get_as_text()
 	file.close()
-	var parsed: Variant = JSON.parse_string(text)
+	var parsed: Variant = SafeConvert.parse_json(text)
 	if typeof(parsed) != TYPE_DICTIONARY:
 		_preserve_corrupt(path)
 		return _data
 	var raw: Dictionary = parsed
-	if int(raw.get("version", 0)) > VERSION:
+	# version de tipo errado (ex.: []) não é versão futura nem quebra:
+	# cai em 0 e os campos são validados um a um em validate().
+	if SafeConvert.as_int(raw.get("version", 0), 0) > VERSION:
 		# Save de uma versão futura do jogo: não tentar interpretar.
 		_preserve_corrupt(path)
 		return _data
@@ -73,12 +75,14 @@ static func _preserve_corrupt(path: String) -> void:
 ## formato atual. Valores fora de tipo/faixa caem para o padrão.
 static func validate(raw: Dictionary) -> Dictionary:
 	var data: Dictionary = defaults()
-	var mage: String = str(raw.get("selected_mage", "gelo"))
+	var mage: String = SafeConvert.as_string(raw.get("selected_mage", "gelo"), "gelo")
 	if MAGE_IDS.has(mage):
 		data["selected_mage"] = mage
 	data["unlocked_stage"] = clampi(
-		int(raw.get("unlocked_stage", 0)), 0, STAGE_IDS.size() - 1)
-	data["pending_bonus"] = clampi(int(raw.get("pending_bonus", 0)), 0, 5000)
+		SafeConvert.as_int(raw.get("unlocked_stage", 0), 0),
+		0, STAGE_IDS.size() - 1)
+	data["pending_bonus"] = clampi(
+		SafeConvert.as_int(raw.get("pending_bonus", 0), 0), 0, 5000)
 	var stages_raw: Variant = raw.get("stages", {})
 	if typeof(stages_raw) == TYPE_DICTIONARY:
 		var stages: Dictionary = {}
@@ -87,16 +91,19 @@ static func validate(raw: Dictionary) -> Dictionary:
 			if typeof(entry) == TYPE_DICTIONARY:
 				var e: Dictionary = entry
 				stages[stage_id] = {
-					"best_score": clampi(int(e.get("best_score", 0)), 0, MAX_SCORE),
-					"stars": clampi(int(e.get("stars", 0)), 0, 3),
-					"completed": bool(e.get("completed", false)),
+					"best_score": clampi(SafeConvert.as_int(
+						e.get("best_score", 0), 0), 0, MAX_SCORE),
+					"stars": clampi(SafeConvert.as_int(
+						e.get("stars", 0), 0), 0, 3),
+					"completed": SafeConvert.as_bool(
+						e.get("completed", false), false),
 				}
 		data["stages"] = stages
 	var done_raw: Variant = raw.get("between_puzzles_done", [])
 	if typeof(done_raw) == TYPE_ARRAY:
 		var done: Array = []
 		for item: Variant in done_raw:
-			var puzzle_id: String = str(item)
+			var puzzle_id: String = SafeConvert.as_string(item, "")
 			if STAGE_IDS.has(puzzle_id) and not done.has(puzzle_id):
 				done.append(puzzle_id)
 		data["between_puzzles_done"] = done
@@ -118,7 +125,7 @@ static func save_data() -> bool:
 # ------------------------------------------------------------ consultas
 
 static func selected_mage() -> String:
-	return str(load_data().get("selected_mage", "gelo"))
+	return SafeConvert.as_string(load_data().get("selected_mage", "gelo"), "gelo")
 
 
 static func set_selected_mage(mage_id: String) -> void:
@@ -130,7 +137,7 @@ static func set_selected_mage(mage_id: String) -> void:
 
 
 static func unlocked_stage() -> int:
-	return int(load_data().get("unlocked_stage", 0))
+	return SafeConvert.as_int(load_data().get("unlocked_stage", 0), 0)
 
 
 static func is_unlocked(stage_index: int) -> bool:
@@ -138,7 +145,7 @@ static func is_unlocked(stage_index: int) -> bool:
 
 
 static func stage_record(stage_id: String) -> Dictionary:
-	var stages: Dictionary = load_data().get("stages", {})
+	var stages: Dictionary = SafeConvert.as_dict(load_data().get("stages", {}))
 	var entry: Variant = stages.get(stage_id, null)
 	if typeof(entry) == TYPE_DICTIONARY:
 		return entry
@@ -146,7 +153,7 @@ static func stage_record(stage_id: String) -> Dictionary:
 
 
 static func pending_bonus() -> int:
-	return int(load_data().get("pending_bonus", 0))
+	return SafeConvert.as_int(load_data().get("pending_bonus", 0), 0)
 
 
 static func set_pending_bonus(points: int) -> void:
@@ -166,14 +173,15 @@ static func consume_pending_bonus() -> int:
 
 
 static func between_puzzle_done(stage_id: String) -> bool:
-	return (load_data().get("between_puzzles_done", []) as Array).has(stage_id)
+	return SafeConvert.as_array(
+		load_data().get("between_puzzles_done", [])).has(stage_id)
 
 
 static func mark_between_puzzle_done(stage_id: String) -> void:
 	if not STAGE_IDS.has(stage_id):
 		return
 	load_data()
-	var done: Array = _data.get("between_puzzles_done", [])
+	var done: Array = SafeConvert.as_array(_data.get("between_puzzles_done", []))
 	if not done.has(stage_id):
 		done.append(stage_id)
 		_data["between_puzzles_done"] = done
@@ -185,18 +193,19 @@ static func mark_between_puzzle_done(stage_id: String) -> void:
 static func record_stage_result(stage_index: int, stage_id: String,
 		score: int, stars: int, won: bool) -> bool:
 	load_data()
-	var stages: Dictionary = _data.get("stages", {})
+	var stages: Dictionary = SafeConvert.as_dict(_data.get("stages", {}))
 	var previous: Dictionary = stage_record(stage_id)
 	stages[stage_id] = {
-		"best_score": maxi(int(previous.get("best_score", 0)),
+		"best_score": maxi(SafeConvert.as_int(previous.get("best_score", 0), 0),
 			clampi(score, 0, MAX_SCORE)),
-		"stars": maxi(int(previous.get("stars", 0)), clampi(stars, 0, 3)),
-		"completed": bool(previous.get("completed", false)) or won,
+		"stars": maxi(SafeConvert.as_int(previous.get("stars", 0), 0),
+			clampi(stars, 0, 3)),
+		"completed": SafeConvert.as_bool(previous.get("completed", false), false) or won,
 	}
 	_data["stages"] = stages
 	var unlocked_new: bool = false
 	if won and stage_index + 1 < STAGE_IDS.size() \
-			and int(_data.get("unlocked_stage", 0)) < stage_index + 1:
+			and SafeConvert.as_int(_data.get("unlocked_stage", 0), 0) < stage_index + 1:
 		_data["unlocked_stage"] = stage_index + 1
 		unlocked_new = true
 	save_data()

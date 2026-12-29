@@ -89,9 +89,19 @@ registrando o protocolo vigente, sem mudar código.
 
 - Sem contas/login/autenticação: o código da sala é a única credencial —
   adequado a LAN, **não** à internet pública. Exposição fora da LAN
-  exige antes: limites de conexão/timeout/rate-limit completos no
-  servidor, WSS com certificado, autenticação mínima e decisão de
+  exige antes: WSS com certificado, autenticação mínima e decisão de
   hospedagem com custo medido e autorização do proprietário.
+- **Nota 2026-12-29 (correções P1-1/P1-2 da auditoria, sem mudar o
+  protocolo)**: entrada externa validada por tipo antes de converter
+  (`SafeConvert`; tipo errado = recusa legível, nunca `SCRIPT ERROR`)
+  e limites do servidor implementados — teto de 48 conexões, timeout
+  de peer sem sala (90 s) e ocioso (10 min lobby / 30 min partida),
+  rate-limit de todas as mensagens (90 intenções/s, 10 ping/s,
+  10 operações de sala/s, 120/s no total; flood persistente
+  desconecta), expiração de sala em lobby parada (10 min) e trava
+  contra força bruta de código (4 erros livres por peer, espera
+  progressiva até 120 s; 30 erros/10 min por IP bloqueiam 60 s).
+  Valores e comportamento em `docs/MULTIPLAYER.md`.
 - Queda do servidor encerra as partidas (sem persistência de sala).
 - Latência de LAN/localhost não representa internet; partida LAN real
   com pessoas e iPhone XR/Safari continuam pendentes do proprietário

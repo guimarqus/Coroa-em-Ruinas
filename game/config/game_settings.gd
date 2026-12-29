@@ -34,19 +34,24 @@ static func load_settings() -> void:
 	_loaded = true
 	var cfg := ConfigFile.new()
 	if cfg.load(settings_path()) == OK:
-		quality = clampi(int(cfg.get_value("video", "qualidade", Quality.LOW)),
+		# Config é dado externo: tipo errado (ex.: array no .cfg editado
+		# à mão) cai no padrão via SafeConvert, nunca SCRIPT ERROR (P1-1).
+		quality = clampi(SafeConvert.as_int(
+			cfg.get_value("video", "qualidade", Quality.LOW), Quality.LOW),
 			Quality.LOW, Quality.HIGH)
-		show_fps = bool(cfg.get_value("video", "mostrar_fps", false))
-		reduce_effects = bool(cfg.get_value(
-			"acessibilidade", "reduzir_efeitos", false))
-		muted = bool(cfg.get_value("audio", "mudo", false))
-		music_volume = clampf(float(cfg.get_value(
-			"audio", "volume_musica", 0.8)), 0.0, 1.0)
-		sfx_volume = clampf(float(cfg.get_value(
-			"audio", "volume_efeitos", 0.9)), 0.0, 1.0)
-		ui_volume = clampf(float(cfg.get_value(
-			"audio", "volume_ui", 0.7)), 0.0, 1.0)
-		player_name = str(cfg.get_value("jogador", "nome", "")).substr(0, 16)
+		show_fps = SafeConvert.as_bool(
+			cfg.get_value("video", "mostrar_fps", false), false)
+		reduce_effects = SafeConvert.as_bool(cfg.get_value(
+			"acessibilidade", "reduzir_efeitos", false), false)
+		muted = SafeConvert.as_bool(cfg.get_value("audio", "mudo", false), false)
+		music_volume = clampf(SafeConvert.as_float(cfg.get_value(
+			"audio", "volume_musica", 0.8), 0.8), 0.0, 1.0)
+		sfx_volume = clampf(SafeConvert.as_float(cfg.get_value(
+			"audio", "volume_efeitos", 0.9), 0.9), 0.0, 1.0)
+		ui_volume = clampf(SafeConvert.as_float(cfg.get_value(
+			"audio", "volume_ui", 0.7), 0.7), 0.0, 1.0)
+		player_name = SafeConvert.as_string(
+			cfg.get_value("jogador", "nome", ""), "").substr(0, 16)
 
 
 static func save_settings() -> void:

@@ -257,28 +257,33 @@ func _refresh_net_puzzle_panel() -> void:
 	_net_puzzle_panel.visible = show
 	if not show:
 		return
-	_net_puzzle_title.text = "✦ " + str(puzzle.get("title", "Runas Coletivas"))
+	_net_puzzle_title.text = "✦ " + SafeConvert.as_string(
+		puzzle.get("title", "Runas Coletivas"), "Runas Coletivas")
 	var lines: Array[String] = []
-	if str(puzzle.get("kind", "")) == "memoria":
+	if SafeConvert.as_string(puzzle.get("kind", ""), "") == "memoria":
 		var parts: Array[String] = []
-		var sequence: Array = puzzle.get("sequence", [])
-		for i: int in sequence.size():
-			var rune_id: String = str(sequence[i])
-			parts.append(("[%s]" if i < int(puzzle.get("progress", 0))
+		var sequence: Array = SafeConvert.as_array(puzzle.get("sequence", []))
+		var progress: int = SafeConvert.as_int(puzzle.get("progress", 0), 0)
+		for i: int in mini(sequence.size(), 64):
+			var rune_id: String = SafeConvert.as_string(sequence[i], "")
+			parts.append(("[%s]" if i < progress
 				else "%s") % RuneCatalog.label(rune_id))
 		lines.append("Sequência coletiva: " + " → ".join(parts))
-		if float(puzzle.get("deadline", -1.0)) > 0.0:
+		var deadline: float = SafeConvert.as_float(
+			puzzle.get("deadline", -1.0), -1.0)
+		if deadline > 0.0:
 			lines.append("Tempo restante: %d s · a construção não para!" \
-				% int(ceilf(float(puzzle["deadline"]))))
+				% int(ceilf(deadline)))
 	else:
-		lines.append(str(puzzle.get("clue", "")))
+		lines.append(SafeConvert.as_string(puzzle.get("clue", ""), ""))
 		var slots: Array[String] = []
-		for i: int in int(puzzle.get("length", 0)):
-			slots.append("✦" if i < int(puzzle.get("progress", 0)) else "?")
+		var progress: int = SafeConvert.as_int(puzzle.get("progress", 0), 0)
+		for i: int in clampi(SafeConvert.as_int(puzzle.get("length", 0), 0), 0, 64):
+			slots.append("✦" if i < progress else "?")
 		lines.append("Progresso coletivo: " + "   ".join(slots))
-	if bool(puzzle.get("done", false)):
+	if SafeConvert.as_bool(puzzle.get("done", false), false):
 		lines.append("✔ Resolvido! Recompensa compartilhada aplicada.")
-	elif bool(puzzle.get("expired", false)):
+	elif SafeConvert.as_bool(puzzle.get("expired", false), false):
 		lines.append("O momento das runas passou.")
 	else:
 		lines.append("Qualquer jogador toca na próxima runa. Errar zera o progresso de todos.")
@@ -333,47 +338,60 @@ func _build_result_panel() -> void:
 
 
 func update_state(state: Dictionary) -> void:
-	_set_label(_next_label, "next", "Atual: %s" % str(state.get("next_piece", "—")))
-	_set_label(_following_label, "following", "A seguir: %s" % str(
-		state.get("following_piece", "—")))
+	# No cliente, parte do estado vem do snapshot (dado externo):
+	# SafeConvert em toda leitura (P1-1).
+	_set_label(_next_label, "next", "Atual: %s" % SafeConvert.as_string(
+		state.get("next_piece", "—"), "—"))
+	_set_label(_following_label, "following", "A seguir: %s" % SafeConvert.as_string(
+		state.get("following_piece", "—"), "—"))
 	_set_label(_pieces_label, "pieces", "%d restantes  ·  %d/%d perdidas" % [
-		int(state.get("pieces_left", 0)), int(state.get("lost", 0)), int(state.get("lost_limit", 4))])
-	_set_label(_objective_label, "objective", str(state.get("objective", "")))
-	_set_label(_stability_label, "stability_text", str(state.get("stability_text", "")))
-	var stability: float = snappedf(float(state.get("stability_ratio", 0.0)), 0.02)
+		SafeConvert.as_int(state.get("pieces_left", 0), 0),
+		SafeConvert.as_int(state.get("lost", 0), 0),
+		SafeConvert.as_int(state.get("lost_limit", 4), 4)])
+	_set_label(_objective_label, "objective",
+		SafeConvert.as_string(state.get("objective", ""), ""))
+	_set_label(_stability_label, "stability_text",
+		SafeConvert.as_string(state.get("stability_text", ""), ""))
+	var stability: float = snappedf(
+		SafeConvert.as_float(state.get("stability_ratio", 0.0), 0.0), 0.02)
 	if _cache.get("stability", -1.0) != stability:
 		_cache["stability"] = stability
 		_stability_bar.value = stability
-	var message: String = str(state.get("message", ""))
+	var message: String = SafeConvert.as_string(state.get("message", ""), "")
 	if _cache.get("message", null) != message:
 		_cache["message"] = message
 		_message_label.text = message
 		_message_panel.visible = not message.is_empty()
 	# Habilidade genérica do mago (compat: freeze_* da Fase 2).
-	var cooldown: float = float(state.get(
-		"ability_cooldown", state.get("freeze_cooldown", 0.0)))
-	var icon: String = str(state.get("ability_icon", "❄"))
-	var ability_name: String = str(state.get("ability_name", "Congelar"))
+	var cooldown: float = SafeConvert.as_float(state.get(
+		"ability_cooldown", state.get("freeze_cooldown", 0.0)), 0.0)
+	var icon: String = SafeConvert.as_string(state.get("ability_icon", "❄"), "❄")
+	var ability_name: String = SafeConvert.as_string(
+		state.get("ability_name", "Congelar"), "Congelar")
 	var ability_text: String = "%s %.0f s" % [icon, ceilf(cooldown)] \
 		if cooldown > 0.0 else "%s %s" % [icon, ability_name]
-	var ability_disabled: bool = cooldown > 0.0 or not bool(
-		state.get("can_ability", state.get("can_freeze", false)))
+	var ability_disabled: bool = cooldown > 0.0 or not SafeConvert.as_bool(
+		state.get("can_ability", state.get("can_freeze", false)), false)
 	if _cache.get("ability_text", "") != ability_text:
 		_cache["ability_text"] = ability_text
 		_ability_button.text = ability_text
 	if _cache.get("ability_disabled", null) != ability_disabled:
 		_cache["ability_disabled"] = ability_disabled
 		_ability_button.disabled = ability_disabled
-	var ability_color: Color = state.get("ability_color", MedievalUI.ICE)
+	var raw_color: Variant = state.get("ability_color", MedievalUI.ICE)
+	var ability_color: Color = raw_color if typeof(raw_color) == TYPE_COLOR \
+		else MedievalUI.ICE
 	if _cache.get("ability_color", null) != ability_color:
 		_cache["ability_color"] = ability_color
 		MedievalUI.style_button(_ability_button, ability_color, 20)
 	# Puzzle durante a fase.
-	var show_puzzle: bool = bool(state.get("show_puzzle", false))
-	var puzzle_available: bool = bool(state.get("puzzle_available", false))
-	var puzzle_done: bool = bool(state.get("puzzle_done", false))
-	var net_puzzle: Dictionary = state.get("net_puzzle", {})
-	var is_net: bool = not str(state.get("net_status", "")).is_empty()
+	var show_puzzle: bool = SafeConvert.as_bool(state.get("show_puzzle", false), false)
+	var puzzle_available: bool = SafeConvert.as_bool(
+		state.get("puzzle_available", false), false)
+	var puzzle_done: bool = SafeConvert.as_bool(state.get("puzzle_done", false), false)
+	var net_puzzle: Dictionary = SafeConvert.as_dict(state.get("net_puzzle", {}))
+	var is_net: bool = not SafeConvert.as_string(
+		state.get("net_status", ""), "").is_empty()
 	var puzzle_key: String = "%s/%s/%s/%s" % [show_puzzle, puzzle_available,
 		puzzle_done, is_net]
 	if _cache.get("puzzle_key", "") != puzzle_key:
@@ -388,12 +406,12 @@ func update_state(state: Dictionary) -> void:
 			_cache["net_puzzle_json"] = puzzle_json
 			_net_puzzle_state = net_puzzle
 			_refresh_net_puzzle_panel()
-	var can_control: bool = bool(state.get("can_control", true))
+	var can_control: bool = SafeConvert.as_bool(state.get("can_control", true), true)
 	if _cache.get("can_control", null) != can_control:
 		_cache["can_control"] = can_control
 		for button: Button in _control_buttons:
 			button.disabled = not can_control
-	var net_status: String = str(state.get("net_status", ""))
+	var net_status: String = SafeConvert.as_string(state.get("net_status", ""), "")
 	if _cache.get("net_status", null) != net_status:
 		_cache["net_status"] = net_status
 		_net_label.text = net_status
@@ -412,16 +430,16 @@ func _update_result(result: Variant) -> void:
 	if not has_result:
 		return
 	var data: Dictionary = result
-	_result_title.text = str(data.get("title", ""))
-	_result_body.text = str(data.get("body", ""))
+	_result_title.text = SafeConvert.as_string(data.get("title", ""), "")
+	_result_body.text = SafeConvert.as_string(data.get("body", ""), "")
 	(_result_buttons["between_puzzle"] as Button).visible = \
-		bool(data.get("show_between_puzzle", false))
+		SafeConvert.as_bool(data.get("show_between_puzzle", false), false)
 	(_result_buttons["next"] as Button).visible = \
-		bool(data.get("show_next", false))
+		SafeConvert.as_bool(data.get("show_next", false), false)
 	(_result_buttons["map"] as Button).visible = \
-		bool(data.get("show_map", true))
-	(_result_buttons["map"] as Button).text = str(data.get(
-		"map_label", "Mapa da floresta"))
+		SafeConvert.as_bool(data.get("show_map", true), true)
+	(_result_buttons["map"] as Button).text = SafeConvert.as_string(data.get(
+		"map_label", "Mapa da floresta"), "Mapa da floresta")
 
 
 func _set_label(label: Label, key: String, text: String) -> void:
