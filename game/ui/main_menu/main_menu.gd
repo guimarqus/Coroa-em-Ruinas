@@ -6,7 +6,7 @@ extends Control
 ## entrada rápida e lobby da sala. Mesma linguagem v4 do HUD.
 ## Com `-- --server --port=8910` este menu vira o servidor headless.
 
-const GAME_VERSION: String = "0.5.1-revisao-visual"
+const GAME_VERSION: String = "0.5.2-pos-auditoria"
 const TARGET_GODOT_VERSION: String = "4.7.2-stable"
 const ARENA_SCENE: String = "res://stages/forest_arena/forest_arena.tscn"
 

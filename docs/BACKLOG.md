@@ -59,3 +59,15 @@ Somando as faixas: Fase 1 ≈ 43–92 h de agente + testes do usuário e playtes
 | 32 | Etapa B (3.5 solo): áudio sintetizado original, canais/volumes/mudo, configurações completas, créditos | 29 | A | Sons carregam/tocam; configurações persistem | ✔ feito; áudio no aparelho pendente do usuário |
 | 33 | Etapa C: multiplayer até 4 nas fases do MVP (magos por jogador, habilidades e puzzles sincronizados), medições com 4, pacotes finais e relatório da Fase 3 | 29–32 | A | Sessões 1–4 jogadores; gate da Fase 3 com o usuário | ✔ feito: suíte fase3 7/7 sessões (1–4 jogadores, duas salas, entrada rápida, quad com puzzle/habilidades/reconexão, vitória coletiva + puzzle entre fases), regressão fase2 13/13, solo 65/65; relatório `RELATORIO_FASE_3.md`; gate da Fase 4 aguarda usuário |
 | 34 | Playtests reais: loop no iPhone XR, LAN com até 4 pessoas, 5 pessoas, balanceamento dos magos | 29, 33 | A+U | Relatos registrados com aparelho/iOS/FPS | Pendente do usuário |
+
+## Pós-auditoria 2026-12-29 — correções P1 (sem conteúdo novo; gate da Fase 4 fechado)
+
+| # | Tarefa | Depende de | Resp. | Critério de conclusão | Estado |
+|---|---|---|---|---|---|
+| 35 | Consolidar AGENTS.md único, aposentar handoff, ADR-0008 do protocolo Fase 3 | 33 | A | Um contrato vivo na raiz; histórico preservado | ✔ feito (`afe6421`); fecha P2-2/P3-8 e parte do P2-3 |
+| 36 | P1-1 validação de tipos de entrada externa + P1-2 limites do servidor | 35 | A | Adversariais sem `SCRIPT ERROR`; teto/timeout/rate-limit/anti-força-bruta testados | ✔ feito (`11cd0d4`): harness 94/94, sessão adversarial verde |
+| 37 | P1-4 suíte de rede determinística (divergência assentada ≤0,5 px) | 36 | A | fase3 repetível 8/8; fase2 sem regressão | ✔ feito (`3692fc9`): 8/8 ×3, fase2 13/13, solo 95/95 |
+| 38 | P1-3 decompor a arena (simulação/efeitos/vistas/HUD presenter) | 37 | A | `ForestArena` reduzida sem mudar regras; harness+rede verdes | ✔ feito (`d90d231`..`7d2836c`): 1.863→886 linhas |
+| 39 | Etapa E: validação final, fechamento documental, versão 0.5.2 e push | 38 | A | Números reais registrados na auditoria; `origin/main` = HEAD | ✔ feito em 2026-12-29 (ver seção de fechamento da auditoria) |
+| 40 | Pendências P2/P3 restantes (P2-1, P2-3 resto, P2-4 a P2-9, P3-1 a P3-7) | gate Fase 4 | A | Cada item fechado ou aceito com plano | Aberto — durante a Fase 4 ou ao tocar os arquivos; lista na auditoria |
+| 41 | Gate da Fase 4: iPhone XR real, LAN com pessoas, playtest 5 pessoas, desktop de referência, D5/D9/D10 | 34, 39 | U (+A) | Relatos com aparelho/iOS/FPS + aprovação explícita | Pendente do usuário — Fase 4 não inicia sem isso |

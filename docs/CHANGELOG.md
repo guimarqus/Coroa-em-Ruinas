@@ -1,5 +1,10 @@
 # Changelog
 
+## Correções pós-auditoria (P1-1 a P1-4) — 2026-12-29
+- Versão `0.5.2-pos-auditoria` (bump de patch sobre `0.5.1-revisao-visual`), sem conteúdo novo e sem iniciar a Fase 4. Fecha os 4 achados P1 da auditoria de código de 2026-12-29 (`docs/AUDITORIA_CODIGO_2026-12-29.md`, seção de fechamento): validação de tipos de entrada externa (`SafeConvert`, nunca `SCRIPT ERROR` por tipo errado), limites do servidor (teto de conexões, timeouts, rate-limit de todas as mensagens, anti-força-bruta de código), suíte de rede determinística (divergência medida após assentamento, ≤0,5 px) e decomposição da arena (`ForestArena` 1.863→886 linhas: simulação/efeitos/vistas/HUD presenter separados, regras inalteradas).
+- Consolidação: um único `AGENTS.md` na raiz; handoff do Codex aposentado em `docs/historico/`; ADR-0008 registra o protocolo multiplayer da Fase 3 (ADR-0006 sucedido).
+- Validação final (ambiente do agente, headless/Xvfb — não é aparelho/navegador real): import 2ª passada 0 ERROR, `--check-only` 40/40, harness solo 95/95, suíte de rede fase3 8/8 com 0 `SCRIPT ERROR` no servidor e divergência assentada máx. 0,100 px, draw calls 79/111 sem regressão, export Web + HTTP local 200 (`index.pck` 1.816.284 B). Pendências P2/P3 listadas na auditoria; gate da Fase 4 continua aguardando o proprietário (iPhone XR, LAN com pessoas, playtest 5 pessoas, D5/D9/D10).
+
 ## Revisão visual da experiência de Fase 1 — 2026-12-29
 - Versão `0.5.1-revisao-visual` sobre o MVP existente: HUD de arena índigo/dourado, peça ativa distinta da próxima, progresso de estabilidade em segundos, alvos de toque maiores, foco visível e glifos de menu corrigidos.
 - Mundo solo fixo 1280×720 com letterbox no resize (ADR-0007), sem alteração de regras/física. Fonte Noto com símbolos para evitar glifos ausentes no Web; exportação jogada no Chromium local com capturas reais. Regressão solo 70/70; detalhes em `RELATORIO_REVISAO_VISUAL_FASE_1.md`. Validação no iPhone XR e playtest externos pendentes.

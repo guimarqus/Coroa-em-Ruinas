@@ -30,7 +30,10 @@ está aposentado em `docs/historico/AGENTS-handoff-codex-2026-12-29.md` e
   com cooldown/contrapartida, pontuação/estrelas, save JSON versionado,
   áudio sintetizado, configurações) + revisão visual `0.5.1-revisao-visual`
   (`f3bf6c3`: HUD por regiões, fontes Noto licenciadas, mundo lógico fixo
-  — ADR-0007). Relatórios: `docs/RELATORIO_FASE_3.md`,
+  — ADR-0007) + correções pós-auditoria **`0.5.2-pos-auditoria`**
+  (2026-12-29: P1-1 a P1-4 fechados — validação de tipos, limites do
+  servidor, suíte de rede determinística, arena decomposta; P2/P3
+  abertos listados na auditoria). Relatórios: `docs/RELATORIO_FASE_3.md`,
   `docs/RELATORIO_REVISAO_VISUAL_FASE_1.md`; auditoria de código e achados
   abertos: `docs/AUDITORIA_CODIGO_2026-12-29.md`.
 - **Multiplayer até 4 jogadores**, servidor autoritativo headless

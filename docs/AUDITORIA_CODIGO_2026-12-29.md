@@ -480,3 +480,116 @@ abertos e inalterados por estes commits.
    consolidação, conforme preferência do proprietário.
 4. Não consolidar sem aprovação: esta auditoria só propõe; nenhum dos
    dois arquivos foi alterado neste adendo.
+
+---
+
+## Fechamento 2026-12-29 (noite) — P1 corrigidos, validação final e push
+
+As correções abaixo foram executadas em etapas (A–E) após aprovação do
+proprietário, sem conteúdo novo e sem iniciar a Fase 4 (gate continua
+aguardando o proprietário). Versão resultante: **`0.5.2-pos-auditoria`**
+(bump de patch sobre `0.5.1-revisao-visual`; registros históricos das
+seções acima e dos relatórios antigos não foram alterados).
+
+### Consolidação dos AGENTS (resolve P3-8; proposta do adendo aprovada)
+
+- Commit `afe6421`: um único `AGENTS.md` na raiz como contrato vivo
+  (regra de conflito, HUD/glifos, resize/mundo lógico ADR-0007, rotina
+  de baseline, classificação P0–P3, formato de evidências, estado real
+  Fase 3/gate Fase 4); handoff aposentado em
+  `docs/historico/AGENTS-handoff-codex-2026-12-29.md` (não é instrução
+  vigente). No mesmo commit: **ADR-0008** registra o protocolo
+  multiplayer da Fase 3 (até 8 salas, lobby, entrada rápida, puzzle
+  coletivo) e o ADR-0006 foi marcado como sucedido — fecha o **P2-2**.
+  Cabeçalhos de estado de `GDD.md` e `PERFORMANCE.md` atualizados —
+  fecha a maior parte do **P2-3** (resta conferir `DECISOES_D1_D12.md`).
+
+### P1-1 — Validação de tipos de entrada externa ✔ corrigido (`11cd0d4`)
+
+`SafeConvert` em `game/common/` valida `typeof` antes de converter;
+save, configurações, mensagens de cliente no servidor e snapshot no
+cliente caem no padrão seguro ou recebem recusa legível, nunca
+`SCRIPT ERROR`. Strings numéricas legítimas seguem aceitas; JSON
+externo via parse silencioso. Evidência: harness solo 70→94 casos com
+adversariais de save/config/rede/cliente/snapshot; sessão
+`adversarial` na suíte fase3 com 0 `SCRIPT ERROR` no `server.log`
+(o orquestrador conta e reprova).
+
+### P1-2 — Limites do servidor ✔ corrigido (`11cd0d4`)
+
+Teto de 48 conexões com recusa legível (fechamento gracioso com
+flush), timeout sem sala 90 s / ocioso 10 min no lobby / 30 min em
+partida, rate-limit de todas as mensagens (90 intenções/s, 10 ping/s,
+10 ops de sala/s, 120/s total; 200 descartes desconectam), expiração
+de sala em lobby parada (10 min) e trava anti-força-bruta de código
+(4 erros livres por peer, espera progressiva até 120 s; 30 erros/10
+min por IP bloqueiam 60 s). Valores em `docs/MULTIPLAYER.md` e nota
+no ADR-0008. Evidência: casos de limites com relógio injetável e teto
+com WebSocket real no harness; sessão adversarial verde.
+
+### P1-4 — Suíte de rede determinística ✔ corrigido (`3692fc9`)
+
+Diagnóstico: `quad-vitoria` soltava sobre torre balançando e continuava
+soltando acima da runa; a divergência de 1,50–2,90 px media réplicas
+interpolando em instantes diferentes. Correção: soltura só com
+estrutura assentada (linear+angular sustentados) e fantasma confirmado
+no snapshot, construção estável por desenho (para ao alcançar a runa),
+barreiras de término e esperas por estado observável; critério de
+divergência **após assentamento confirmado** (≤0,5 px/0,5°) reprova a
+sessão, lag de interpolação em movimento é só reportado. Limpeza de
+peça ejetada pós-partida + caso no harness. Evidência na etapa:
+fase3 **8/8 em três execuções completas consecutivas** (divergência
+assentada 0,000 px, 0 `SCRIPT ERROR`), regressão fase2 **13/13**,
+harness solo 95/95.
+
+### P1-3 — Decomposição da arena ✔ corrigido (`d90d231`..`7d2836c`)
+
+`ForestArena` de **1.863 → 886 linhas**, extraindo sem mudar regras:
+`ArenaSimulation` (estado+intenções+regras, `d90d231`), `ArenaEffects`
+(`1ad256c`), vistas do cliente/fantasma e snapshot na simulação
+(`25b5002`), `ArenaHudPresenter` (`89c933c`); correção de regressão do
+presenter sem setup no servidor (`a75f7eb` — snapshot quebrava com
+`SCRIPT ERROR` a cada broadcast; setup agora incondicional).
+Arquitetura registrada em `docs/ARCHITECTURE.md` (`f2bca74`) e
+evidência visual em `docs/art/etapa-d-arena.png` (`7d2836c`, Xvfb).
+Harness solo 95/95 ao fim da etapa e suíte de rede revalidada.
+
+### Validação final (Etapa E, 2026-12-29 — números desta execução)
+
+Ambiente: Linux do agente, Godot 4.7.2-stable headless/Xvfb
+(llvmpipe). **Não é** navegador real, iPhone XR nem playtest.
+
+| Verificação | Resultado |
+|---|---|
+| Import headless, 2 passadas (log inteiro lido) | exit 0 nas duas; 2ª passada com **0 ERROR** |
+| `--check-only` em todos os scripts `.gd` de `game/` (excl. `.godot`) | **40/40** sem erro/warning |
+| Harness solo completo | **95/95 PASS**, 0 `SCRIPT ERROR` (persiste o vazamento de encerramento do P3-5: 8 objetos/4 recursos) |
+| Suíte de rede fase3 (1 execução nesta etapa; 3× na etapa C + 1× na D) | **8/8 sessões** em 192,7 s, **0 `SCRIPT ERROR` no servidor**, divergência assentada máx. **0,100 px** (tolerância 0,5), todas as sessões assentadas; snapshot médio 2.013 B a ~20,2 Hz; servidor CPU média 3,38% de 1 núcleo, RSS ~136,4 MB |
+| Sonda de performance (Xvfb, qualidade Baixa) | draw calls **79,0** arena vazia / **111,0** estresse (10 peças assentadas + fantasma) — sem regressão vs. auditoria (80/113) e revisão (estresse até 137); frame médio Xvfb 29,0/37,3 ms é do ambiente, **não é FPS de aparelho** |
+| Export Web release p/ `builds/web/` (fora do Git) + HTTP local | export exit 0; `curl` 200 em HTML/JS/WASM/PCK (WASM `application/wasm`); `index.pck` **1.816.284 B** (baseline pós-fontes 1.783.260 B, +1,9% pelos scripts novos — P2-8 segue aberto), `index.wasm` 39.514.754 B (inalterado). **Não é teste de navegador** |
+| Screenshot de gameplay final (Xvfb) | `docs/art/etapa-e-gameplay.png` (1280×720), conferida visualmente: HUD por regiões, torre, fantasma congelado, mago do Gelo, linha da runa legíveis; banner de runas com texto cortado na captura (observação visual menor, sem impacto de regra) |
+
+Regressão fase2 13/13 não repetida nesta etapa (provada na etapa C;
+nada falhou que a exigisse).
+
+### O que restou aberto (P2/P3 — para a Fase 4 ou quando os arquivos forem tocados)
+
+- **P2-1** `net_session.gd`/`main_menu.gd` grandes (separar por responsabilidade ao tocar).
+- **P2-3** (resto) cabeçalho de `DECISOES_D1_D12.md` ainda pede aprovação do gate da Fase 0.
+- **P2-4** escrita do save não atômica + leitura sem limite de tamanho.
+- **P2-5** protocolo interno em `Dictionary` sem tipo (migrar snapshot/estado p/ classes tipadas).
+- **P2-6** (parcial) testes adversariais entraram com P1-1/P1-2; faltam teste de export Web além de HTTP/curl e regressão de performance com limiar.
+- **P2-7** localização só pasta vazia (0 chamadas `tr()`).
+- **P2-8** fontes Noto: subsetting para recuperar tamanho do `.pck`/draw calls.
+- **P2-9** portrait sem aviso de orientação; safe area só implícita via letterbox (decidir com a validação no XR).
+- **P3-1** pastas placeholder/`.gitkeep` residuais. **P3-2** esqueleto morto da Fase 0 na cena do menu. **P3-3** versão duplicada (`project.godot` × `GAME_VERSION`, hoje sincronizadas em 0.5.2). **P3-4** duplicações menores e hooks de teste em produção. **P3-5** vazamento no encerramento do harness (confirmado nesta etapa). **P3-6** `print()` do servidor sem nível de log. **P3-7** 1º import em checkout limpo polui o log com ERRORs do tema/fontes (mitigado: AGENTS manda importar 2×).
+
+Fechados além dos P1: P2-2 (ADR-0008), P2-3 parcial (GDD/PERFORMANCE),
+P3-8 (AGENTS único).
+
+### Gate da Fase 4 — continua com o proprietário
+
+Nada de conteúdo novo foi iniciado. Pendências do gate: FPS/estética/
+toque/áudio no iPhone XR real (com versão exata de iOS/Safari),
+partida LAN com pessoas (até 4, incluindo reconexão), playtest com 5
+pessoas, navegador desktop de referência e confirmação de D5/D9/D10.
