@@ -427,6 +427,20 @@ func _test_lose_by_lost_pieces() -> void:
 	_check("derrota: peças perdidas no limite encerram a partida",
 		int(_arena.debug_state()["phase"]) == ForestArena.Phase.LOST,
 		"perdidas=%d" % _arena._lost_count)
+	# P1-4: peça ejetada para fora da arena DEPOIS do fim da partida
+	# também é removida (não fica caindo para sempre no snapshot).
+	_arena.restart_match()
+	_arena.force_spawn_next()
+	_arena.apply_intent(ForestArena.Intent.MOVE_TO, center)
+	var ejected: Piece = _arena.drop_ghost()
+	await _wait_physics(30)
+	_arena._phase = ForestArena.Phase.LOST
+	ejected.global_position = Vector2(center + 1000.0, 900.0)
+	ejected.linear_velocity = Vector2.ZERO
+	await _wait_physics(10)
+	_check("limpeza pós-partida: peça fora da arena é removida",
+		_arena._pieces.is_empty(),
+		"peças=%d" % _arena._pieces.size())
 	_arena.stage.lost_piece_limit = StageCatalog.get_stage(0).lost_piece_limit
 	_arena.stage.goal_height = StageCatalog.get_stage(0).goal_height
 

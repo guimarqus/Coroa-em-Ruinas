@@ -1266,12 +1266,16 @@ func _apply_wind(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if mode == Mode.CLIENT or _phase != Phase.PLAYING:
+	if mode == Mode.CLIENT:
 		return
-	_apply_wind(delta)
+	# Limpeza de peças fora da arena roda também após o fim da partida
+	# (P1-4): uma peça ejetada (explosão + raízes) cruzava o limite no
+	# mesmo quadro em que outra peça encerrava a partida e ficava
+	# caindo para sempre no snapshot (y=259775, vel=6527 px/s).
 	_check_lost_pieces()
 	if _phase != Phase.PLAYING:
 		return
+	_apply_wind(delta)
 	var ratio: float = height_ratio()
 	_max_height_ratio = maxf(_max_height_ratio, ratio)
 	if mode == Mode.SOLO and not _puzzle_notified and not _puzzle_done \
@@ -1327,7 +1331,8 @@ func _check_lost_pieces() -> void:
 			piece.is_lost = true
 			_lost_count += 1
 			_remove_piece(piece)
-			if _lost_count >= stage.lost_piece_limit:
+			if _phase == Phase.PLAYING \
+					and _lost_count >= stage.lost_piece_limit:
 				_finish(false, "%d peças caíram da arena!" % stage.lost_piece_limit)
 				return
 

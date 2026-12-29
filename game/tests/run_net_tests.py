@@ -20,6 +20,19 @@ Suíte "fase3" (Etapa C, até 4 jogadores):
   - adversarial: tipos errados/flood recusados sem SCRIPT ERROR no
     servidor (P1-1/P1-2); o resumo conta SCRIPT ERRORs do server.log
 
+Critério de divergência (P1-4): a aprovação usa a divergência entre
+réplicas APÓS o assentamento confirmado por todos os bots da sala
+(velocidade/angular baixas + réplicas convergidas, sustentado — ver
+_wait_settled no net_bot), com tolerância de 0,5 px / 0,5°. Réplicas
+são interpolação visual de snapshots a ~20 Hz: durante a queda elas
+atrasam dezenas de px em relação ao servidor e entre si (clientes
+recebem snapshots em instantes diferentes, um deles com +150 ms), o
+que é atraso de apresentação, não dessincronização — o estado
+autoritativo é um só. Esse atraso máximo em movimento é reportado
+(max_replica_lag_px), nunca usado como critério. Se algum bot não
+confirmar assentamento, a sessão reprova: medir "divergência" com
+peça em movimento foi o que produziu 1,50–2,90 px espúrios.
+
 Amostra CPU/memória do servidor via /proc a cada 0,5 s no Linux. Em
 Windows, executa a suíte sem métricas de processo. Escreve resumo JSON
 (--out) e logs por sessão (--workdir).
@@ -109,8 +122,19 @@ def bot_args(godot, url, workdir, label, spec):
     return args, out_json
 
 
+SETTLED_TOLERANCE_PX = 0.5
+SETTLED_TOLERANCE_DEG = 0.5
+
+
 def divergence(bots):
-    """Divergência máxima entre réplicas de clientes da MESMA sala."""
+    """Divergência entre réplicas de clientes da MESMA sala.
+
+    max_replica_divergence_* é a divergência assentada (critério de
+    aprovação, ver docstring do módulo); max_replica_lag_px é o maior
+    atraso réplica×snapshot durante o movimento (só reportado).
+    settled_ok exige todos os bots assentados e divergência dentro da
+    tolerância — sem assentamento confirmado, não há medição válida.
+    """
     by_code = {}
     for bot in bots:
         by_code.setdefault(bot.get("code", ""), []).append(bot)
@@ -124,33 +148,79 @@ def divergence(bots):
                 p["max_replica_divergence_deg"] for p in parts),
             "max_replica_vs_snapshot_px": max(
                 p["max_replica_vs_snapshot_px"] for p in parts),
+            "max_replica_lag_px": max(
+                p["max_replica_lag_px"] for p in parts),
+            "all_settled": all(p["all_settled"] for p in parts),
+            "settled_ok": all(p["settled_ok"] for p in parts),
+            "final_divergence_px": max(
+                p["final_divergence_px"] for p in parts),
+            "capture_divergence_px": max(
+                (p["capture_divergence_px"] or 0.0) for p in parts),
             "rooms": len(by_code),
         }
-    max_pos = 0.0
-    max_rot = 0.0
-    common = None
-    for bot in bots:
-        ids = set(bot.get("replicas", {}))
-        common = ids if common is None else (common & ids)
-    common = common or set()
-    for pid in common:
-        positions = [b["replicas"][pid] for b in bots]
-        for i in range(len(positions)):
-            for j in range(i + 1, len(positions)):
-                a, b = positions[i], positions[j]
-                max_pos = max(max_pos, math.hypot(a[0] - b[0], a[1] - b[1]))
-                max_rot = max(max_rot, abs(a[2] - b[2]))
-    max_vs_snap = 0.0
-    for bot in bots:
-        for pid, pos in bot.get("replicas", {}).items():
-            snap = bot.get("snapshot_pieces", {}).get(pid)
-            if snap:
-                max_vs_snap = max(max_vs_snap,
-                                  math.hypot(pos[0] - snap[0], pos[1] - snap[1]))
-    return {"common_pieces": len(common),
+    # Mede no estado final e, se todos capturaram, também no
+    # assentamento com mais peças (ex.: torre da vitória do quad_win,
+    # que some ao avançar de fase e deixaria só 1 peça p/ comparar).
+    captures = [([b.get("replicas", {}) for b in bots],
+                 [b.get("snapshot_pieces", {}) for b in bots])]
+    if bots and all(b.get("settled_capture", {}).get("pieces", 0) > 0
+                    for b in bots):
+        captures.append(
+            ([b["settled_capture"].get("replicas", {}) for b in bots],
+             [b["settled_capture"].get("snapshot_pieces", {})
+              for b in bots]))
+    measured = []
+    for replicas, snapshots in captures:
+        common = None
+        for rep in replicas:
+            ids = set(rep)
+            common = ids if common is None else (common & ids)
+        common = common or set()
+        max_pos = 0.0
+        max_rot = 0.0
+        max_vs_snap = 0.0
+        for pid in common:
+            positions = [rep[pid] for rep in replicas]
+            for i in range(len(positions)):
+                for j in range(i + 1, len(positions)):
+                    a, b = positions[i], positions[j]
+                    max_pos = max(max_pos,
+                                  math.hypot(a[0] - b[0], a[1] - b[1]))
+                    max_rot = max(max_rot, abs(a[2] - b[2]))
+        for rep, snap_pieces in zip(replicas, snapshots):
+            for pid, pos in rep.items():
+                snap = snap_pieces.get(pid)
+                if snap:
+                    max_vs_snap = max(
+                        max_vs_snap,
+                        math.hypot(pos[0] - snap[0], pos[1] - snap[1]))
+        measured.append({"common": len(common), "px": max_pos,
+                         "deg": max_rot, "vs_snap": max_vs_snap})
+    # Critério: a captura assentada sincronizada quando ela cobre
+    # tantas peças quanto o estado final (o final pode misturar
+    # instantes de término — ex.: peça solo do reconectado no quad,
+    # torre que some no quad_win). O valor final é reportado à parte.
+    chosen = measured[-1] if len(measured) > 1 \
+        and measured[-1]["common"] >= measured[0]["common"] \
+        else measured[0]
+    max_pos, max_rot = chosen["px"], chosen["deg"]
+    max_vs_snap, common_count = chosen["vs_snap"], chosen["common"]
+    all_settled = bool(bots) and all(b.get("settled") for b in bots)
+    settled_ok = all_settled and max_pos <= SETTLED_TOLERANCE_PX \
+        and max_rot <= SETTLED_TOLERANCE_DEG \
+        and (common_count > 0 or len(bots) < 2)
+    return {"common_pieces": common_count,
             "max_replica_divergence_px": max_pos,
             "max_replica_divergence_deg": max_rot,
-            "max_replica_vs_snapshot_px": max_vs_snap}
+            "max_replica_vs_snapshot_px": max_vs_snap,
+            "max_replica_lag_px": max(
+                (b.get("max_replica_lag_px", 0.0) for b in bots),
+                default=0.0),
+            "all_settled": all_settled,
+            "settled_ok": settled_ok,
+            "final_divergence_px": measured[0]["px"],
+            "capture_divergence_px": measured[-1]["px"]
+            if len(measured) > 1 else None}
 
 
 def run_probe(godot, url, workdir, label, action, code, name="Probe"):
@@ -173,6 +243,8 @@ def run_session(godot, url, workdir, label, specs, probes=None,
                 stagger_code_file=False):
     """specs: lista de bots. probes: lista de (action, code_or_None);
     code None = código da sala (lido do code-file)."""
+    if ONLY and label not in ONLY:
+        return None
     for name in os.listdir(workdir):
         if name.startswith(label + "-") and name.endswith(("-code.txt", "-joined.txt")):
             os.remove(os.path.join(workdir, name))
@@ -225,15 +297,25 @@ def run_session(godot, url, workdir, label, specs, probes=None,
         "duration_sec": time.time() - started,
         "exits": exits,
         "success": all(b.get("success") for b in bots)
-                   and all(p.get("success") for p in probe_results),
+                   and all(p.get("success") for p in probe_results)
+                   and divergence(bots)["settled_ok"],
         "bots": bots,
         "divergence": divergence(bots),
         "probes": probe_results,
     }
+    div = result["divergence"]
     print(f"[{label}] cenário={result['scenario']} jogadores={len(specs)} "
           f"sucesso={result['success']} duração={result['duration_sec']:.1f}s "
-          f"divergência={result['divergence']['max_replica_divergence_px']:.3f}px "
-          f"peças={result['divergence']['common_pieces']}", flush=True)
+          f"div_assentada={div['max_replica_divergence_px']:.3f}px/"
+          f"{div['max_replica_divergence_deg']:.3f}° "
+          f"assentado={div['all_settled']} "
+          f"lag_movimento={div['max_replica_lag_px']:.1f}px "
+          f"peças={div['common_pieces']}", flush=True)
+    if not div["settled_ok"]:
+        print(f"  FAIL [divergência] assentado={div['all_settled']} "
+              f"div={div['max_replica_divergence_px']:.3f}px "
+              f"(tolerância {SETTLED_TOLERANCE_PX}px) "
+              f"peças_comuns={div['common_pieces']}", flush=True)
     for bot in bots:
         for check in bot.get("checks", []):
             if not check.get("ok"):
@@ -284,6 +366,9 @@ def fase2_sessions(godot, url, workdir, short_sessions):
         godot, url, workdir, "latencia-150ms",
         pair("short", guest={"latency_ms": 150})))
     return sessions
+
+
+ONLY = set()
 
 
 def fase3_sessions(godot, url, workdir):
@@ -357,6 +442,9 @@ def main():
     parser.add_argument("--suite", choices=["fase2", "fase3", "all"],
                         default="fase2")
     parser.add_argument("--short-sessions", type=int, default=10)
+    parser.add_argument("--only", default="",
+                        help="depuração: só as sessões com estes rótulos "
+                             "(separados por vírgula); padrão = todas")
     args = parser.parse_args()
     os.makedirs(args.workdir, exist_ok=True)
     url = f"ws://127.0.0.1:{args.port}"
@@ -375,11 +463,13 @@ def main():
             print("Servidor morreu ao subir; veja server.log", file=sys.stderr)
             return 1
         sampler.start()
+        ONLY.update(x.strip() for x in args.only.split(",") if x.strip())
         if args.suite in ("fase2", "all"):
             sessions += fase2_sessions(args.godot, url, args.workdir,
                                        args.short_sessions)
         if args.suite in ("fase3", "all"):
             sessions += fase3_sessions(args.godot, url, args.workdir)
+        sessions = [s for s in sessions if s is not None]
     finally:
         sampler.stop()
         server.terminate()
@@ -421,9 +511,14 @@ def main():
         "snapshot_rate_hz": agg(["stats", "snapshot_rate_hz"]),
         "bytes_in_per_sec_per_client": agg(["stats", "bytes_in_per_sec"]),
         "bytes_out_per_sec_per_client": agg(["stats", "bytes_out_per_sec"]),
-        "max_divergence_px": max(
+        "max_settled_divergence_px": max(
             (s["divergence"]["max_replica_divergence_px"] for s in sessions),
             default=0.0),
+        "max_replica_lag_px": max(
+            (s["divergence"]["max_replica_lag_px"] for s in sessions),
+            default=0.0),
+        "all_sessions_settled": all(
+            s["divergence"]["all_settled"] for s in sessions),
         "sessions": sessions,
     }
     with open(args.out, "w") as fh:

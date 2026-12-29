@@ -46,6 +46,15 @@ var _puzzle_presses: int = 0
 var _max_height_ratio: float = 0.0
 var _wind_max_abs: float = 0.0
 var _my_drops: int = 0
+## Maior distância réplica×snapshot observada DURANTE o movimento.
+## É atraso de interpolação (snapshot ~20 Hz + suavização exponencial
+## da réplica), não dessincronização: o critério de aprovação é a
+## divergência entre réplicas após o assentamento (ver orquestrador).
+var _max_replica_lag_px: float = 0.0
+## Réplicas capturadas num assentamento confirmado com muitas peças
+## (ex.: torre da vitória, antes de avançar de fase e ela sumir).
+var _settled_capture: Dictionary = {}
+var _capture_locked: bool = false
 
 
 func _ready() -> void:
@@ -107,6 +116,23 @@ func _process(_delta: float) -> void:
 	if not _finished and float(Time.get_ticks_msec() - _started_msec) / 1000.0 > _timeout_sec:
 		_check("timeout global", false, "%.0fs" % _timeout_sec)
 		_finish(false)
+	if _arena != null and not _finished:
+		_max_replica_lag_px = maxf(_max_replica_lag_px, _replica_lag_px())
+
+
+## Distância máxima entre as réplicas locais e as posições do último
+## snapshot autoritativo (0 quando assentado e convergido).
+func _replica_lag_px() -> float:
+	if _arena == null:
+		return 0.0
+	var replicas: Dictionary = _arena.replica_positions()
+	var lag: float = 0.0
+	for piece: Dictionary in _snap().get("pieces", []):
+		var replica: Array = replicas.get(str(int(piece["id"])), [])
+		if replica.size() >= 2:
+			lag = maxf(lag, Vector2(float(replica[0]) - float(piece["x"]),
+				float(replica[1]) - float(piece["y"])).length())
+	return lag
 
 
 func _observe_snapshot(snapshot: Dictionary) -> void:
@@ -163,8 +189,11 @@ func _run_short() -> void:
 			await _wait_until(func() -> bool: return _is_my_turn() and _has_ghost(), 20.0))
 		await _rotate_and_drop(18.0)
 		_check("congelar pelo jogador fora da vez", await _freeze_when_allowed())
+		# dropped_total volta a 0 no reinício e o anfitrião solta em
+		# seguida: exigir peças==0 é corrida de observação; <=1 prova
+		# o reinício (antes eram 2) sem depender do instante do snapshot.
 		_check("reinício do parceiro observado",
-			await _wait_until(func() -> bool: return _pieces_count() == 0 and _has_ghost(), 20.0))
+			await _wait_until(func() -> bool: return _dropped_total() <= 1 and _has_ghost(), 20.0))
 		_check("peça após reinício",
 			await _wait_until(func() -> bool: return _dropped_total() >= 1, 20.0))
 	else:
@@ -199,7 +228,15 @@ func _run_match() -> void:
 			await _wait_until(func() -> bool: return _players_connected() >= 2, 20.0))
 		await get_tree().create_timer(1.0).timeout
 		await _freeze_out_of_rule_test()
-	var offsets: Array[float] = [-20.0, 15.0, -10.0, 20.0, 0.0, -25.0, 10.0, -15.0, 5.0, 0.0]
+	# Plano estável por desenho (P1-4): centro e lados alternados
+	# (base larga, pilhas baixas, pilar girado p/ horizontal) em vez
+	# de empilhar 10 peças quase no centro — o roteiro antigo perdia
+	# 2–5 peças e às vezes encerrava a partida antes da 10ª. Plano
+	# validado em experimento solo com jitter: 10/10 peças, 0
+	# perdidas, sem vitória antecipada (altura < runa na maioria).
+	var plan: Array = [[0.0, 0], [-170.0, 0], [170.0, 0], [0.0, 0],
+		[-170.0, 0], [170.0, 6], [0.0, 0], [170.0, 0], [-170.0, 0],
+		[0.0, 0]]
 	var froze: bool = false
 	var guard: int = 0
 	while _dropped_total() < _total_drops and guard < 600:
@@ -211,7 +248,8 @@ func _run_match() -> void:
 			continue
 		if _is_my_turn() and _has_ghost():
 			var before: int = _dropped_total()
-			await _drop_at(offsets[before % offsets.size()])
+			var step: Array = plan[before % plan.size()]
+			await _drop_at(float(step[0]), true, int(step[1]))
 			var ok: bool = await _wait_until(
 				func() -> bool: return _dropped_total() > before, 10.0)
 			if not ok:
@@ -363,10 +401,23 @@ func _run_party() -> void:
 			and _turn_order.slice(0, _players_expected) == expected_order,
 			"ordem=%s" % str(_turn_order))
 	# Habilidade própria fora da vez (se houver parceiros) ou sozinho.
+	# Ordem determinística entre parceiros (P1-4): Arcano primeiro
+	# (janela curta pós-drop), Gelo/Natureza depois, Fogo por último
+	# (a explosão destrói a peça mais alta e pode encerrar a partida
+	# antes de os parceiros conjurarem — foi a falha do party-3).
 	if _phase() == ForestArena.Phase.PLAYING and _pieces_count() > 0:
+		await _wait_ability_priority(35.0)
 		var cast_ok: bool = await _cast_own_ability_when_allowed(25.0)
 		_check("habilidade do próprio mago em rede (%s)" % _mage_id, cast_ok)
-	await _wait_settled(20.0)
+	# Barreira de término: ninguém encerra enquanto um parceiro ainda
+	# tem ação do roteiro pendente (conjurar pode soltar peça p/ passar
+	# a vez). Sem isso a divergência assentada compara instantes
+	# diferentes (P1-4: 1,70 px na entrada rápida, 2,90 px no quad).
+	if _phase() == ForestArena.Phase.PLAYING:
+		await _wait_until(func() -> bool:
+			return _cast_mages_seen() >= _players_expected \
+				or _phase() != ForestArena.Phase.PLAYING, 30.0)
+	await _wait_settled(25.0)
 	_finish(_all_checks_ok())
 
 
@@ -391,7 +442,8 @@ func _run_quad() -> void:
 	if _role == "p1":
 		NetSession.current.send_intent(ForestArena.Intent.SET_STAGE, 2.0)
 	elif _role == "p2":
-		await get_tree().create_timer(0.8).timeout
+		await _wait_until(func() -> bool:
+			return int(_snap().get("stage_index", -1)) == 2, 15.0)
 		var rejected_before: int = _rejected.size()
 		NetSession.current.send_intent(ForestArena.Intent.SET_STAGE, 0.0)
 		_check("convidado não troca a fase da sala", await _wait_until(
@@ -399,7 +451,7 @@ func _run_quad() -> void:
 	_check("anfitrião escolheu a fase 3 (vento)", await _wait_until(
 		func() -> bool: return int(_snap().get("stage_index", -1)) == 2, 15.0))
 	if _role == "p1":
-		await get_tree().create_timer(0.6).timeout
+		await get_tree().create_timer(1.5).timeout  # janela do teste do p2
 		NetSession.current.send_intent(ForestArena.Intent.START_MATCH, 0.0)
 	if not await _enter_arena():
 		return
@@ -497,7 +549,7 @@ func _run_quad() -> void:
 	_check("rotação de turnos entre 4 observada",
 		_turn_order.size() >= 4 and _turn_order.slice(0, 4) == [0, 1, 2, 3],
 		"ordem=%s" % str(_turn_order))
-	await _wait_settled(20.0)
+	await _wait_settled(30.0)
 	_check("progresso mensurável na fase 3 (altura/puzzle/habilidades)",
 		_max_height_ratio >= 0.4 and bool(_puzzle().get("done", false)),
 		"altura_max=%.0f%% fase=%d" % [_max_height_ratio * 100.0, _phase()])
@@ -520,7 +572,11 @@ func _quad_disconnect_step() -> void:
 		var code: String = NetSession.current.room_code
 		print("[BOT p4] desconectando de propósito (código %s)…" % code)
 		NetSession.current.leave_room()
-		await get_tree().create_timer(7.0).timeout
+		# Janela longa o bastante p/ os 3 parceiros soltarem com
+		# espera de assentamento (cada ciclo leva segundos): com 7 s
+		# eu reconectava no meio da rotação, dois parceiros encerravam
+		# e o terceiro ficava esperando um conectado que já saiu.
+		await get_tree().create_timer(25.0).timeout
 		_room_ready_flag = false
 		_failed_message = ""
 		NetSession.current.connect_client(_url, "join", code,
@@ -533,9 +589,15 @@ func _quad_disconnect_step() -> void:
 			"slot=%d mago=%s" % [NetSession.current.my_slot,
 				NetSession.current.my_mage_id])
 		var preserved: bool = await _wait_until(func() -> bool:
-			return _players_connected() == 4 and _dropped_total() >= drops_before + 3, 25.0)
+			return _players_connected() == 4 and _dropped_total() >= drops_before + 3, 45.0)
 		_check("partida preservada na reconexão", preserved,
 			"soltadas=%d" % _dropped_total())
+		# Captura assentada sincronizada com os demais (P1-4): depois
+		# daqui os parceiros encerram, a vez transfere p/ mim e minha
+		# peça cai solo — comparar réplicas depois disso mistura
+		# instantes. Trava a captura neste estado comum.
+		await _wait_settled(20.0)
+		_capture_locked = true
 		# Solta quando a vez voltar (rotação inclui o reconectado).
 		var guard: int
 		var dropped_after_reconnect: bool = false
@@ -569,8 +631,17 @@ func _quad_disconnect_step() -> void:
 	_check("rotação pula o desconectado (soltei sem ele)",
 		_my_drops > my_drops_before or _phase() != ForestArena.Phase.PLAYING,
 		"vez=%d conectados=%d" % [_turn(), _players_connected()])
+	# Reconectado pode já ter soltado e parceiros encerrado quando eu
+	# chego aqui: a 4ª peça pós-queda também prova a reconexão.
 	_check("Jogador 4 reconectou ao slot", await _wait_until(
-		func() -> bool: return _players_connected() == 4, 40.0))
+		func() -> bool: return _players_connected() == 4 \
+			or _dropped_total() >= drops_before + 4, 60.0))
+	# Sem barreira esperando a peça do reconectado: a vez pode estar
+	# com quem espera e a rotação só avança soltando (deadlock). Em
+	# vez disso, captura assentada neste estado comum e trava (idem
+	# p4): é essa captura sincronizada que mede a divergência.
+	await _wait_settled(20.0)
+	_capture_locked = true
 
 
 func _run_quad_win() -> void:
@@ -578,17 +649,28 @@ func _run_quad_win() -> void:
 		return
 	_check("sala de 4 na fase 1", _players_connected() == 4
 		and int(_snap().get("stage_index", -1)) == 0)
-	# Empilhamento assistido em rotação até vencer (ou fila acabar).
+	# Construção estável por desenho (P1-4): a fila da fase 1 empilhada
+	# alinhada no centro — tábua, bloco, bloco, tábua, L de base larga
+	# (150 px) — passa ~89 px acima da runa já na 5ª peça, com centro de
+	# massa dentro do apoio em todas as camadas. Cada soltura espera o
+	# assentamento (ver _assisted_drop) e, ao alcançar a runa, a equipe
+	# PARA de soltar e espera a estabilidade de 3 s contar: o roteiro
+	# antigo continuava soltando pilar/triângulo sobre a torre pronta,
+	# derrubava 4 peças e perdia. Se a altura cair abaixo da runa sem
+	# vitória, o empilhamento recomeça de onde parou.
 	var guard: int = 0
 	while _phase() == ForestArena.Phase.PLAYING and guard < 2400:
 		guard += 1
-		if _is_my_turn() and _has_ghost():
-			await _wait_calm(4.0)
-			if _is_my_turn() and _has_ghost() \
-					and _phase() == ForestArena.Phase.PLAYING:
-				await _assisted_drop(true)
+		if float(_snap().get("height_ratio", 0.0)) >= 1.0:
+			await _wait_until(func() -> bool:
+				return _phase() != ForestArena.Phase.PLAYING \
+					or float(_snap().get("height_ratio", 0.0)) < 0.98, 25.0)
+		elif _is_my_turn() and _has_ghost():
+			await _assisted_drop(true)
 		else:
 			await get_tree().create_timer(0.1).timeout
+	_check("cada jogador soltou ao menos uma peça na vitória",
+		_my_drops >= 1, "meus=%d" % _my_drops)
 	_check("vitória coletiva na fase 1",
 		_phase() == ForestArena.Phase.WON,
 		"fase=%d altura_max=%.0f%% soltadas=%d perdidas=%d" % [
@@ -598,6 +680,7 @@ func _run_quad_win() -> void:
 		await _wait_settled(10.0)
 		_finish(false)
 		return
+	await _wait_settled(15.0)  # captura réplicas da torre da vitória
 	var result: Dictionary = _snap().get("result", {})
 	_check("resultado/pontuação compartilhados",
 		int(_snap().get("score_total", 0)) > 0
@@ -611,27 +694,33 @@ func _run_quad_win() -> void:
 	_check("puzzle entre fases disponível p/ a sala",
 		bool(_puzzle().get("active", false))
 		and str(_puzzle().get("kind", "")) == "ordem")
+	# Snapshot é estado, não evento: o anfitrião pode avançar de fase
+	# antes de o cliente com +150 ms observar puzzle.done (o snapshot
+	# da nova fase o substitui). O bônus pendente de 500 só existe se
+	# o puzzle foi resolvido, então ele também prova a resolução —
+	# sem depender de sleep do anfitrião (P1-4).
 	guard = 0
-	while not bool(_puzzle().get("done", false)) and guard < 600:
+	while not _between_puzzle_solved() and guard < 600:
 		guard += 1
 		var progress: int = int(_puzzle().get("progress", 0))
-		if progress < definition.sequence.size() \
+		if bool(_puzzle().get("active", false)) \
+				and progress < definition.sequence.size() \
 				and NetSession.current.my_slot == progress % 4:
 			NetSession.current.send_puzzle_rune(definition.sequence[progress])
 			_puzzle_presses += 1
 			await _wait_until(func() -> bool:
-				return int(_puzzle().get("progress", 0)) > progress or bool(_puzzle().get("done", false)), 8.0)
+				return int(_puzzle().get("progress", 0)) > progress or _between_puzzle_solved(), 8.0)
 		else:
 			await get_tree().create_timer(0.1).timeout
 	_check("puzzle entre fases resolvido cooperativamente",
-		bool(_puzzle().get("done", false)),
-		"meus toques=%d" % _puzzle_presses)
+		_between_puzzle_solved(),
+		"meus toques=%d bônus=%d" % [_puzzle_presses,
+			int(_snap().get("pending_bonus", 0))])
 	_check("bônus de 500 pts da sala p/ próxima partida",
 		await _wait_until(func() -> bool:
 			return int(_snap().get("pending_bonus", 0)) == 500, 8.0))
 	# Anfitrião avança p/ a fase 2; todos veem a nova partida.
 	if _role == "p1":
-		await get_tree().create_timer(0.5).timeout
 		NetSession.current.send_intent(ForestArena.Intent.NEXT_STAGE, 0.0)
 	var advanced: bool = await _wait_until(func() -> bool:
 		return int(_snap().get("stage_index", -1)) == 1 and _phase() == ForestArena.Phase.PLAYING and _has_ghost(), 20.0)
@@ -683,6 +772,7 @@ func _run_adversarial() -> void:
 		func() -> bool: return _pieces_count() >= 1, 10.0)
 	_check("adversarial: servidor segue autoritativo após o abuso", dropped,
 		"peças=%d" % _pieces_count())
+	await _wait_settled(15.0)
 	_finish(_all_checks_ok())
 
 
@@ -750,7 +840,6 @@ func _enter_arena() -> bool:
 			return _players_connected() >= _players_expected, 40.0)
 		_check("sala cheia p/ iniciar (%d)" % _players_expected, full,
 			"conectados=%d" % _players_connected())
-		await get_tree().create_timer(0.4).timeout
 		NetSession.current.send_intent(ForestArena.Intent.START_MATCH, 0.0)
 	var playing: bool = await _wait_until(func() -> bool:
 		return str(_snap().get("room_state", "")) == "playing", 40.0)
@@ -811,33 +900,84 @@ func _rotate_and_drop(offset: float) -> void:
 		return not ghost.is_empty() and absf(float(ghost["rot"])) > 0.1, 8.0)
 	_check("rotação replicada no fantasma", rotated)
 	NetSession.current.send_intent(ForestArena.Intent.ROTATE, -1.0)
-	await get_tree().create_timer(0.2).timeout
+	await _wait_until(func() -> bool:
+		var ghost: Dictionary = _snap().get("ghost", {})
+		return not ghost.is_empty() and absf(float(ghost["rot"])) < 0.01, 8.0)
 	await _drop_at(offset)
 
 
-func _drop_at(offset: float) -> void:
+## Move o fantasma e só solta quando o snapshot confirma a posição
+## (sem sleep fixo: com +150 ms artificiais a confirmação demora mais,
+## e é ela — não o relógio — que garante onde a peça vai cair).
+func _move_ghost_to(target_x: float) -> bool:
+	NetSession.current.send_intent(ForestArena.Intent.MOVE_TO, target_x)
+	return await _wait_until(func() -> bool:
+		var ghost: Dictionary = _snap().get("ghost", {})
+		return not ghost.is_empty() \
+			and absf(float(ghost["x"]) - target_x) <= 2.0, 8.0)
+
+
+func _drop_at(offset: float, wait_calm: bool = false,
+		rotate_steps: int = 0) -> void:
+	if wait_calm and _pieces_count() > 0:
+		await _wait_calm(15.0)
+	if rotate_steps != 0:
+		for i: int in rotate_steps:
+			NetSession.current.send_intent(
+				ForestArena.Intent.ROTATE, 1.0)
+		await _wait_until(func() -> bool:
+			var ghost: Dictionary = _snap().get("ghost", {})
+			return not ghost.is_empty() \
+				and absf(float(ghost["rot"])) > 1.4, 8.0)
 	var center: float = float(_snap().get("center_x", 640.0))
-	NetSession.current.send_intent(ForestArena.Intent.MOVE_TO, center + offset)
-	await get_tree().create_timer(0.15).timeout
+	await _move_ghost_to(center + offset)
 	NetSession.current.send_intent(ForestArena.Intent.DROP, 0.0)
 	_my_drops += 1
 
 
-## Drop assistido do roteiro: mira no topo atual da estrutura (como um
-## jogador cuidadoso), espera a confirmação do servidor.
+## Drop assistido do roteiro (P1-4): espera a estrutura assentar de
+## verdade (velocidade linear E angular baixas, sustentadas), mira no
+## centro ou no topo atual com margem (clamp ±120 px do centro, bem
+## dentro da base mais estreita, 440 px) e só solta com o fantasma
+## confirmado no snapshot. Soltar sobre torre ainda balançando, de
+## y=110, era a causa da fragilidade do roteiro antigo.
 func _assisted_drop(at_center: bool = false) -> void:
+	if _pieces_count() > 0:
+		await _wait_calm(15.0)
+	if _phase() != ForestArena.Phase.PLAYING or not _is_my_turn() \
+			or not _has_ghost():
+		return
 	var center: float = float(_snap().get("center_x", 640.0))
 	var target_x: float = center
-	var best_y: float = INF
-	if not at_center:
+	if not at_center and _pieces_count() > 0:
+		# Centro de massa aproximado das peças assentadas: mirar na
+		# peça mais alta perseguia peça inclinada até a borda da base
+		# (party-3/vento derrubou 3 peças e encerrou a partida antes
+		# das habilidades). Média das peças mantém a pilha no centro.
+		var sum_x: float = 0.0
 		for piece: Dictionary in _snap().get("pieces", []):
-			if float(piece["y"]) < best_y:
-				best_y = float(piece["y"])
-				target_x = float(piece["x"])
-	target_x = clampf(target_x, center - 170.0, center + 170.0)
+			sum_x += float(piece["x"])
+		target_x = sum_x / float(_pieces_count())
+	target_x = clampf(target_x, center - 90.0, center + 90.0)
+	# Pilar vertical (48 px de base, 150 de altura) é o elo frágil da
+	# pilha no vento: o roteiro o gira p/ horizontal (150×48), como um
+	# jogador cuidadoso faria. 6 passos de 15° = 90°, confirmado no
+	# snapshot antes de soltar.
+	var ghost: Dictionary = _snap().get("ghost", {})
+	if str(ghost.get("shape", "")) == "pilar" \
+			and absf(float(ghost.get("rot", 0.0))) < 0.1:
+		for i: int in 6:
+			NetSession.current.send_intent(ForestArena.Intent.ROTATE, 1.0)
+		await _wait_until(func() -> bool:
+			var g: Dictionary = _snap().get("ghost", {})
+			return not g.is_empty() and absf(float(g["rot"])) > 1.4, 8.0)
 	var before: int = _dropped_total()
-	NetSession.current.send_intent(ForestArena.Intent.MOVE_TO, target_x)
-	await get_tree().create_timer(0.18).timeout
+	if not await _move_ghost_to(target_x):
+		_check("fantasma confirmado na posição de soltura", false,
+			"alvo=%.0f" % target_x)
+		return
+	if _phase() != ForestArena.Phase.PLAYING or not _is_my_turn():
+		return
 	NetSession.current.send_intent(ForestArena.Intent.DROP, 0.0)
 	var ok: bool = await _wait_until(
 		func() -> bool: return _dropped_total() > before, 10.0)
@@ -847,12 +987,53 @@ func _assisted_drop(at_center: bool = false) -> void:
 		_check("drop assistido confirmado", false, "antes=%d" % before)
 
 
-func _wait_calm(max_sec: float) -> void:
+## Assentamento observável no snapshot: toda peça não congelada com
+## velocidade < 12 px/s e |angular| < 0,08 rad/s por 0,6 s contínuos.
+## Retorna false só no timeout (o chamador decide; nunca trava a suíte).
+func _wait_calm(max_sec: float) -> bool:
 	var started: int = Time.get_ticks_msec()
+	var calm_since: int = 0
 	while float(Time.get_ticks_msec() - started) / 1000.0 < max_sec:
-		if _pieces_count() == 0 or _max_piece_speed() < 25.0:
-			return
-		await get_tree().create_timer(0.1).timeout
+		if _phase() != ForestArena.Phase.PLAYING or _pieces_count() == 0:
+			return true
+		if _max_piece_speed() < 12.0 and _max_piece_angular() < 0.08:
+			if calm_since == 0:
+				calm_since = Time.get_ticks_msec()
+			elif Time.get_ticks_msec() - calm_since >= 600:
+				return true
+		else:
+			calm_since = 0
+		await get_tree().create_timer(0.05).timeout
+	print("[BOT %s] aviso: estrutura não assentou em %.0fs (vel=%.1f ang=%.2f)" % [
+		_role, max_sec, _max_piece_speed(), _max_piece_angular()])
+	return false
+
+
+## Espera os magos de prioridade maior da sala conjurarem antes de
+## mim (eventos cast do snapshot). Timeout libera: se um parceiro
+## falhar, a sessão já reprova no check dele e eu ainda tento.
+func _wait_ability_priority(timeout_sec: float) -> void:
+	var rank: Dictionary = {"arcano": 0, "gelo": 1, "natureza": 1, "fogo": 2}
+	var my_rank: int = int(rank.get(_mage_id, 1))
+	if my_rank == 0:
+		return
+	var prior: Array[String] = []
+	for mage_id: String in _player_mages():
+		if int(rank.get(mage_id, 1)) < my_rank and mage_id not in prior:
+			prior.append(mage_id)
+	if prior.is_empty():
+		return
+	await _wait_until(func() -> bool:
+		if _phase() != ForestArena.Phase.PLAYING:
+			return true
+		var seen: Dictionary = {}
+		for event: Dictionary in _events_seen:
+			if str(event.get("kind", "")) == "cast":
+				seen[str(event.get("mage_id", ""))] = true
+		for mage_id: String in prior:
+			if not seen.has(mage_id):
+				return false
+		return true, timeout_sec)
 
 
 func _freeze_when_allowed() -> bool:
@@ -891,6 +1072,11 @@ func _snap() -> Dictionary:
 
 func _puzzle() -> Dictionary:
 	return _snap().get("puzzle", {})
+
+
+func _between_puzzle_solved() -> bool:
+	return bool(_puzzle().get("done", false)) \
+		or int(_snap().get("pending_bonus", 0)) == 500
 
 
 func _phase() -> int:
@@ -996,23 +1182,54 @@ func _max_piece_speed() -> float:
 	return result
 
 
+func _max_piece_angular() -> float:
+	var result: float = 0.0
+	for piece: Dictionary in _snap().get("pieces", []):
+		if bool(piece.get("frozen", false)):
+			continue
+		result = maxf(result, absf(float(piece.get("av", 0.0))))
+	return result
+
+
+## Quiescência final p/ medir divergência entre réplicas (P1-4): só
+## declara assentado com velocidade < 10 px/s, |angular| < 0,06 rad/s,
+## réplicas convergidas ao snapshot (< 0,15 px) e total de peças
+## inalterado, tudo sustentado por 1,5 s. Sem isso, bots que terminam
+## em instantes diferentes comparam réplicas ainda interpolando e a
+## "divergência" mede relógio, não dessincronização.
 func _wait_settled(max_sec: float) -> void:
+	_settled = false
 	var started: int = Time.get_ticks_msec()
 	var stable_since: int = 0
+	var dropped_seen: int = _dropped_total()
 	while float(Time.get_ticks_msec() - started) / 1000.0 < max_sec:
-		if _pieces_count() > 0 and _max_piece_speed() < 12.0:
+		if _dropped_total() != dropped_seen:
+			dropped_seen = _dropped_total()
+			stable_since = 0
+		elif _pieces_count() > 0 and _max_piece_speed() < 10.0 \
+				and _max_piece_angular() < 0.06 and _replica_lag_px() < 0.15:
 			if stable_since == 0:
 				stable_since = Time.get_ticks_msec()
-			elif Time.get_ticks_msec() - stable_since >= 1200:
+			elif Time.get_ticks_msec() - stable_since >= 1500:
 				_settled = true
 				break
 		else:
 			stable_since = 0
 		await get_tree().process_frame
 	_settle_wait_sec = float(Time.get_ticks_msec() - started) / 1000.0
-	await get_tree().create_timer(0.6).timeout
-	print("[BOT %s] assentamento: settled=%s espera=%.1fs vel_max=%.1f" % [
-		_role, str(_settled), _settle_wait_sec, _max_piece_speed()])
+	if _settled and not _capture_locked and _arena != null \
+			and _pieces_count() > int(_settled_capture.get("pieces", 0)):
+		var captured_snapshot: Dictionary = {}
+		for piece: Dictionary in _snap().get("pieces", []):
+			captured_snapshot[str(int(piece["id"]))] = [
+				float(piece["x"]), float(piece["y"]),
+				rad_to_deg(float(piece["rot"]))]
+		_settled_capture = {"pieces": _pieces_count(),
+			"replicas": _arena.replica_positions(),
+			"snapshot_pieces": captured_snapshot}
+	print("[BOT %s] assentamento: settled=%s espera=%.1fs vel_max=%.1f lag=%.3fpx" % [
+		_role, str(_settled), _settle_wait_sec, _max_piece_speed(),
+		_replica_lag_px()])
 
 
 func _wait_until(cond: Callable, timeout_sec: float) -> bool:
@@ -1062,6 +1279,8 @@ func _finish(success: bool) -> void:
 		"pending_bonus": int(_snap().get("pending_bonus", 0)),
 		"puzzle": _puzzle(),
 		"settled": _settled, "settle_wait_sec": _settle_wait_sec,
+		"max_replica_lag_px": _max_replica_lag_px,
+		"settled_capture": _settled_capture,
 		"max_piece_speed": _max_piece_speed(),
 		"duration_sec": float(Time.get_ticks_msec() - _started_msec) / 1000.0,
 	}

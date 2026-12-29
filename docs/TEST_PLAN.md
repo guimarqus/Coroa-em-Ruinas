@@ -120,3 +120,36 @@ Cada fase gera `docs/RELATORIO_FASE_<N>.md` com comandos, saídas resumidas, evi
 | Screenshots menu/multiplayer/lobby 4/gameplay 4 jogadores | Xvfb 1280×720, servidor+bots reais | Conferidas visualmente — evidência 31 |
 | Export Web final + HTTP local | Automatizado (curl) | HTTP 200; `index.pck` 950.072 B, wasm 39.514.754 B — evidência 30. **Não é teste de navegador** |
 | LAN real com até 4 pessoas, iPhone XR/Safari (FPS/toque/áudio), playtest com 5 pessoas | Dispositivo físico / playtest | **Pendente do usuário** — critérios do gate da Fase 4 no `RELATORIO_FASE_3.md` |
+
+## Correção P1-4 — suíte de rede determinística (2026-12-29)
+
+Diagnóstico (reproduzido antes da correção: fase3 7/8, `quad-vitoria`
+perdeu com 4 peças derrubadas): o roteiro soltava de y=110 sobre torre
+ainda balançando (espera fraca: velocidade < 25 px/s, sem angular, sem
+sustentação, teto de 4 s), sem confirmar a posição do fantasma no
+snapshot, e continuava soltando pilar/triângulo sobre a torre já acima
+da runa. A "divergência" de 1,50–2,90 px media bots terminando em
+instantes diferentes com réplicas interpolando, não dessincronização.
+
+Critério vigente: divergência entre réplicas **após assentamento
+confirmado** (velocidade < 10 px/s, |angular| < 0,06 rad/s, réplicas
+convergidas < 0,15 px, total de peças estável, 1,5 s sustentado) com
+tolerância de **0,5 px / 0,5°** como aprovação no orquestrador; sem
+assentamento confirmado a sessão reprova. O atraso réplica×snapshot
+durante o movimento (interpolação de snapshots a ~20 Hz; dezenas de px
+na queda) é reportado como `max_replica_lag_px`, nunca critério.
+Roteiros: soltura só com estrutura assentada e fantasma confirmado,
+construção estável por desenho (quad-vitoria para de soltar ao
+alcançar a runa; longa-10-pecas centro/lados; pilar girado), ordem
+determinística de habilidades (Fogo por último) e barreiras de término
+por estado observável. Correção de robustez encontrada pela suíte:
+peça ejetada para fora da arena após o fim da partida não era removida
+(caía para sempre no snapshot); a limpeza agora roda também pós-partida.
+
+Resultados (headless local, bots = mesmo cliente do jogo; não é
+dispositivo real nem playtest): suíte fase3 **8/8 em três execuções
+completas consecutivas** (195,9 s / 190,9 s / 197,1 s), 0 SCRIPT ERROR
+no servidor, divergência assentada **0,000 px** em todas as sessões,
+lag máximo em movimento 86–232 px, RTT médio por cliente 16,3–26,8 ms
+(170,9–175,8 ms no cliente com +150 ms artificiais); regressão fase2 **13/13** (167,3 s,
+divergência assentada 0,000 px); harness solo **95/95**.
