@@ -59,3 +59,26 @@ interpoladas dos snapshots (20 Hz, JSON sobre `WebSocketPeer`). Sessão de
 rede no autoload `NetSession` (`game/multiplayer/`), que sobrevive à troca
 de cena. Protocolo, turnos e limites: `MULTIPLAYER.md`, GDD seção 13 e
 ADR-0006. Coordenadas autoritativas fixas 1280×720 nos modos de rede.
+
+## Arena decomposta (P1-3 da auditoria, 2026-12-29)
+
+`ForestArena` (1.863 linhas/76 funções) virou orquestradora fina
+(901 linhas) sobre módulos na mesma pasta folha
+`game/stages/forest_arena/`, sem mudança de comportamento, regras,
+protocolo ou visual:
+
+- `arena_simulation.gd` (`ArenaSimulation`, Node2D filho): estado da
+  partida, fila/fantasma, peças físicas, habilidades/cooldowns, vento,
+  vitória/derrota, pontuação, eventos replicados, puzzle coletivo e
+  serialização de snapshot/debug. Não conhece HUD/input/áudio/save;
+  avisa a arena por sinais. Mesmo módulo no solo e no servidor; no
+  cliente guarda só o espelho do snapshot e nunca avança física.
+- `arena_effects.gd`: feixe de magia, explosão e poeira de impacto
+  (desenho só com efeito ativo). `arena_ghost_view.gd`: fantasma em
+  cache. `arena_client_view.gd`: réplicas, magos por jogador e
+  eventos do snapshot no cliente. `arena_hud_presenter.gd`: estado do
+  HUD e status da sala.
+- `forest_arena.gd` mantém montagem da cena, tradução de
+  input em intenções, aplicação de snapshots, puzzle-UI, save/áudio e
+  a API pública anterior (delegação + propriedades de encaminhamento
+  para a simulação), para testes/menu/rede não mudarem.
