@@ -122,6 +122,7 @@ func update_state(p_state: Dictionary) -> void:
 			"cursed_runes": _view = CursedRunesView.new()
 			"odd_piece": _view = OddPieceView.new()
 			"symmetric_crown": _view = SymmetricCrownView.new()
+			"shadow_portals": _view = ShadowPortalsView.new()
 			_: _view = null
 		if _view != null:
 			_view.add_theme_constant_override("separation", 4)

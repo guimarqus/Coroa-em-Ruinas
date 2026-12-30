@@ -52,6 +52,24 @@ espelho, regra mostrada na vista) e eixo central ímpar são só
 parâmetros testados, ainda não selecionados em jogo. Seleção
 anti-repetição com **13 tipos**. Restam MP13–MP15 neste lote.
 
+**MP13 Portal das Sombras entregue** (2026-12-30, segunda etapa do
+lote MP12–MP15 aprovado; sem bump de versão nem fechamento do lote):
+grade 5×5 com 3 pares de portais (glifo+número+nome), caminho
+ortogonal desenhado por toque-a-toque, arraste ou teclado, sem
+cruzar caminho/obstáculo/portal alheio; desfazer segmento e limpar
+par; seleção do par é estado compartilhado da sessão (rede
+serializada pelo servidor). Decisões (ambiguidade da especificação
+"cristais/pontos" e do preenchimento): prêmio é **+300 pontos**
+(`points`, como MP10/MP11 — não há moeda de cristais no jogo), sem
+pontos extras; preencher todas as células **não** é objetivo (a
+especificação só pede com objetivo explícito), vence conectar todos
+os pares; prazo de rede 90 s. Geração por caminhos-solução
+disjuntos (busca com retrocesso e teto de nós, extremos a distância
+≥ 3), solução/seed fora do estado público. Média (6×6, 5 pares) e
+difícil (7×6, 5 pares, obstáculos ▣) são só parâmetros testados,
+ainda não selecionados em jogo. Seleção anti-repetição com **14
+tipos**. Restam MP14–MP15 neste lote.
+
 Sigilos fora do estado público testados nos quatro tipos (seed,
 solução, regra/alvo da rodada atual). Suíte de puzzles **227/227** e
 harness solo **95/95** no fechamento (evidência 43, com limitações:
@@ -106,7 +124,8 @@ roteiro party-3 (7/8 na suíte fase3, sessão isolada verde).
 | MP10 Runas Amaldiçoadas | Feito (fácil) | Lights-out 3×3 selecionar-confirmar com prévia; 4×4/5×5 por parâmetros |
 | MP11 Peça Intrusa | Feito (fácil) | 3 rodadas × 6 peças, 5 famílias curadas, erro explica e avança; 7–8 peças por parâmetros |
 | MP12 Coroa Simétrica | Feito (fácil) | 4×4, eixo vertical/horizontal pela seed, escolha da próxima peça; irregular/dois eixos/setas orientadas por parâmetros |
-| MP13–MP19 variedade | Falta | Restante do lote MP12–MP15 (MP13–MP15) e MP16–MP19, um lote por entrega |
+| MP13 Portal das Sombras | Feito (fácil) | 5×5, 3 pares, toque/arraste/teclado, desfazer/limpar, +300; 6×6/5 pares e 7×6 com obstáculos por parâmetros |
+| MP14–MP19 variedade | Falta | Restante do lote MP12–MP15 (MP14–MP15) e MP16–MP19, um lote por entrega |
 | Dificuldade por fase/jogadores (§3) | Parcial | Definição tem difficulty/expected/network_seconds; seleção ainda não escala |
 | Recompensas novas (§10) | Parcial | Recarga/reserva/escolha da próxima/+300/Tempo Arcano (MP06)/Visão do futuro (MP09); sem escudo, bênção de equilíbrio etc. |
 | Multiplayer autoritativo 1–4 (§9) | Feito p/ tipos atuais | 4 peers testados por tipo; reconexão no meio do puzzle testada; latência artificial de puzzle não medida isolada |

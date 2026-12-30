@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://puzzles/puzzle_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"shadow_portals"
+kind = "shadow_portals"
+title = "Portal das Sombras"
+instruction = "Conecte cada par de portais iguais: toque num portal e desenhe pelas células vizinhas, sem cruzar."
+reward_points = 300
+reward_kind = "points"
+reward_label = "+300 pontos compartilhados"
+expected_seconds = 40
+network_seconds = 90
+parameters = {
+"columns": 5,
+"rows": 5,
+"pairs": 3,
+"obstacles": 0,
+"min_path": 4,
+"max_path": 6
+}

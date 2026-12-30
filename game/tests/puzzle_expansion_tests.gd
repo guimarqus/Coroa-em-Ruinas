@@ -101,6 +101,7 @@ func _test_generators() -> void:
 	_test_cursed_runes()
 	_test_odd_piece()
 	_test_symmetric_crown()
+	_test_shadow_portals()
 
 
 func _test_alchemy() -> void:
@@ -630,8 +631,8 @@ func _test_maze() -> void:
 	check("labirinto: recompensa é a Visão do futuro (revelar próximas peças)",
 		definition.reward_kind == "reveal_next" and definition.reward_points == 0
 		and definition.reward_label.contains("3 próximas peças"))
-	check("labirinto: seleção anti-repetição tem 13 tipos",
-		PuzzleRegistry.ORDER.size() == 13 and "arcane_maze" in PuzzleRegistry.ORDER)
+	check("labirinto: seleção anti-repetição tem 14 tipos",
+		PuzzleRegistry.ORDER.size() == 14 and "arcane_maze" in PuzzleRegistry.ORDER)
 	# Fácil/médio/difícil por parâmetros: seeds 0–99 reproduzíveis,
 	# diversas, conectadas, solucionáveis por BFS (posição+inventário
 	# no difícil), iniciais não resolvidas e limite compatível.
@@ -855,8 +856,8 @@ func _test_cursed_runes() -> void:
 		and definition.reward_label == "+300 pontos compartilhados"
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("size", 0)) == 3)
-	check("runas amaldiçoadas: seleção anti-repetição tem 13 tipos",
-		PuzzleRegistry.ORDER.size() == 13 and "cursed_runes" in PuzzleRegistry.ORDER)
+	check("runas amaldiçoadas: seleção anti-repetição tem 14 tipos",
+		PuzzleRegistry.ORDER.size() == 14 and "cursed_runes" in PuzzleRegistry.ORDER)
 	# Fácil 3×3 em jogo; médio 4×4 e difícil 5×5 só por parâmetros.
 	# Seeds 0–99: reproduzíveis, diversas, iniciais não resolvidas e
 	# não triviais, solucionáveis pela solução (paridade) e pela
@@ -1140,9 +1141,9 @@ func _test_odd_piece() -> void:
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("rounds", 0)) == 3
 		and int(definition.parameters.get("items", 0)) == 6)
-	check("peça intrusa: seleção anti-repetição tem 13 tipos",
-		PuzzleRegistry.ORDER.size() == 13 and "odd_piece" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 12)
+	check("peça intrusa: seleção anti-repetição tem 14 tipos",
+		PuzzleRegistry.ORDER.size() == 14 and "odd_piece" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 13)
 	# Fácil 3 rodadas × 6 peças em jogo; média/difícil só por
 	# parâmetros (7–8 peças) e variante curta (2 rodadas × 5).
 	# Seeds 0–99: reproduzíveis, diversas, intrusa única em todas
@@ -1389,9 +1390,9 @@ func _test_symmetric_crown() -> void:
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("columns", 0)) == 4
 		and int(definition.parameters.get("rows", 0)) == 4)
-	check("coroa simétrica: seleção anti-repetição tem 13 tipos",
-		PuzzleRegistry.ORDER.size() == 13 and "symmetric_crown" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 12)
+	check("coroa simétrica: seleção anti-repetição tem 14 tipos",
+		PuzzleRegistry.ORDER.size() == 14 and "symmetric_crown" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 13)
 	# Fácil 4×4 (eixo sorteado) em jogo; médio irregular, difícil
 	# dois eixos com setas orientadas e eixo central ímpar só por
 	# parâmetros. Seeds 0–99: reproduzíveis, diversas, início não
@@ -1623,6 +1624,295 @@ func _test_symmetric_crown() -> void:
 		and not reward_run.take_reward())
 
 
+func _shadow_definition(parameters: Dictionary) -> PuzzleDefinition:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["shadow_portals"].duplicate(true)
+	if not parameters.is_empty():
+		definition.parameters = parameters
+	return definition
+
+
+func _test_shadow_portals() -> void:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["shadow_portals"]
+	check("portal das sombras: prêmio +300 e prazo de rede 90 s",
+		definition.reward_kind == "points" and definition.reward_points == 300
+		and definition.reward_label == "+300 pontos compartilhados"
+		and definition.network_seconds == 90
+		and int(definition.parameters.get("columns", 0)) == 5
+		and int(definition.parameters.get("rows", 0)) == 5
+		and int(definition.parameters.get("pairs", 0)) == 3)
+	check("portal das sombras: seleção anti-repetição tem 14 tipos",
+		PuzzleRegistry.ORDER.size() == 14 and "shadow_portals" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 13)
+	# Fácil 5×5/3 pares em jogo; médio 6×6/5 pares e difícil 7×6/5
+	# pares com obstáculos só por parâmetros. Seeds 0–99:
+	# reproduzíveis, diversas, extremos distintos e distantes,
+	# caminhos-solução disjuntos sem tocar obstáculo (logo existe
+	# solução sem cruzamento), vitória desenhando e reset. Preencher
+	# a grade não é objetivo: a vitória chega com células livres.
+	var difficulties: Array[Dictionary] = [
+		{"name": "fácil 5×5/3 pares", "parameters": {}, "obstacles": 0},
+		{"name": "médio 6×6/5 pares", "parameters": {"columns": 6,
+			"rows": 6, "pairs": 5, "obstacles": 0, "min_path": 4,
+			"max_path": 6}, "obstacles": 0},
+		{"name": "difícil 7×6/5 pares com pedras", "parameters": {
+			"columns": 7, "rows": 6, "pairs": 5, "obstacles": 4,
+			"min_path": 4, "max_path": 7}, "obstacles": 4},
+	]
+	for difficulty: Dictionary in difficulties:
+		var tuned: PuzzleDefinition = _shadow_definition(difficulty["parameters"])
+		var ok: bool = true
+		var layouts: Dictionary = {}
+		for seed_value: int in 100:
+			var session := ShadowPortalsSession.new(tuned, seed_value)
+			var repeated := ShadowPortalsSession.new(tuned, seed_value)
+			layouts[str(session.portal_ends) + str(session.obstacles)] = true
+			ok = ok and session.portal_ends == repeated.portal_ends \
+				and session.obstacles == repeated.obstacles \
+				and str(session._solution_paths) == str(repeated._solution_paths) \
+				and not session.solved and not session.failed \
+				and session.active_pair == -1 and session.moves_used == 0 \
+				and session.progress == 0 \
+				and session.sequence_length() == session.pairs_count \
+				and session.obstacles.count(1) == int(difficulty["obstacles"])
+			var ends_seen: Dictionary = {}
+			var reserved: Dictionary = {}
+			for pair: int in session.pairs_count:
+				var first: int = session.portal_ends[pair * 2]
+				var last: int = session.portal_ends[pair * 2 + 1]
+				var a: Vector2i = session.cell_pos(first)
+				var b: Vector2i = session.cell_pos(last)
+				ok = ok and first != last \
+					and absi(a.x - b.x) + absi(a.y - b.y) >= 3 \
+					and not ends_seen.has(first) and not ends_seen.has(last) \
+					and session.obstacles[first] == 0 \
+					and session.obstacles[last] == 0 \
+					and (session.paths[pair] as Array) == [first]
+				ends_seen[first] = true
+				ends_seen[last] = true
+				var path: Array = session._solution_paths[pair]
+				ok = ok and int(path[0]) == first \
+					and int(path[path.size() - 1]) == last
+				for i: int in path.size():
+					var cell: int = int(path[i])
+					ok = ok and not reserved.has(cell) \
+						and session.obstacles[cell] == 0 \
+						and (session.portal_pair[cell] < 0
+							or session.portal_pair[cell] == pair)
+					if i > 0:
+						ok = ok and session.are_adjacent(
+							int(path[i - 1]), cell)
+					reserved[cell] = true
+			for action: Dictionary in solution_actions(session):
+				ok = ok and session.apply_action(action["action"], action["payload"])
+			ok = ok and session.solved \
+				and session.progress == session.pairs_count \
+				and session.connected_count() == session.pairs_count
+			session.reset()
+			ok = ok and not session.solved and session.active_pair == -1 \
+				and session.moves_used == 0 and session.progress == 0
+		check("portal das sombras %s: seeds 0–99 reproduzíveis, diversas, solução sem cruzamento, vitória e reset" % difficulty["name"],
+			ok and layouts.size() > 90)
+	# Tabuleiro manual (white-box) para as regras de ocupação:
+	# par0 ◆ 0↔12, par1 ★ 4↔20, par2 ● 24↔18, pedra em 6.
+	var manual := ShadowPortalsSession.new(definition, 3)
+	manual.portal_ends = [0, 12, 4, 20, 24, 18]
+	manual.portal_pair.fill(-1)
+	for pair: int in 3:
+		manual.portal_pair[manual.portal_ends[pair * 2]] = pair
+		manual.portal_pair[manual.portal_ends[pair * 2 + 1]] = pair
+	manual.obstacles.fill(0)
+	manual.obstacles[6] = 1
+	manual.reset()
+	# Selecionar, trocar a origem para o outro extremo e recusar
+	# repetição, célula sem portal e entrada inválida.
+	check("portal das sombras: selecionar troca origem e recusa inválida",
+		manual.apply_action("select", {"cell": 0})
+		and manual.active_pair == 0
+		and not manual.apply_action("select", {"cell": 0})
+		and manual.apply_action("select", {"cell": 12})
+		and (manual.paths[0] as Array) == [12]
+		and not manual.apply_action("select", {"cell": 12})
+		and manual.apply_action("select", {"cell": 0})
+		and (manual.paths[0] as Array) == [0]
+		and not manual.apply_action("select", {"cell": 1})
+		and not manual.apply_action("select", {"cell": -1})
+		and not manual.apply_action("select", {"cell": 25})
+		and not manual.apply_action("select", {"cell": []})
+		and not manual.apply_action("select", {"cell": "0"})
+		and not manual.apply_action("select", {"cell": 0.5})
+		and not manual.apply_action("select", {})
+		and not manual.apply_action("toggle", {"cell": 0}))
+	# Desenhar: vizinha livre entra; pedra, salto, fora e o próprio
+	# caminho recusam sem alterar nada.
+	check("portal das sombras: pedra, salto e próprio caminho recusados",
+		manual.apply_action("extend", {"cell": 5})
+		and not manual.apply_action("extend", {"cell": 6})
+		and not manual.apply_action("extend", {"cell": 15})
+		and not manual.apply_action("extend", {"cell": 0})
+		and not manual.apply_action("extend", {"cell": -5})
+		and not manual.apply_action("extend", {"cell": "10"})
+		and (manual.paths[0] as Array) == [0, 5]
+		and manual.moves_used == 1)
+	# Desfazer segmento a segmento e limpar o par.
+	check("portal das sombras: desfazer e limpar devolvem à origem",
+		manual.apply_action("extend", {"cell": 10})
+		and manual.apply_action("undo", {})
+		and (manual.paths[0] as Array) == [0, 5]
+		and manual.apply_action("clear", {})
+		and (manual.paths[0] as Array) == [0]
+		and not manual.apply_action("undo", {})
+		and not manual.apply_action("clear", {}))
+	# Conectar o par0 (0-1-2-7-12): conectado não estende além do
+	# portal; desfazer o fecho desconecta e refazer reconecta.
+	var connect_ok: bool = true
+	for cell: int in [1, 2, 7, 12]:
+		connect_ok = connect_ok and manual.apply_action("extend", {"cell": cell})
+	check("portal das sombras: conectar, não passar do portal, desfazer fecho",
+		connect_ok and manual.pair_connected(0) and manual.progress == 1
+		and not manual.solved
+		and not manual.apply_action("extend", {"cell": 13})
+		and manual.apply_action("undo", {})
+		and not manual.pair_connected(0) and manual.progress == 0
+		and manual.apply_action("extend", {"cell": 12})
+		and manual.pair_connected(0))
+	# Cruzamento e par incorreto: o par1 (4-3-8) não entra no caminho
+	# do par0 (7) nem no portal do par2 (18, vizinho de 13).
+	check("portal das sombras: cruzar caminho e portal alheio recusados",
+		manual.apply_action("select", {"cell": 4})
+		and manual.apply_action("extend", {"cell": 3})
+		and manual.apply_action("extend", {"cell": 8})
+		and not manual.apply_action("extend", {"cell": 7})
+		and manual.apply_action("extend", {"cell": 13})
+		and not manual.apply_action("extend", {"cell": 18})
+		and not manual.apply_action("extend", {"cell": 12})
+		and (manual.paths[1] as Array) == [4, 3, 8, 13])
+	manual.reset()
+	check("portal das sombras: reset limpa caminhos e seleção",
+		manual.active_pair == -1 and manual.progress == 0
+		and (manual.paths[0] as Array) == [0]
+		and (manual.paths[1] as Array) == [4]
+		and not manual.apply_action("extend", {"cell": 1})
+		and not manual.apply_action("undo", {}))
+	# Parâmetros extremos limitados, com fallback solucionável.
+	var extreme := ShadowPortalsSession.new(_shadow_definition(
+		{"columns": 99, "rows": 1, "pairs": 99, "obstacles": 99,
+		"min_path": 99, "max_path": 99}), 0)
+	var extreme_ok: bool = extreme.columns == 7 and extreme.rows == 5 \
+		and extreme.pairs_count == 5 and not extreme.solved
+	for action: Dictionary in solution_actions(extreme):
+		extreme.apply_action(action["action"], action["payload"])
+	extreme_ok = extreme_ok and extreme.solved
+	var tiny := ShadowPortalsSession.new(_shadow_definition(
+		{"columns": 1, "rows": 1, "pairs": 0}), 0)
+	check("portal das sombras: parâmetros limitados e fallback válido",
+		extreme_ok and tiny.columns == 5 and tiny.rows == 5 \
+		and tiny.pairs_count == 3 and not tiny.solved)
+	# Vista: portal com glifo+número, legenda com nome, toque-a-toque,
+	# arraste interpolado e teclado emitem só intenções.
+	var view := ShadowPortalsView.new()
+	add_child(view)
+	var view_session := ShadowPortalsSession.new(definition, 42)
+	view.set_board(view_session.board_state())
+	var emitted: Array[Dictionary] = []
+	view.action_requested.connect(func(action: String, payload: Dictionary) -> void:
+		emitted.append({"action": action, "payload": payload}))
+	var first_end: int = view_session.portal_ends[0]
+	var view_ok: bool = view._tiles.size() == 25 \
+		and view._status.text.contains("Portais conectados: 0 de 3") \
+		and view._legend.text.contains("◆1 losango") \
+		and view._legend.text.contains("▣ pedra") \
+		and view._tiles[first_end].text == "◆1" \
+		and view._undo_button.disabled
+	view._press_cell(first_end)
+	view_ok = view_ok and emitted.size() == 1 \
+		and emitted[0]["action"] == "select" \
+		and int(emitted[0]["payload"]["cell"]) == first_end
+	view_session.apply_action("select", {"cell": first_end})
+	view.set_board(view_session.board_state())
+	var next_cell: int = int((view_session._solution_paths[0] as Array)[1])
+	view._press_cell(next_cell)
+	view_ok = view_ok and emitted.size() == 2 \
+		and emitted[1]["action"] == "extend" \
+		and int(emitted[1]["payload"]["cell"]) == next_cell
+	# Arraste que pula duas células emite os dois segmentos em ordem.
+	emitted.clear()
+	view._drag_cell = first_end
+	var drag_target: int = first_end + 2 * view_session.columns
+	if drag_target >= 25:
+		drag_target = first_end - 2 * view_session.columns
+	view._drag_to(drag_target)
+	view_ok = view_ok and emitted.size() == 2 \
+		and emitted.all(func(e: Dictionary) -> bool: return e["action"] == "extend")
+	# Teclado: número seleciona o par, Z desfaz.
+	emitted.clear()
+	view_ok = view_ok and view._handle_key(KEY_2) \
+		and emitted.size() == 1 and emitted[0]["action"] == "select" \
+		and int(emitted[0]["payload"]["cell"]) == view_session.portal_ends[2] \
+		and view._handle_key(KEY_Z) \
+		and emitted[1]["action"] == "undo"
+	remove_child(view)
+	view.free()
+	check("portal das sombras: vista glifo+número, toque-a-toque, arraste e teclado",
+		view_ok)
+	# Lifecycle em rede: seed/solução fora do JSON público,
+	# concorrência serializada, reset, prazo e recompensa única.
+	var run := PuzzleRun.new(definition, "shadow-net", 42, true)
+	var portals: ShadowPortalsSession = run.session
+	var public_state: Dictionary = run.public_state(Time.get_ticks_msec())
+	var public_json: String = JSON.stringify(public_state)
+	var board_keys: Array = public_state["board"].keys()
+	board_keys.sort()
+	check("portal das sombras: seed e solução ausentes do estado público",
+		not public_json.contains("\"seed\"")
+		and not public_json.contains("\"solution\"")
+		and not public_json.contains("\"target\"")
+		and not public_json.contains("\"expected\"")
+		and not public_json.contains("\"initial\"")
+		and board_keys == ["active_pair", "columns", "connected_count",
+			"feedback", "moves_used", "obstacles", "pairs", "rows", "total"]
+		and int(public_state["length"]) == portals.pairs_count)
+	# Dois atores com a mesma revisão estendem para a mesma célula:
+	# o primeiro entra, o segundo é recusado sem duplicar o segmento;
+	# segmentos seguintes de atores diferentes somam na ordem.
+	var solution0: Array = portals._solution_paths[0]
+	run.dispatch(envelope(run, "select", {"cell": int(solution0[0])}),
+		1, Time.get_ticks_msec())
+	var actor_a: Dictionary = envelope(run, "extend",
+		{"cell": int(solution0[1])})
+	var actor_b: Dictionary = envelope(run, "extend",
+		{"cell": int(solution0[1])})
+	actor_b["revision"] = actor_a["revision"]
+	var actor_c: Dictionary = envelope(run, "extend",
+		{"cell": int(solution0[2])})
+	actor_c["revision"] = actor_a["revision"]
+	check("portal das sombras: concorrência serializada sem cruzar",
+		run.dispatch(actor_a, 1, Time.get_ticks_msec()).is_empty()
+		and not run.dispatch(actor_b, 2, Time.get_ticks_msec()).is_empty()
+		and run.dispatch(actor_c, 2, Time.get_ticks_msec()).is_empty()
+		and (portals.paths[0] as Array).size() == 3
+		and portals.moves_used == 2)
+	check("portal das sombras: reset restaura tabuleiro inicial",
+		run.dispatch(envelope(run, "reset", {}), 1,
+			Time.get_ticks_msec()).is_empty()
+		and portals.active_pair == -1 and portals.moves_used == 0
+		and not portals.solved)
+	var deadline_run := PuzzleRun.new(definition, "shadow-deadline", 42, true)
+	deadline_run.expire(deadline_run.deadline_msec)
+	check("portal das sombras: prazo do servidor encerra sem prêmio",
+		deadline_run.status == "FAILED"
+		and not deadline_run.dispatch(envelope(deadline_run, "select",
+			{"cell": (deadline_run.session as ShadowPortalsSession).portal_ends[0]}),
+			1, Time.get_ticks_msec()).is_empty()
+		and not deadline_run.take_reward())
+	var reward_run := PuzzleRun.new(definition, "shadow-reward", 5, true)
+	for action: Dictionary in solution_actions(reward_run.session):
+		reward_run.dispatch(envelope(reward_run, action["action"], action["payload"]),
+			1, Time.get_ticks_msec())
+	check("portal das sombras: recompensa uma única vez",
+		reward_run.status == "SOLVED" and reward_run.take_reward()
+		and not reward_run.take_reward())
+
+
 func _balance_solution(target: int) -> Array:
 	for a: int in 4:
 		for b: int in 3:
@@ -1719,6 +2009,15 @@ func solution_actions(session: PuzzleSession) -> Array[Dictionary]:
 					- crown.palette.find(crown.cells[cell]), crown.palette.size())
 				for turn: int in turns:
 					actions.append({"action": "cycle", "payload": {"cell": cell}})
+	elif session is ShadowPortalsSession:
+		var portals: ShadowPortalsSession = session
+		for pair: int in portals.pairs_count:
+			var path: Array = portals._solution_paths[pair]
+			actions.append({"action": "select",
+				"payload": {"cell": int(path[0])}})
+			for i: int in range(1, path.size()):
+				actions.append({"action": "extend",
+					"payload": {"cell": int(path[i])}})
 	elif session is OddPieceSession:
 		# Sessão nova: acertar as primeiras rodadas em sequência.
 		var odd: OddPieceSession = session

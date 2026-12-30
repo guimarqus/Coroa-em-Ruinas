@@ -6,6 +6,9 @@ var mask: int = -1
 var powered: bool = false
 ## MP08: máscara desenhada como água (azul) em vez de luz (dourado).
 var water: bool = false
+## MP13: cor do traço do caminho (um par de portais por cor, sempre
+## acompanhada de glifo+número); transparente = cor padrão da máscara.
+var line_color: Color = Color(0, 0, 0, 0)
 ## MP09: bitmask de paredes da célula (bit d = traço grosso na
 ## borda da direção d, mesma ordem de MazeSession.STEPS).
 var walls: int = 0
@@ -42,7 +45,7 @@ func _ready() -> void:
 func _draw() -> void:
 	var center: Vector2 = size * 0.5
 	if mask >= 0:
-		var color: Color = MedievalUI.ICE.lightened(0.55) if water else (MedievalUI.GOLD if powered else MedievalUI.PARCHMENT_DARK.darkened(0.4))
+		var color: Color = line_color if line_color.a > 0.0 else (MedievalUI.ICE.lightened(0.55) if water else (MedievalUI.GOLD if powered else MedievalUI.PARCHMENT_DARK.darkened(0.4)))
 		for direction: int in 4:
 			if mask & (1 << direction):
 				var endpoint: Vector2 = center + Vector2(CircuitSession.STEPS[direction]) * size.x * 0.43
