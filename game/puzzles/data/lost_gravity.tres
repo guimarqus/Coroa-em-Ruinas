@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://puzzles/puzzle_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"lost_gravity"
+kind = "lost_gravity"
+title = "Gravidade Perdida"
+instruction = "Mude a gravidade com as setas: o cristal ◆ desliza até uma pedra ▣ ou a borda. Pare na saída ★ e evite os poços ○."
+reward_points = 300
+reward_kind = "points"
+reward_label = "+300 pontos compartilhados"
+expected_seconds = 30
+network_seconds = 90
+parameters = {
+"columns": 6,
+"rows": 5,
+"walls": 6,
+"pits": 1,
+"min_solution": 3,
+"max_solution": 8,
+"move_limit_percent": 0
+}

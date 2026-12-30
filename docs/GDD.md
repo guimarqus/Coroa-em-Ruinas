@@ -253,8 +253,12 @@ recompensa escolher a próxima peça entre até 3 da fila) e MP13
 Portal das Sombras (conectar pares de portais iguais — glifo,
 número e nome — desenhando caminhos ortogonais por toque, arraste
 ou teclado, sem cruzar caminhos, pedras ou portais alheios; desfazer
-segmento e limpar par; preencher a grade não é objetivo; +300).
-São 14 tipos na seleção anti-repetição.
+segmento e limpar par; preencher a grade não é objetivo; +300) e
+MP14 Gravidade Perdida (mudar a direção da gravidade faz o cristal
+◆ deslizar até pedra ▣ ou borda; a saída ★ é ponto de parada e
+poço ○ devolve o cristal ao início sem falhar; bloqueio imediato
+não gasta mudança; +300 — a gravidade da arena não muda sem
+aprovação do proprietário). São 15 tipos na seleção anti-repetição.
 Solo pausa a
 construção com o painel aberto e sem limite de tempo; em rede o painel
 é não modal, a construção continua, o prazo é do servidor (60–120 s

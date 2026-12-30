@@ -70,6 +70,25 @@ difícil (7×6, 5 pares, obstáculos ▣) são só parâmetros testados,
 ainda não selecionados em jogo. Seleção anti-repetição com **14
 tipos**. Restam MP14–MP15 neste lote.
 
+**MP14 Gravidade Perdida entregue** (2026-12-30, terceira etapa do
+lote MP12–MP15 aprovado; sem bump de versão nem fechamento do
+lote): grade 6×5 com 6 pedras ▣ e 1 poço ○; escolher uma seta faz
+o cristal ◆ deslizar até pedra ou borda, a saída ★ é ponto de
+parada (regra explícita da especificação), poço devolve o cristal
+ao início ◇ sem falhar e bloqueio imediato não gasta mudança
+(feedback sincronizado, como a parede do MP09). Geração por seed
+validada por BFS sobre posição+gravidade, solução entre 3 e 8
+mudanças, solução/seed fora do estado público; prazo de rede 90 s.
+Decisão (ambiguidade "benefício arcano, não alterar gravidade da
+arena sem aprovação"): prêmio é **+300 pontos** (`points`, como
+MP10/MP11/MP13) — sem aprovação para mexer na gravidade da arena
+e com o Tempo Arcano do MP06 já cobrindo queda lenta, nenhum
+efeito novo na simulação. Média (7×6, 9 pedras, 2 poços) e difícil
+(7×6, 11 pedras, 3 poços, limite de mudanças = 150% da solução +
+folga, nunca abaixo de solução + 4) são só parâmetros testados,
+ainda não selecionados em jogo. Seleção anti-repetição com **15
+tipos**. Resta MP15 neste lote.
+
 Sigilos fora do estado público testados nos quatro tipos (seed,
 solução, regra/alvo da rodada atual). Suíte de puzzles **227/227** e
 harness solo **95/95** no fechamento (evidência 43, com limitações:
@@ -125,7 +144,8 @@ roteiro party-3 (7/8 na suíte fase3, sessão isolada verde).
 | MP11 Peça Intrusa | Feito (fácil) | 3 rodadas × 6 peças, 5 famílias curadas, erro explica e avança; 7–8 peças por parâmetros |
 | MP12 Coroa Simétrica | Feito (fácil) | 4×4, eixo vertical/horizontal pela seed, escolha da próxima peça; irregular/dois eixos/setas orientadas por parâmetros |
 | MP13 Portal das Sombras | Feito (fácil) | 5×5, 3 pares, toque/arraste/teclado, desfazer/limpar, +300; 6×6/5 pares e 7×6 com obstáculos por parâmetros |
-| MP14–MP19 variedade | Falta | Restante do lote MP12–MP15 (MP14–MP15) e MP16–MP19, um lote por entrega |
+| MP14 Gravidade Perdida | Feito (fácil) | 6×5, deslize até pedra/borda, saída é parada, poço volta ao início, +300; 7×6 e limite de mudanças por parâmetros |
+| MP15–MP19 variedade | Falta | Restante do lote MP12–MP15 (MP15) e MP16–MP19, um lote por entrega |
 | Dificuldade por fase/jogadores (§3) | Parcial | Definição tem difficulty/expected/network_seconds; seleção ainda não escala |
 | Recompensas novas (§10) | Parcial | Recarga/reserva/escolha da próxima/+300/Tempo Arcano (MP06)/Visão do futuro (MP09); sem escudo, bênção de equilíbrio etc. |
 | Multiplayer autoritativo 1–4 (§9) | Feito p/ tipos atuais | 4 peers testados por tipo; reconexão no meio do puzzle testada; latência artificial de puzzle não medida isolada |

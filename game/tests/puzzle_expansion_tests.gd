@@ -102,6 +102,7 @@ func _test_generators() -> void:
 	_test_odd_piece()
 	_test_symmetric_crown()
 	_test_shadow_portals()
+	_test_lost_gravity()
 
 
 func _test_alchemy() -> void:
@@ -631,8 +632,8 @@ func _test_maze() -> void:
 	check("labirinto: recompensa é a Visão do futuro (revelar próximas peças)",
 		definition.reward_kind == "reveal_next" and definition.reward_points == 0
 		and definition.reward_label.contains("3 próximas peças"))
-	check("labirinto: seleção anti-repetição tem 14 tipos",
-		PuzzleRegistry.ORDER.size() == 14 and "arcane_maze" in PuzzleRegistry.ORDER)
+	check("labirinto: seleção anti-repetição tem 15 tipos",
+		PuzzleRegistry.ORDER.size() == 15 and "arcane_maze" in PuzzleRegistry.ORDER)
 	# Fácil/médio/difícil por parâmetros: seeds 0–99 reproduzíveis,
 	# diversas, conectadas, solucionáveis por BFS (posição+inventário
 	# no difícil), iniciais não resolvidas e limite compatível.
@@ -856,8 +857,8 @@ func _test_cursed_runes() -> void:
 		and definition.reward_label == "+300 pontos compartilhados"
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("size", 0)) == 3)
-	check("runas amaldiçoadas: seleção anti-repetição tem 14 tipos",
-		PuzzleRegistry.ORDER.size() == 14 and "cursed_runes" in PuzzleRegistry.ORDER)
+	check("runas amaldiçoadas: seleção anti-repetição tem 15 tipos",
+		PuzzleRegistry.ORDER.size() == 15 and "cursed_runes" in PuzzleRegistry.ORDER)
 	# Fácil 3×3 em jogo; médio 4×4 e difícil 5×5 só por parâmetros.
 	# Seeds 0–99: reproduzíveis, diversas, iniciais não resolvidas e
 	# não triviais, solucionáveis pela solução (paridade) e pela
@@ -1141,9 +1142,9 @@ func _test_odd_piece() -> void:
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("rounds", 0)) == 3
 		and int(definition.parameters.get("items", 0)) == 6)
-	check("peça intrusa: seleção anti-repetição tem 14 tipos",
-		PuzzleRegistry.ORDER.size() == 14 and "odd_piece" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 13)
+	check("peça intrusa: seleção anti-repetição tem 15 tipos",
+		PuzzleRegistry.ORDER.size() == 15 and "odd_piece" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 14)
 	# Fácil 3 rodadas × 6 peças em jogo; média/difícil só por
 	# parâmetros (7–8 peças) e variante curta (2 rodadas × 5).
 	# Seeds 0–99: reproduzíveis, diversas, intrusa única em todas
@@ -1390,9 +1391,9 @@ func _test_symmetric_crown() -> void:
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("columns", 0)) == 4
 		and int(definition.parameters.get("rows", 0)) == 4)
-	check("coroa simétrica: seleção anti-repetição tem 14 tipos",
-		PuzzleRegistry.ORDER.size() == 14 and "symmetric_crown" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 13)
+	check("coroa simétrica: seleção anti-repetição tem 15 tipos",
+		PuzzleRegistry.ORDER.size() == 15 and "symmetric_crown" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 14)
 	# Fácil 4×4 (eixo sorteado) em jogo; médio irregular, difícil
 	# dois eixos com setas orientadas e eixo central ímpar só por
 	# parâmetros. Seeds 0–99: reproduzíveis, diversas, início não
@@ -1640,9 +1641,9 @@ func _test_shadow_portals() -> void:
 		and int(definition.parameters.get("columns", 0)) == 5
 		and int(definition.parameters.get("rows", 0)) == 5
 		and int(definition.parameters.get("pairs", 0)) == 3)
-	check("portal das sombras: seleção anti-repetição tem 14 tipos",
-		PuzzleRegistry.ORDER.size() == 14 and "shadow_portals" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 13)
+	check("portal das sombras: seleção anti-repetição tem 15 tipos",
+		PuzzleRegistry.ORDER.size() == 15 and "shadow_portals" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 14)
 	# Fácil 5×5/3 pares em jogo; médio 6×6/5 pares e difícil 7×6/5
 	# pares com obstáculos só por parâmetros. Seeds 0–99:
 	# reproduzíveis, diversas, extremos distintos e distantes,
@@ -1913,6 +1914,251 @@ func _test_shadow_portals() -> void:
 		and not reward_run.take_reward())
 
 
+func _gravity_definition(parameters: Dictionary) -> PuzzleDefinition:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["lost_gravity"].duplicate(true)
+	if not parameters.is_empty():
+		definition.parameters = parameters
+	return definition
+
+
+func _test_lost_gravity() -> void:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["lost_gravity"]
+	check("gravidade perdida: prêmio +300 e prazo de rede 90 s",
+		definition.reward_kind == "points" and definition.reward_points == 300
+		and definition.reward_label == "+300 pontos compartilhados"
+		and definition.network_seconds == 90
+		and int(definition.parameters.get("columns", 0)) == 6
+		and int(definition.parameters.get("rows", 0)) == 5
+		and int(definition.parameters.get("move_limit_percent", -1)) == 0)
+	check("gravidade perdida: seleção anti-repetição tem 15 tipos",
+		PuzzleRegistry.ORDER.size() == 15 and "lost_gravity" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 14)
+	# Fácil 6×5 sem limite em jogo; médio 7×6 e difícil 7×6 com
+	# limite de mudanças só por parâmetros. Seeds 0–99: reproduzíveis,
+	# diversas, solução BFS dentro da faixa (nem trivial nem longa),
+	# vitória deslizando e reset.
+	var difficulties: Array[Dictionary] = [
+		{"name": "fácil 6×5 sem limite", "parameters": {},
+			"walls": 6, "pits": 1, "min": 3, "max": 8, "limit": false},
+		{"name": "médio 7×6", "parameters": {"columns": 7, "rows": 6,
+			"walls": 9, "pits": 2, "min_solution": 4, "max_solution": 9,
+			"move_limit_percent": 0},
+			"walls": 9, "pits": 2, "min": 4, "max": 9, "limit": false},
+		{"name": "difícil 7×6 com limite", "parameters": {"columns": 7,
+			"rows": 6, "walls": 11, "pits": 3, "min_solution": 4,
+			"max_solution": 10, "move_limit_percent": 150,
+			"move_limit_bonus": 4},
+			"walls": 11, "pits": 3, "min": 4, "max": 10, "limit": true},
+	]
+	for difficulty: Dictionary in difficulties:
+		var tuned: PuzzleDefinition = _gravity_definition(difficulty["parameters"])
+		var ok: bool = true
+		var layouts: Dictionary = {}
+		for seed_value: int in 100:
+			var session := LostGravitySession.new(tuned, seed_value)
+			var repeated := LostGravitySession.new(tuned, seed_value)
+			layouts[str(session.walls) + str(session.pits)
+				+ str(session.start_cell) + "/" + str(session.exit_cell)] = true
+			ok = ok and session.walls == repeated.walls \
+				and session.pits == repeated.pits \
+				and session.start_cell == repeated.start_cell \
+				and session.exit_cell == repeated.exit_cell \
+				and session._solution == repeated._solution \
+				and not session.solved and not session.failed \
+				and session.crystal_cell == session.start_cell \
+				and session.start_cell != session.exit_cell \
+				and session.walls[session.start_cell] == 0 \
+				and session.walls[session.exit_cell] == 0 \
+				and session.pits[session.start_cell] == 0 \
+				and session.pits[session.exit_cell] == 0 \
+				and session.walls.count(1) == int(difficulty["walls"]) \
+				and session.pits.count(1) == int(difficulty["pits"]) \
+				and session._solution.size() >= int(difficulty["min"]) \
+				and session._solution.size() <= int(difficulty["max"]) \
+				and session.moves_used == 0 and session.falls == 0 \
+				and session.gravity == 2
+			if bool(difficulty["limit"]):
+				ok = ok and session.move_limit >= session._solution.size() + 4 \
+					and session.sequence_length() == session.move_limit
+			else:
+				ok = ok and session.move_limit == 0
+			for action: Dictionary in solution_actions(session):
+				ok = ok and session.apply_action(action["action"], action["payload"])
+			ok = ok and session.solved \
+				and session.crystal_cell == session.exit_cell \
+				and session.moves_used == session._solution.size() \
+				and session.falls == 0
+			session.reset()
+			ok = ok and not session.solved and not session.failed \
+				and session.crystal_cell == session.start_cell \
+				and session.moves_used == 0 and session.last_path.is_empty()
+		check("gravidade perdida %s: seeds 0–99 reproduzíveis, diversas, solução BFS na faixa, vitória e reset" % difficulty["name"],
+			ok and layouts.size() > 90)
+	# Tabuleiro manual (white-box) 6×5: início 24 (0,4), saída 5
+	# (5,0), pedra 11 (5,1) sob a saída, poço 8 (2,1).
+	var manual := LostGravitySession.new(definition, 3)
+	manual.walls.fill(0)
+	manual.pits.fill(0)
+	manual.walls[11] = 1
+	manual.pits[8] = 1
+	manual.start_cell = 24
+	manual.exit_cell = 5
+	manual.move_limit = 0
+	manual.reset()
+	# Bloqueio imediato (borda) não gasta mudança; entrada inválida
+	# recusada sem alterar nada.
+	check("gravidade perdida: borda imediata e entrada inválida sem gastar",
+		manual.apply_action("gravity", {"direction": 3})
+		and manual.crystal_cell == 24 and manual.moves_used == 0
+		and manual.gravity == 3
+		and manual.feedback.contains("sem gastar mudança")
+		and not manual.apply_action("gravity", {"direction": -1})
+		and not manual.apply_action("gravity", {"direction": 4})
+		and not manual.apply_action("gravity", {"direction": []})
+		and not manual.apply_action("gravity", {"direction": "1"})
+		and not manual.apply_action("gravity", {"direction": 0.5})
+		and not manual.apply_action("gravity", {})
+		and not manual.apply_action("move", {"direction": 1})
+		and manual.moves_used == 0)
+	# Deslize até a borda, parada antes da pedra e rastro público.
+	check("gravidade perdida: desliza até borda e para antes da pedra",
+		manual.apply_action("gravity", {"direction": 1})
+		and manual.crystal_cell == 29 and manual.moves_used == 1
+		and manual.last_path == [25, 26, 27, 28, 29]
+		and manual.apply_action("gravity", {"direction": 0})
+		and manual.crystal_cell == 17 and manual.moves_used == 2
+		and manual.last_path == [23, 17])
+	# Poço no caminho: cai, volta ao início, conta a mudança e a
+	# queda, gravidade volta para baixo — sem falhar o puzzle.
+	manual.crystal_cell = 2
+	check("gravidade perdida: poço devolve ao início sem falhar",
+		manual.apply_action("gravity", {"direction": 2})
+		and manual.crystal_cell == 24 and manual.falls == 1
+		and manual.moves_used == 3 and manual.gravity == 2
+		and not manual.failed and not manual.solved
+		and manual.feedback.contains("poço"))
+	# Saída é ponto de parada: vence mesmo com caminho além dela.
+	manual.exit_cell = 2
+	manual.crystal_cell = 0
+	check("gravidade perdida: parar na saída vence com caminho além",
+		manual.apply_action("gravity", {"direction": 1})
+		and manual.solved and manual.crystal_cell == 2
+		and not manual.apply_action("gravity", {"direction": 1}))
+	# Limite (só avançado): esgotar sem resolver falha; resolver na
+	# última mudança vence.
+	manual.exit_cell = 5
+	manual.reset()
+	manual.move_limit = 1
+	check("gravidade perdida: limite esgotado falha sem bloquear",
+		manual.apply_action("gravity", {"direction": 1})
+		and manual.failed and not manual.solved
+		and not manual.apply_action("gravity", {"direction": 0}))
+	manual.reset()
+	manual.move_limit = 1
+	manual.crystal_cell = 0
+	check("gravidade perdida: resolver na última mudança vence",
+		manual.apply_action("gravity", {"direction": 1})
+		and manual.solved and not manual.failed)
+	# Parâmetros extremos limitados, com fallback solucionável.
+	var extreme := LostGravitySession.new(_gravity_definition(
+		{"columns": 99, "rows": 1, "walls": 99, "pits": 99,
+		"min_solution": 99, "max_solution": 99,
+		"move_limit_percent": 999}), 0)
+	var extreme_ok: bool = extreme.columns == 7 and extreme.rows == 4 \
+		and not extreme.solved
+	for action: Dictionary in solution_actions(extreme):
+		extreme.apply_action(action["action"], action["payload"])
+	extreme_ok = extreme_ok and extreme.solved
+	var tiny := LostGravitySession.new(_gravity_definition(
+		{"columns": 1, "rows": 1, "walls": 0, "pits": 0}), 0)
+	for action: Dictionary in solution_actions(tiny):
+		tiny.apply_action(action["action"], action["payload"])
+	check("gravidade perdida: parâmetros limitados e fallback válido",
+		extreme_ok and tiny.columns == 5 and tiny.rows == 4 and tiny.solved)
+	# Vista: glifos com legenda nomeada, cruz de setas, teclado e
+	# deslize emitem só intenções; gravidade atual com contorno.
+	var view := LostGravityView.new()
+	add_child(view)
+	var view_session := LostGravitySession.new(definition, 42)
+	view.set_board(view_session.board_state())
+	var emitted: Array[Dictionary] = []
+	view.action_requested.connect(func(action: String, payload: Dictionary) -> void:
+		emitted.append({"action": action, "payload": payload}))
+	var view_ok: bool = view._tiles.size() == 30 \
+		and view._status.text.contains("Gravidade: ↓ baixo") \
+		and view._status.text.contains("sem limite") \
+		and view._legend.text.contains("◆ cristal") \
+		and view._legend.text.contains("○ poço") \
+		and view._legend.text.contains("★ saída") \
+		and view._tiles[view_session.crystal_cell].text == "◆" \
+		and view._tiles[view_session.exit_cell].text == "★" \
+		and view._pad_buttons[2].preview == 2 \
+		and view._pad_buttons[0].preview == 0
+	view._pad_buttons[1].pressed.emit()
+	view_ok = view_ok and emitted.size() == 1 \
+		and emitted[0]["action"] == "gravity" \
+		and int(emitted[0]["payload"]["direction"]) == 1 \
+		and LostGravityView.direction_for_key(KEY_UP) == 0 \
+		and LostGravityView.direction_for_key(KEY_A) == 3 \
+		and LostGravityView.direction_for_key(KEY_SPACE) == -1 \
+		and LostGravityView.direction_for_swipe(Vector2(60, 5)) == 1 \
+		and LostGravityView.direction_for_swipe(Vector2(3, -60)) == 0 \
+		and LostGravityView.direction_for_swipe(Vector2(4, 4)) == -1
+	remove_child(view)
+	view.free()
+	check("gravidade perdida: vista glifo+nome, cruz de setas, teclado e deslize",
+		view_ok)
+	# Lifecycle em rede: seed/solução fora do JSON público,
+	# concorrência serializada, reset, prazo e recompensa única.
+	var run := PuzzleRun.new(definition, "gravity-net", 42, true)
+	var gravity_session: LostGravitySession = run.session
+	var public_state: Dictionary = run.public_state(Time.get_ticks_msec())
+	var public_json: String = JSON.stringify(public_state)
+	var board_keys: Array = public_state["board"].keys()
+	board_keys.sort()
+	check("gravidade perdida: seed e solução ausentes do estado público",
+		not public_json.contains("\"seed\"")
+		and not public_json.contains("\"solution\"")
+		and not public_json.contains("\"target\"")
+		and not public_json.contains("\"expected\"")
+		and board_keys == ["columns", "crystal", "exit", "falls",
+			"feedback", "gravity", "last_path", "move_limit",
+			"moves_left", "moves_used", "pits", "rows", "start", "walls"])
+	# Dois atores com a mesma revisão escolhem a mesma gravidade: o
+	# primeiro desliza; o segundo, já encostado, só recebe o feedback
+	# de bloqueio — sem gastar outra mudança nem duplicar o deslize.
+	var first_direction: int = gravity_session._solution[0]
+	var actor_a: Dictionary = envelope(run, "gravity",
+		{"direction": first_direction})
+	var actor_b: Dictionary = envelope(run, "gravity",
+		{"direction": first_direction})
+	actor_b["revision"] = actor_a["revision"]
+	check("gravidade perdida: concorrência serializada sem duplicar deslize",
+		run.dispatch(actor_a, 1, Time.get_ticks_msec()).is_empty()
+		and run.dispatch(actor_b, 2, Time.get_ticks_msec()).is_empty()
+		and gravity_session.moves_used == 1
+		and gravity_session.feedback.contains("sem gastar mudança"))
+	check("gravidade perdida: reset restaura tabuleiro inicial",
+		run.dispatch(envelope(run, "reset", {}), 1,
+			Time.get_ticks_msec()).is_empty()
+		and gravity_session.crystal_cell == gravity_session.start_cell
+		and gravity_session.moves_used == 0 and not gravity_session.solved)
+	var deadline_run := PuzzleRun.new(definition, "gravity-deadline", 42, true)
+	deadline_run.expire(deadline_run.deadline_msec)
+	check("gravidade perdida: prazo do servidor encerra sem prêmio",
+		deadline_run.status == "FAILED"
+		and not deadline_run.dispatch(envelope(deadline_run, "gravity",
+			{"direction": 1}), 1, Time.get_ticks_msec()).is_empty()
+		and not deadline_run.take_reward())
+	var reward_run := PuzzleRun.new(definition, "gravity-reward", 5, true)
+	for action: Dictionary in solution_actions(reward_run.session):
+		reward_run.dispatch(envelope(reward_run, action["action"], action["payload"]),
+			1, Time.get_ticks_msec())
+	check("gravidade perdida: recompensa uma única vez",
+		reward_run.status == "SOLVED" and reward_run.take_reward()
+		and not reward_run.take_reward())
+
+
 func _balance_solution(target: int) -> Array:
 	for a: int in 4:
 		for b: int in 3:
@@ -2018,6 +2264,9 @@ func solution_actions(session: PuzzleSession) -> Array[Dictionary]:
 			for i: int in range(1, path.size()):
 				actions.append({"action": "extend",
 					"payload": {"cell": int(path[i])}})
+	elif session is LostGravitySession:
+		for direction: int in (session as LostGravitySession)._solution:
+			actions.append({"action": "gravity", "payload": {"direction": direction}})
 	elif session is OddPieceSession:
 		# Sessão nova: acertar as primeiras rodadas em sequência.
 		var odd: OddPieceSession = session
