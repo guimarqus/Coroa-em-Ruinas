@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://puzzles/puzzle_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"protect_mushroom"
+kind = "protect_mushroom"
+title = "Proteja o Cogumelo"
+instruction = "Monte barreiras sobre a trajetória tracejada das esferas e confirme a simulação: o cogumelo precisa ficar intacto."
+reward_points = 300
+reward_kind = "points"
+reward_label = "+300 pontos compartilhados"
+expected_seconds = 25
+network_seconds = 90
+parameters = {
+"columns": 7,
+"rows": 5,
+"projectiles": 1,
+"diagonal": 0,
+"barriers": 2,
+"stones": 3
+}

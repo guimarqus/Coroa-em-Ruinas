@@ -269,7 +269,16 @@ tempo; fácil independente com passo 10 e faixa de largura 20;
 acoplamento conhecido, limite de ajustes e estabilidade de 1 s
 julgada pelo relógio do servidor são parâmetros médio/difícil ainda
 não selecionados; +300 — sem sistema de reforço temporário no
-jogo). São 17 tipos na seleção anti-repetição.
+jogo) e MP17 Proteja o Cogumelo (arena lógica 7×5 separada da
+torre: esferas ● numeradas seguem a trajetória tracejada até o
+cogumelo; montar barreiras verticais/horizontais em células
+discretas e confirmar a simulação determinística — barreira
+perpendicular bloqueia, paralela passa, diagonal ricocheteia;
+falhar mantém a montagem e repetir não custa nada; fácil com uma
+trajetória e estoque de 2, duas trajetórias e ricochetes diagonais
+são parâmetros médio/difícil ainda não selecionados; +300 — sem
+sistema de escudo no jogo). São 18 tipos na seleção
+anti-repetição.
 Solo pausa a
 construção com o painel aberto e sem limite de tempo; em rede o painel
 é não modal, a construção continua, o prazo é do servidor (60–120 s

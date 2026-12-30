@@ -116,7 +116,11 @@ func _setup_arena(scene: String, stage_index: int, mage_id: String) -> void:
 			# (ex.: canais com água no MP08), sem resolver.
 			var helper: Node = load("res://tests/puzzle_expansion_tests.gd").new()
 			var actions: Array[Dictionary] = helper.solution_actions(_arena._sim.puzzle_run.session)
-			for i: int in actions.size() / 2 + 1:
+			# Metade sem resolver: soluções curtas (MP17: montar +
+			# confirmar) param antes da ação final.
+			var partial_count: int = clampi(actions.size() / 2, 1,
+				maxi(1, actions.size() - 1))
+			for i: int in partial_count:
 				if not _arena._sim.puzzle_run.session.solved:
 					_arena._on_construction_action(actions[i]["action"], actions[i]["payload"])
 			helper.free()

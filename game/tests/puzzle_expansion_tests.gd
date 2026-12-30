@@ -105,6 +105,7 @@ func _test_generators() -> void:
 	_test_lost_gravity()
 	_test_torn_grimoire()
 	_test_ancestral_forge()
+	_test_protect_mushroom()
 
 
 func _test_alchemy() -> void:
@@ -634,8 +635,8 @@ func _test_maze() -> void:
 	check("labirinto: recompensa é a Visão do futuro (revelar próximas peças)",
 		definition.reward_kind == "reveal_next" and definition.reward_points == 0
 		and definition.reward_label.contains("3 próximas peças"))
-	check("labirinto: seleção anti-repetição tem 17 tipos",
-		PuzzleRegistry.ORDER.size() == 17 and "arcane_maze" in PuzzleRegistry.ORDER)
+	check("labirinto: seleção anti-repetição tem 18 tipos",
+		PuzzleRegistry.ORDER.size() == 18 and "arcane_maze" in PuzzleRegistry.ORDER)
 	# Fácil/médio/difícil por parâmetros: seeds 0–99 reproduzíveis,
 	# diversas, conectadas, solucionáveis por BFS (posição+inventário
 	# no difícil), iniciais não resolvidas e limite compatível.
@@ -859,8 +860,8 @@ func _test_cursed_runes() -> void:
 		and definition.reward_label == "+300 pontos compartilhados"
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("size", 0)) == 3)
-	check("runas amaldiçoadas: seleção anti-repetição tem 17 tipos",
-		PuzzleRegistry.ORDER.size() == 17 and "cursed_runes" in PuzzleRegistry.ORDER)
+	check("runas amaldiçoadas: seleção anti-repetição tem 18 tipos",
+		PuzzleRegistry.ORDER.size() == 18 and "cursed_runes" in PuzzleRegistry.ORDER)
 	# Fácil 3×3 em jogo; médio 4×4 e difícil 5×5 só por parâmetros.
 	# Seeds 0–99: reproduzíveis, diversas, iniciais não resolvidas e
 	# não triviais, solucionáveis pela solução (paridade) e pela
@@ -1144,9 +1145,9 @@ func _test_odd_piece() -> void:
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("rounds", 0)) == 3
 		and int(definition.parameters.get("items", 0)) == 6)
-	check("peça intrusa: seleção anti-repetição tem 17 tipos",
-		PuzzleRegistry.ORDER.size() == 17 and "odd_piece" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 16)
+	check("peça intrusa: seleção anti-repetição tem 18 tipos",
+		PuzzleRegistry.ORDER.size() == 18 and "odd_piece" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 17)
 	# Fácil 3 rodadas × 6 peças em jogo; média/difícil só por
 	# parâmetros (7–8 peças) e variante curta (2 rodadas × 5).
 	# Seeds 0–99: reproduzíveis, diversas, intrusa única em todas
@@ -1393,9 +1394,9 @@ func _test_symmetric_crown() -> void:
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("columns", 0)) == 4
 		and int(definition.parameters.get("rows", 0)) == 4)
-	check("coroa simétrica: seleção anti-repetição tem 17 tipos",
-		PuzzleRegistry.ORDER.size() == 17 and "symmetric_crown" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 16)
+	check("coroa simétrica: seleção anti-repetição tem 18 tipos",
+		PuzzleRegistry.ORDER.size() == 18 and "symmetric_crown" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 17)
 	# Fácil 4×4 (eixo sorteado) em jogo; médio irregular, difícil
 	# dois eixos com setas orientadas e eixo central ímpar só por
 	# parâmetros. Seeds 0–99: reproduzíveis, diversas, início não
@@ -1643,9 +1644,9 @@ func _test_shadow_portals() -> void:
 		and int(definition.parameters.get("columns", 0)) == 5
 		and int(definition.parameters.get("rows", 0)) == 5
 		and int(definition.parameters.get("pairs", 0)) == 3)
-	check("portal das sombras: seleção anti-repetição tem 17 tipos",
-		PuzzleRegistry.ORDER.size() == 17 and "shadow_portals" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 16)
+	check("portal das sombras: seleção anti-repetição tem 18 tipos",
+		PuzzleRegistry.ORDER.size() == 18 and "shadow_portals" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 17)
 	# Fácil 5×5/3 pares em jogo; médio 6×6/5 pares e difícil 7×6/5
 	# pares com obstáculos só por parâmetros. Seeds 0–99:
 	# reproduzíveis, diversas, extremos distintos e distantes,
@@ -1932,9 +1933,9 @@ func _test_lost_gravity() -> void:
 		and int(definition.parameters.get("columns", 0)) == 6
 		and int(definition.parameters.get("rows", 0)) == 5
 		and int(definition.parameters.get("move_limit_percent", -1)) == 0)
-	check("gravidade perdida: seleção anti-repetição tem 17 tipos",
-		PuzzleRegistry.ORDER.size() == 17 and "lost_gravity" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 16)
+	check("gravidade perdida: seleção anti-repetição tem 18 tipos",
+		PuzzleRegistry.ORDER.size() == 18 and "lost_gravity" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 17)
 	# Fácil 6×5 sem limite em jogo; médio 7×6 e difícil 7×6 com
 	# limite de mudanças só por parâmetros. Seeds 0–99: reproduzíveis,
 	# diversas, solução BFS dentro da faixa (nem trivial nem longa),
@@ -2177,9 +2178,9 @@ func _test_torn_grimoire() -> void:
 		and int(definition.parameters.get("columns", 0)) == 3
 		and int(definition.parameters.get("rows", 0)) == 2
 		and int(definition.parameters.get("rotation", -1)) == 0)
-	check("grimório rasgado: seleção anti-repetição tem 17 tipos",
-		PuzzleRegistry.ORDER.size() == 17 and "torn_grimoire" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 16)
+	check("grimório rasgado: seleção anti-repetição tem 18 tipos",
+		PuzzleRegistry.ORDER.size() == 18 and "torn_grimoire" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 17)
 	# Fácil 3×2 sem rotação em jogo; médio 3×3 e difícil 4×4 com
 	# rotação só por parâmetros. Seeds 0–99: reproduzíveis, diversas,
 	# bandeja é permutação fora da ordem da ilustração, marcas de
@@ -2475,9 +2476,9 @@ func _test_ancestral_forge() -> void:
 		and int(definition.parameters.get("coupling", -1)) == 0
 		and int(definition.parameters.get("band_width", 0)) == 20
 		and int(definition.parameters.get("stability_ms", -1)) == 0)
-	check("forja ancestral: seleção anti-repetição tem 17 tipos",
-		PuzzleRegistry.ORDER.size() == 17 and "ancestral_forge" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 16)
+	check("forja ancestral: seleção anti-repetição tem 18 tipos",
+		PuzzleRegistry.ORDER.size() == 18 and "ancestral_forge" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 17)
 	# Fácil independente em jogo; médio com acoplamento e difícil com
 	# faixa estreita, limite de ajustes e estabilidade de 1 s só por
 	# parâmetros. Seeds 0–99: reproduzíveis, diversas, nascem com
@@ -2812,6 +2813,394 @@ func _test_ancestral_forge() -> void:
 		and steady_run.take_reward() and not steady_run.take_reward())
 
 
+func _mushroom_definition(parameters: Dictionary) -> PuzzleDefinition:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["protect_mushroom"].duplicate(true)
+	if not parameters.is_empty():
+		definition.parameters = parameters
+	return definition
+
+
+## Busca independente (subconjuntos de barreiras sobre as
+## trajetórias previstas, nas duas rotações): prova de que existe
+## montagem dentro do estoque que protege, sem usar a solução
+## guardada pelo gerador.
+func _mushroom_search(session: ProtectMushroomSession,
+		candidates: Array, start: int, barriers: Array[int],
+		slots_left: int) -> bool:
+	var all_safe: bool = true
+	for i: int in session.emitter_cells.size():
+		var result: Dictionary = ProtectMushroomSession.simulate(
+			session.columns, session.rows, session.mushroom_cell,
+			session.stones, barriers, session.emitter_cells[i],
+			session.emitter_dx[i], session.emitter_dy[i])
+		if result["outcome"] == ProtectMushroomSession.OUTCOME_HIT:
+			all_safe = false
+			break
+	if all_safe:
+		return true
+	if slots_left <= 0:
+		return false
+	for index: int in range(start, candidates.size()):
+		var candidate: Array = candidates[index]
+		var cell: int = int(candidate[0])
+		if barriers[cell] >= 0:
+			continue
+		barriers[cell] = int(candidate[1])
+		if _mushroom_search(session, candidates, index + 1, barriers,
+				slots_left - 1):
+			return true
+		barriers[cell] = -1
+	return false
+
+
+func _mushroom_solver_ok(session: ProtectMushroomSession) -> bool:
+	var candidate_cells: Dictionary = {}
+	for path: Array in session.preview_paths:
+		for step: int in range(1, path.size() - 1):
+			candidate_cells[int(path[step])] = true
+	var candidates: Array = []
+	for cell: int in candidate_cells:
+		candidates.append([cell, ProtectMushroomSession.ORIENTATION_HORIZONTAL])
+		candidates.append([cell, ProtectMushroomSession.ORIENTATION_VERTICAL])
+	var barriers: Array[int] = []
+	barriers.resize(session.columns * session.rows)
+	barriers.fill(-1)
+	return _mushroom_search(session, candidates, 0, barriers,
+		session.barrier_stock)
+
+
+func _test_protect_mushroom() -> void:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["protect_mushroom"]
+	check("proteja o cogumelo: prêmio +300 e prazo de rede 90 s",
+		definition.reward_kind == "points" and definition.reward_points == 300
+		and definition.reward_label == "+300 pontos compartilhados"
+		and definition.network_seconds == 90
+		and int(definition.parameters.get("projectiles", 0)) == 1
+		and int(definition.parameters.get("diagonal", -1)) == 0
+		and int(definition.parameters.get("barriers", 0)) == 2)
+	check("proteja o cogumelo: seleção anti-repetição tem 18 tipos",
+		PuzzleRegistry.ORDER.size() == 18 and "protect_mushroom" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 17)
+	# Fácil em jogo (1 trajetória ortogonal, estoque 2); médio (2
+	# ortogonais, estoque 2) e difícil (2 diagonais com ricochete,
+	# estoque 3) só por parâmetros. Seeds 0–99: reproduzíveis,
+	# diversas, trajetória prevista atinge o cogumelo sem barreiras,
+	# pedras fora da prévia, solução de referência protege ao
+	# confirmar e reset limpa a montagem.
+	var difficulties: Array[Dictionary] = [
+		{"name": "fácil uma trajetória", "parameters": {},
+			"projectiles": 1, "diagonal": false, "stock": 2},
+		{"name": "médio duas trajetórias", "parameters": {"columns": 7,
+			"rows": 5, "projectiles": 2, "diagonal": 0, "barriers": 2,
+			"stones": 3},
+			"projectiles": 2, "diagonal": false, "stock": 2},
+		{"name": "difícil ricochetes diagonais", "parameters": {"columns": 7,
+			"rows": 5, "projectiles": 2, "diagonal": 1, "barriers": 3,
+			"stones": 3},
+			"projectiles": 2, "diagonal": true, "stock": 3},
+	]
+	for difficulty: Dictionary in difficulties:
+		var tuned: PuzzleDefinition = _mushroom_definition(difficulty["parameters"])
+		var ok: bool = true
+		var layouts: Dictionary = {}
+		for seed_value: int in 100:
+			var session := ProtectMushroomSession.new(tuned, seed_value)
+			var repeated := ProtectMushroomSession.new(tuned, seed_value)
+			layouts[str(session.mushroom_cell) + str(session.emitter_cells)
+				+ str(session.emitter_dx) + str(session.emitter_dy)
+				+ str(session.stones)] = true
+			var stone_total: int = 0
+			for stone: int in session.stones:
+				stone_total += stone
+			ok = ok and session.mushroom_cell == repeated.mushroom_cell \
+				and session.emitter_cells == repeated.emitter_cells \
+				and session.emitter_dx == repeated.emitter_dx \
+				and session.emitter_dy == repeated.emitter_dy \
+				and session.stones == repeated.stones \
+				and session.preview_paths == repeated.preview_paths \
+				and session._solution == repeated._solution \
+				and not session.solved and not session.failed \
+				and session.placed() == 0 and session.simulations == 0 \
+				and session.emitter_cells.size() == int(difficulty["projectiles"]) \
+				and session.diagonal == bool(difficulty["diagonal"]) \
+				and session.barrier_stock == int(difficulty["stock"]) \
+				and session._solution.size() <= session.barrier_stock \
+				and stone_total == 3 \
+				and session.stones[session.mushroom_cell] == 0
+			var empty_barriers: Array[int] = []
+			empty_barriers.resize(session.columns * session.rows)
+			empty_barriers.fill(-1)
+			for i: int in session.emitter_cells.size():
+				var path: Array = session.preview_paths[i]
+				var unprotected: Dictionary = ProtectMushroomSession.simulate(
+					session.columns, session.rows, session.mushroom_cell,
+					session.stones, empty_barriers, session.emitter_cells[i],
+					session.emitter_dx[i], session.emitter_dy[i])
+				ok = ok and int(path[0]) == session.emitter_cells[i] \
+					and int(path[-1]) == session.mushroom_cell \
+					and unprotected["outcome"] == ProtectMushroomSession.OUTCOME_HIT \
+					and session.stones[session.emitter_cells[i]] == 0
+				for cell: Variant in path:
+					ok = ok and session.stones[int(cell)] == 0
+			for action: Dictionary in solution_actions(session):
+				ok = ok and session.apply_action(action["action"], action["payload"])
+			ok = ok and session.solved \
+				and session.safe_count == session.emitter_cells.size() \
+				and session.simulations == 1 \
+				and session.feedback.contains("intacto")
+			session.reset()
+			ok = ok and not session.solved and session.placed() == 0 \
+				and session.simulations == 0 and session.last_outcomes.is_empty()
+		check("proteja o cogumelo %s: seeds 0–99 reproduzíveis, diversas, solucionáveis e reset" % difficulty["name"],
+			ok and layouts.size() > 90)
+		var solver_ok: bool = true
+		for seed_value: int in 10:
+			solver_ok = solver_ok and _mushroom_solver_ok(
+				ProtectMushroomSession.new(tuned, seed_value))
+		check("proteja o cogumelo %s: busca independente confirma montagem no estoque" % difficulty["name"],
+			solver_ok)
+	# Regras da simulação lógica, caso a caso (grade 7×6 manual).
+	var no_stones: Array[int] = []
+	no_stones.resize(42)
+	var manual_barriers: Array[int] = []
+	manual_barriers.resize(42)
+	manual_barriers.fill(-1)
+	manual_barriers[2 * 7 + 3] = ProtectMushroomSession.ORIENTATION_VERTICAL
+	var blocked_h: Dictionary = ProtectMushroomSession.simulate(7, 6, 2 * 7 + 6,
+		no_stones, manual_barriers, 2 * 7, 1, 0)
+	manual_barriers[2 * 7 + 3] = ProtectMushroomSession.ORIENTATION_HORIZONTAL
+	var parallel_h: Dictionary = ProtectMushroomSession.simulate(7, 6, 2 * 7 + 6,
+		no_stones, manual_barriers, 2 * 7, 1, 0)
+	manual_barriers.fill(-1)
+	manual_barriers[3 * 7 + 3] = ProtectMushroomSession.ORIENTATION_HORIZONTAL
+	var blocked_v: Dictionary = ProtectMushroomSession.simulate(7, 6, 5 * 7 + 3,
+		no_stones, manual_barriers, 3, 0, 1)
+	manual_barriers[3 * 7 + 3] = ProtectMushroomSession.ORIENTATION_VERTICAL
+	var parallel_v: Dictionary = ProtectMushroomSession.simulate(7, 6, 5 * 7 + 3,
+		no_stones, manual_barriers, 3, 0, 1)
+	check("proteja o cogumelo: barreira perpendicular bloqueia e paralela passa",
+		blocked_h["outcome"] == ProtectMushroomSession.OUTCOME_BLOCKED
+		and parallel_h["outcome"] == ProtectMushroomSession.OUTCOME_HIT
+		and blocked_v["outcome"] == ProtectMushroomSession.OUTCOME_BLOCKED
+		and parallel_v["outcome"] == ProtectMushroomSession.OUTCOME_HIT)
+	manual_barriers.fill(-1)
+	manual_barriers[3 * 7 + 3] = ProtectMushroomSession.ORIENTATION_VERTICAL
+	var deflect_v: Dictionary = ProtectMushroomSession.simulate(7, 6, 5 * 7 + 5,
+		no_stones, manual_barriers, 7, 1, 1)
+	manual_barriers[3 * 7 + 3] = ProtectMushroomSession.ORIENTATION_HORIZONTAL
+	var deflect_h: Dictionary = ProtectMushroomSession.simulate(7, 6, 5 * 7 + 5,
+		no_stones, manual_barriers, 7, 1, 1)
+	check("proteja o cogumelo: diagonal ricocheteia na barreira e desvia",
+		deflect_v["outcome"] == ProtectMushroomSession.OUTCOME_DEVIATED
+		and deflect_h["outcome"] == ProtectMushroomSession.OUTCOME_DEVIATED)
+	manual_barriers.fill(-1)
+	var wall_bounce: Dictionary = ProtectMushroomSession.simulate(7, 6, 5 * 7 + 6,
+		no_stones, manual_barriers, 7, 1, -1)
+	var side_exit: Dictionary = ProtectMushroomSession.simulate(7, 6, 5 * 7 + 6,
+		no_stones, manual_barriers, 2 * 7, -1, 0)
+	var trapped: Dictionary = ProtectMushroomSession.simulate(7, 6, 5 * 7,
+		no_stones, manual_barriers, 3, 0, 1)
+	var stone_cells: Array[int] = no_stones.duplicate()
+	stone_cells[2 * 7 + 3] = 1
+	var stone_block: Dictionary = ProtectMushroomSession.simulate(7, 6, 2 * 7 + 6,
+		stone_cells, manual_barriers, 2 * 7, 1, 0)
+	check("proteja o cogumelo: parede ricocheteia, lateral desvia, pedra bloqueia e ciclo prende",
+		wall_bounce["outcome"] == ProtectMushroomSession.OUTCOME_HIT
+		and 1 in wall_bounce["path"]
+		and side_exit["outcome"] == ProtectMushroomSession.OUTCOME_DEVIATED
+		and trapped["outcome"] == ProtectMushroomSession.OUTCOME_TRAPPED
+		and stone_block["outcome"] == ProtectMushroomSession.OUTCOME_BLOCKED)
+	# Montar, confirmar, falhar sem perda, girar e confirmar de novo.
+	var retry := ProtectMushroomSession.new(definition, 42)
+	var solution_cell: int = int(retry._solution[0][0])
+	var solution_orientation: int = int(retry._solution[0][1])
+	var attempts_before: int = retry.attempts
+	var retry_ok: bool = retry.apply_action("place",
+		{"cell": solution_cell, "orientation": 1 - solution_orientation}) \
+		and retry.apply_action("confirm", {}) and not retry.solved \
+		and retry.attempts == attempts_before + 1 \
+		and retry.feedback.contains("atingiu o cogumelo") \
+		and retry.placed() == 1 \
+		and retry.apply_action("rotate", {"cell": solution_cell}) \
+		and retry.last_outcomes.is_empty() \
+		and retry.apply_action("confirm", {}) and retry.solved \
+		and not retry.apply_action("confirm", {}) \
+		and not retry.apply_action("remove", {"cell": solution_cell})
+	check("proteja o cogumelo: confirmar, falhar sem perda, girar e vencer",
+		retry_ok)
+	var invalid := ProtectMushroomSession.new(definition, 42)
+	var stone_cell: int = invalid.stones.find(1)
+	check("proteja o cogumelo: entrada inválida recusada sem alterar",
+		not invalid.apply_action("place", {"cell": invalid.mushroom_cell, "orientation": 1})
+		and not invalid.apply_action("place", {"cell": invalid.emitter_cells[0], "orientation": 1})
+		and not invalid.apply_action("place", {"cell": stone_cell, "orientation": 1})
+		and not invalid.apply_action("place", {"cell": -1, "orientation": 1})
+		and not invalid.apply_action("place", {"cell": 42, "orientation": 1})
+		and not invalid.apply_action("place", {"cell": [], "orientation": 1})
+		and not invalid.apply_action("place", {"cell": "3", "orientation": 1})
+		and not invalid.apply_action("place", {"cell": 3.5, "orientation": 1})
+		and not invalid.apply_action("place", {"cell": 0, "orientation": 2})
+		and not invalid.apply_action("place", {"cell": 0})
+		and not invalid.apply_action("rotate", {"cell": 0})
+		and not invalid.apply_action("remove", {"cell": 0})
+		and not invalid.apply_action("set", {"cell": 0, "orientation": 1})
+		and invalid.placed() == 0 and invalid.simulations == 0)
+	# Estoque limita a montagem; remover devolve a barreira.
+	var stock_session := ProtectMushroomSession.new(definition, 7)
+	var free_cells: Array[int] = []
+	for cell: int in stock_session.columns * stock_session.rows:
+		if cell != stock_session.mushroom_cell \
+				and cell not in stock_session.emitter_cells \
+				and stock_session.stones[cell] == 0:
+			free_cells.append(cell)
+	var stock_ok: bool = stock_session.apply_action("place",
+		{"cell": free_cells[0], "orientation": 1}) \
+		and stock_session.apply_action("place",
+			{"cell": free_cells[1], "orientation": 0}) \
+		and not stock_session.apply_action("place",
+			{"cell": free_cells[2], "orientation": 1}) \
+		and not stock_session.apply_action("place",
+			{"cell": free_cells[0], "orientation": 0}) \
+		and stock_session.apply_action("remove", {"cell": free_cells[0]}) \
+		and stock_session.apply_action("place",
+			{"cell": free_cells[2], "orientation": 1}) \
+		and stock_session.placed() == stock_session.barrier_stock
+	check("proteja o cogumelo: estoque de barreiras e remoção devolve",
+		stock_ok)
+	# Isolamento: sessões não compartilham montagem nem resultado.
+	var isolated_a := ProtectMushroomSession.new(definition, 42)
+	var isolated_b := ProtectMushroomSession.new(definition, 42)
+	isolated_a.apply_action("place",
+		{"cell": int(isolated_a._solution[0][0]),
+		"orientation": int(isolated_a._solution[0][1])})
+	isolated_a.apply_action("confirm", {})
+	check("proteja o cogumelo: sessões isoladas uma da outra",
+		isolated_a.solved and not isolated_b.solved
+		and isolated_b.placed() == 0 and isolated_b.simulations == 0)
+	# Parâmetros extremos limitados, ainda solucionáveis.
+	var extreme := ProtectMushroomSession.new(_mushroom_definition(
+		{"columns": 99, "rows": 99, "projectiles": 99, "diagonal": 1,
+		"barriers": 99, "stones": 99}), 0)
+	var extreme_ok: bool = extreme.columns == 8 and extreme.rows == 6 \
+		and extreme.emitter_cells.size() == 3 and extreme.diagonal \
+		and extreme.barrier_stock == 5 and not extreme.solved
+	for action: Dictionary in solution_actions(extreme):
+		extreme_ok = extreme_ok and extreme.apply_action(
+			action["action"], action["payload"])
+	check("proteja o cogumelo: parâmetros limitados e solucionável",
+		extreme_ok and extreme.solved)
+	# Vista: cogumelo/emissor numerado/tracejado, botões de rotação,
+	# remover, confirmar e teclado emitem intenções.
+	var view := ProtectMushroomView.new()
+	add_child(view)
+	var view_session := ProtectMushroomSession.new(definition, 42)
+	view.set_board(view_session.board_state())
+	var emitted: Array[Dictionary] = []
+	view.action_requested.connect(func(action: String, payload: Dictionary) -> void:
+		emitted.append({"action": action, "payload": payload}))
+	var preview_cell: int = int(view_session.preview_paths[0][1])
+	var view_ok: bool = view._cells.size() == 35 \
+		and view._cells[view_session.mushroom_cell].kind \
+			== ProtectMushroomView.KIND_MUSHROOM \
+		and view._cells[view_session.emitter_cells[0]].kind \
+			== ProtectMushroomView.KIND_EMITTER \
+		and view._cells[view_session.emitter_cells[0]].emitter_number == 1 \
+		and view._cells[preview_cell].path_number == 1 \
+		and view._status.text.contains("Esferas: 1") \
+		and view._status.text.contains("Barreiras: 0/2") \
+		and view._legend.text.contains("ricocheteia") \
+		and view._vertical_button.preview == 2
+	view._cells[preview_cell].pressed.emit()
+	view._horizontal_button.pressed.emit()
+	view_ok = view_ok and emitted.size() == 1 \
+		and emitted[0]["action"] == "place" \
+		and int(emitted[0]["payload"]["cell"]) == preview_cell \
+		and int(emitted[0]["payload"]["orientation"]) == 1 \
+		and view._horizontal_button.preview == 2 \
+		and view._vertical_button.preview == 0
+	view_session.apply_action("place",
+		{"cell": preview_cell, "orientation": 1})
+	view.set_board(view_session.board_state())
+	view._cells[preview_cell].pressed.emit()
+	view._remove_button.pressed.emit()
+	view._cells[preview_cell].pressed.emit()
+	view._confirm_button.pressed.emit()
+	view_ok = view_ok and emitted.size() == 4 \
+		and emitted[1]["action"] == "rotate" \
+		and emitted[2]["action"] == "remove" \
+		and emitted[3]["action"] == "confirm" \
+		and view._remove_button.preview == 2
+	var key_event := InputEventKey.new()
+	key_event.keycode = KEY_R
+	key_event.pressed = true
+	view._input(key_event)
+	key_event.keycode = KEY_ENTER
+	view._input(key_event)
+	view_ok = view_ok and emitted.size() == 5 \
+		and emitted[4]["action"] == "confirm" \
+		and view._vertical_button.preview == 2 \
+		and ProtectMushroomView.cursor_step_for_key(KEY_UP) == Vector2i(0, -1) \
+		and ProtectMushroomView.cursor_step_for_key(KEY_D) == Vector2i(1, 0) \
+		and ProtectMushroomView.cursor_step_for_key(KEY_X) == Vector2i.ZERO
+	remove_child(view)
+	view.free()
+	check("proteja o cogumelo: vista grade/botões/remover/confirmar/teclado",
+		view_ok)
+	# Lifecycle em rede: seed/solução fora do JSON público (prévia é
+	# pública por desenho), concorrência serializada, replay, reset,
+	# prazo e recompensa única.
+	var run := PuzzleRun.new(definition, "mushroom-net", 42, true)
+	var mushroom_session: ProtectMushroomSession = run.session
+	var public_state: Dictionary = run.public_state(Time.get_ticks_msec())
+	var public_json: String = JSON.stringify(public_state)
+	var board_keys: Array = public_state["board"].keys()
+	board_keys.sort()
+	check("proteja o cogumelo: seed e solução ausentes do estado público",
+		not public_json.contains("\"seed\"")
+		and not public_json.contains("\"solution\"")
+		and board_keys == ["barriers", "columns", "diagonal", "emitter_cells",
+			"emitter_dx", "emitter_dy", "feedback", "last_outcomes",
+			"last_paths", "mushroom", "placed", "preview_dirs",
+			"preview_paths", "projectiles", "rows", "safe_count",
+			"simulations", "stock", "stones"])
+	var actor_cells: Array[int] = []
+	for cell: int in mushroom_session.columns * mushroom_session.rows:
+		if cell != mushroom_session.mushroom_cell \
+				and cell not in mushroom_session.emitter_cells \
+				and mushroom_session.stones[cell] == 0:
+			actor_cells.append(cell)
+	var actor_a: Dictionary = envelope(run, "place",
+		{"cell": actor_cells[0], "orientation": 1})
+	var actor_b: Dictionary = envelope(run, "place",
+		{"cell": actor_cells[1], "orientation": 0})
+	actor_b["revision"] = actor_a["revision"]
+	check("proteja o cogumelo: concorrência serializada e replay recusado",
+		run.dispatch(actor_a, 1, Time.get_ticks_msec()).is_empty()
+		and run.dispatch(actor_b, 2, Time.get_ticks_msec()).is_empty()
+		and mushroom_session.placed() == 2
+		and not run.dispatch(actor_a, 1, Time.get_ticks_msec()).is_empty()
+		and mushroom_session.placed() == 2)
+	check("proteja o cogumelo: reset limpa a montagem",
+		run.dispatch(envelope(run, "reset", {}), 1,
+			Time.get_ticks_msec()).is_empty()
+		and mushroom_session.placed() == 0
+		and mushroom_session.simulations == 0)
+	var deadline_run := PuzzleRun.new(definition, "mushroom-deadline", 42, true)
+	deadline_run.expire(deadline_run.deadline_msec)
+	check("proteja o cogumelo: prazo do servidor encerra sem prêmio",
+		deadline_run.status == "FAILED"
+		and not deadline_run.dispatch(envelope(deadline_run, "confirm", {}), 1,
+			Time.get_ticks_msec()).is_empty()
+		and not deadline_run.take_reward())
+	var reward_run := PuzzleRun.new(definition, "mushroom-reward", 5, true)
+	for action: Dictionary in solution_actions(reward_run.session):
+		reward_run.dispatch(envelope(reward_run, action["action"],
+			action["payload"]), 1, Time.get_ticks_msec())
+	check("proteja o cogumelo: recompensa uma única vez",
+		reward_run.status == "SOLVED" and reward_run.take_reward()
+		and not reward_run.take_reward())
+
+
 func _balance_solution(target: int) -> Array:
 	for a: int in 4:
 		for b: int in 3:
@@ -2967,6 +3356,15 @@ func solution_actions(session: PuzzleSession) -> Array[Dictionary]:
 			for press: int in absi(presses):
 				actions.append({"action": "adjust", "payload": {
 					"gauge": gauge, "direction": signi(presses)}})
+	elif session is ProtectMushroomSession:
+		# Barreiras de referência do gerador e confirmação da
+		# simulação (a vitória só vem no "confirm").
+		var mushroom: ProtectMushroomSession = session
+		for barrier: Array in mushroom._solution:
+			actions.append({"action": "place", "payload": {
+				"cell": int(barrier[0]),
+				"orientation": int(barrier[1])}})
+		actions.append({"action": "confirm", "payload": {}})
 	elif session is OddPieceSession:
 		# Sessão nova: acertar as primeiras rodadas em sequência.
 		var odd: OddPieceSession = session

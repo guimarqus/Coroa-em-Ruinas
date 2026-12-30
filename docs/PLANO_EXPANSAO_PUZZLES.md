@@ -140,8 +140,33 @@ reenvia a intenção `hold`) são só parâmetros testados, ainda não
 selecionados em jogo. Para a estabilidade fechar o ciclo, o
 `PuzzleRun.expire` passou a transicionar SOLVED por passagem de
 tempo e a simulação concede a recompensa (idempotente) no tick ou
-na ação seguinte. Seleção anti-repetição com **17 tipos**. Restam
-MP17–MP19 neste lote.
+na ação seguinte. Seleção anti-repetição com **17 tipos**.
+**MP17 Proteja o Cogumelo entregue** (2026-12-30, segunda etapa do
+lote MP16–MP19; sem bump de versão nem fechamento do lote): arena
+lógica independente 7×5 (nunca o mundo físico da torre), esferas ●
+numeradas com trajetória prevista tracejada com setas rumo ao
+cogumelo de chapéu vermelho desenhado por formas, pedras ▣ fora da
+prévia e estoque de barreiras em células discretas com rotação
+vertical/horizontal (toque coloca, toque na barreira gira, modo
+Remover retira; setas/WASD + Espaço/R/X/Enter no teclado). Regra
+explícita na vista: barreira é um segmento — perpendicular bloqueia,
+paralela passa ao lado, diagonal ricocheteia invertendo a
+componente perpendicular; paredes do topo/base ricocheteiam e as
+laterais são abertas. O jogador monta e confirma a simulação
+lógica determinística julgada na sessão/servidor; falhar mantém a
+montagem para ajustar e confirmar de novo sem custo. Fácil: uma
+trajetória ortogonal, estoque de 2 barreiras; geração a partir de
+solução de referência conferida por simulação (sozinha e em
+conjunto, sem interferência) e por busca independente de
+subconjuntos nos testes, seed/solução fora do estado público
+(prévia é pública por desenho). Decisão (ambiguidade da
+especificação "escudo"): prêmio é **+300 pontos** (`points`, como
+MP13–MP16) — não há sistema de escudo no jogo e criar um mexeria
+na simulação sem aprovação/balanceamento; prazo de rede 90 s.
+Média (duas trajetórias ortogonais, estoque de 2) e difícil (duas
+trajetórias diagonais com ricochete nas paredes, estoque de 3) são
+só parâmetros testados, ainda não selecionados em jogo. Seleção
+anti-repetição com **18 tipos**. Restam MP18–MP19 neste lote.
 
 Validação final no ambiente do agente (headless/Xvfb — não é
 aparelho real): import 2 passadas limpas, `--check-only` nos 76
@@ -212,7 +237,8 @@ roteiro party-3 (7/8 na suíte fase3, sessão isolada verde).
 | MP14 Gravidade Perdida | Feito (fácil) | 6×5, deslize até pedra/borda, saída é parada, poço volta ao início, +300; 7×6 e limite de mudanças por parâmetros |
 | MP15 Grimório Rasgado | Feito (fácil) | 3×2 bandeja+grade+prévia, marcas de borda, equivalentes intercambiáveis, +300; 3×3 e 4×4 com rotação por parâmetros |
 | MP16 Forja Ancestral | Feito (fácil) | 3 indicadores independentes, passo 10, faixa 20, +300; acoplamento/limite/estabilidade 1 s (relógio do servidor) por parâmetros |
-| MP17–MP19 variedade | Falta | Restante do lote MP16–MP19, um lote por entrega |
+| MP17 Proteja o Cogumelo | Feito (fácil) | Arena lógica 7×5, 1 trajetória ortogonal, estoque de 2 barreiras com rotação, montar+confirmar simulação, repetir sem custo, +300; 2 trajetórias e ricochetes diagonais por parâmetros |
+| MP18–MP19 variedade | Falta | Restante do lote MP16–MP19, um lote por entrega |
 | Dificuldade por fase/jogadores (§3) | Parcial | Definição tem difficulty/expected/network_seconds; seleção ainda não escala |
 | Recompensas novas (§10) | Parcial | Recarga/reserva/escolha da próxima/+300/Tempo Arcano (MP06)/Visão do futuro (MP09); sem escudo, bênção de equilíbrio etc. |
 | Multiplayer autoritativo 1–4 (§9) | Feito p/ tipos atuais | 4 peers testados por tipo; reconexão no meio do puzzle testada; latência artificial de puzzle não medida isolada |
