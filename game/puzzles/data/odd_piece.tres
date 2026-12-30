@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://puzzles/puzzle_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"odd_piece"
+kind = "odd_piece"
+title = "Peça Intrusa"
+instruction = "Uma peça quebra a regra do conjunto: toque nela. Acerte 3 rodadas para vencer; errar mostra a regra e traz uma rodada nova, sem perder os acertos."
+reward_points = 300
+reward_kind = "points"
+reward_label = "+300 pontos compartilhados"
+expected_seconds = 25
+network_seconds = 90
+parameters = {
+"rounds": 3,
+"items": 6
+}

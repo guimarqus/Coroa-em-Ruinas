@@ -120,6 +120,7 @@ func update_state(p_state: Dictionary) -> void:
 			"enchanted_garden": _view = GardenView.new()
 			"arcane_maze": _view = MazeView.new()
 			"cursed_runes": _view = CursedRunesView.new()
+			"odd_piece": _view = OddPieceView.new()
 			_: _view = null
 		if _view != null:
 			_view.add_theme_constant_override("separation", 4)

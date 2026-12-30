@@ -99,6 +99,7 @@ func _test_generators() -> void:
 	_test_garden()
 	_test_maze()
 	_test_cursed_runes()
+	_test_odd_piece()
 
 
 func _test_alchemy() -> void:
@@ -628,8 +629,8 @@ func _test_maze() -> void:
 	check("labirinto: recompensa é a Visão do futuro (revelar próximas peças)",
 		definition.reward_kind == "reveal_next" and definition.reward_points == 0
 		and definition.reward_label.contains("3 próximas peças"))
-	check("labirinto: seleção anti-repetição tem 11 tipos",
-		PuzzleRegistry.ORDER.size() == 11 and "arcane_maze" in PuzzleRegistry.ORDER)
+	check("labirinto: seleção anti-repetição tem 12 tipos",
+		PuzzleRegistry.ORDER.size() == 12 and "arcane_maze" in PuzzleRegistry.ORDER)
 	# Fácil/médio/difícil por parâmetros: seeds 0–99 reproduzíveis,
 	# diversas, conectadas, solucionáveis por BFS (posição+inventário
 	# no difícil), iniciais não resolvidas e limite compatível.
@@ -853,8 +854,8 @@ func _test_cursed_runes() -> void:
 		and definition.reward_label == "+300 pontos compartilhados"
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("size", 0)) == 3)
-	check("runas amaldiçoadas: seleção anti-repetição tem 11 tipos",
-		PuzzleRegistry.ORDER.size() == 11 and "cursed_runes" in PuzzleRegistry.ORDER)
+	check("runas amaldiçoadas: seleção anti-repetição tem 12 tipos",
+		PuzzleRegistry.ORDER.size() == 12 and "cursed_runes" in PuzzleRegistry.ORDER)
 	# Fácil 3×3 em jogo; médio 4×4 e difícil 5×5 só por parâmetros.
 	# Seeds 0–99: reproduzíveis, diversas, iniciais não resolvidas e
 	# não triviais, solucionáveis pela solução (paridade) e pela
@@ -1066,6 +1067,312 @@ func _test_cursed_runes() -> void:
 		and not reward_run.take_reward())
 
 
+func _odd_definition(parameters: Dictionary) -> PuzzleDefinition:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["odd_piece"].duplicate(true)
+	if not parameters.is_empty():
+		definition.parameters = parameters
+	return definition
+
+
+## Unicidade da intrusa numa rodada gerada: exatamente uma peça
+## viola o atributo da regra, e é a intrusa registrada; glifo +
+## nome legíveis em todas; explicação em uma frase. No padrão
+## alternado, só corrigir a intrusa restaura a alternância.
+func _odd_round_ok(session: OddPieceSession, round_data: Dictionary) -> bool:
+	var items: Array = round_data["items"]
+	var odd_index: int = int(round_data["odd_index"])
+	if items.size() != session.item_count or odd_index < 0 \
+			or odd_index >= items.size():
+		return false
+	if str(round_data["family"]) not in OddPieceSession.FAMILIES:
+		return false
+	var explanation: String = str(round_data["explanation"])
+	if explanation.is_empty() or explanation.count(".") != 1 \
+			or not explanation.ends_with("."):
+		return false
+	var violators: Array[int] = []
+	var glyphs: Array[String] = []
+	for i: int in items.size():
+		var entry: Dictionary = items[i]
+		if str(entry["glyph"]).is_empty() or str(entry["name"]).is_empty():
+			return false
+		glyphs.append(str(entry["glyph"]))
+		if entry["attr"] != entry["expected"]:
+			violators.append(i)
+	if violators != [odd_index]:
+		return false
+	# Fora do padrão alternado, glifos distintos no fácil (banco
+	# maior que o conjunto): nenhuma peça se confunde com outra.
+	if str(round_data["family"]) != "alternado" and session.item_count <= 6:
+		var distinct: Dictionary = {}
+		for glyph: String in glyphs:
+			distinct[glyph] = true
+		if distinct.size() != glyphs.size():
+			return false
+	if str(round_data["family"]) == "alternado":
+		var symbols: Dictionary = {}
+		for entry: Dictionary in items:
+			symbols[str(entry["expected"])] = true
+		if symbols.size() != 2:
+			return false
+		var restored: Array[int] = []
+		for j: int in glyphs.size():
+			var candidate: Array[String] = glyphs.duplicate()
+			for symbol: String in symbols:
+				if symbol != glyphs[j]:
+					candidate[j] = symbol
+			var alternating: bool = candidate[0] != candidate[1]
+			for k: int in candidate.size():
+				alternating = alternating and candidate[k] == candidate[k % 2]
+			if alternating:
+				restored.append(j)
+		if restored != [odd_index]:
+			return false
+	return true
+
+
+func _test_odd_piece() -> void:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["odd_piece"]
+	check("peça intrusa: prêmio é +300 pontos compartilhados e prazo de rede 90 s",
+		definition.reward_kind == "points" and definition.reward_points == 300
+		and definition.reward_label == "+300 pontos compartilhados"
+		and definition.network_seconds == 90
+		and int(definition.parameters.get("rounds", 0)) == 3
+		and int(definition.parameters.get("items", 0)) == 6)
+	check("peça intrusa: seleção anti-repetição tem 12 tipos",
+		PuzzleRegistry.ORDER.size() == 12 and "odd_piece" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 11)
+	# Fácil 3 rodadas × 6 peças em jogo; média/difícil só por
+	# parâmetros (7–8 peças) e variante curta (2 rodadas × 5).
+	# Seeds 0–99: reproduzíveis, diversas, intrusa única em todas
+	# as rodadas/regras, família e regra sem repetir em seguida,
+	# vitória acertando as rodadas e reset restaurando o início.
+	var difficulties: Array[Dictionary] = [
+		{"name": "fácil 3×6", "parameters": {}},
+		{"name": "médio 3×7", "parameters": {"rounds": 3, "items": 7}},
+		{"name": "difícil 3×8", "parameters": {"rounds": 3, "items": 8}},
+		{"name": "curto 2×5", "parameters": {"rounds": 2, "items": 5}},
+	]
+	var families_seen: Dictionary = {}
+	for difficulty: Dictionary in difficulties:
+		var tuned: PuzzleDefinition = _odd_definition(difficulty["parameters"])
+		var ok: bool = true
+		var layouts: Dictionary = {}
+		for seed_value: int in 100:
+			var session := OddPieceSession.new(tuned, seed_value)
+			var repeated := OddPieceSession.new(tuned, seed_value)
+			session._ensure_round(5)
+			repeated._ensure_round(5)
+			ok = ok and str(session._round_cache) == str(repeated._round_cache) \
+				and session._solution == repeated._solution \
+				and not session.solved and not session.failed \
+				and session.round_number == 1 and session.progress == 0 \
+				and session.sequence_length() == session.rounds_needed
+			var first_items: Array[String] = []
+			for entry: Dictionary in session._round_cache[0]["items"]:
+				first_items.append(str(entry["glyph"]) + ":" + str(entry["name"]))
+			layouts["|".join(first_items) + "#" \
+				+ str(session._round_cache[0]["odd_index"])] = true
+			for i: int in session._round_cache.size():
+				var round_data: Dictionary = session._round_cache[i]
+				families_seen[str(round_data["family"])] = true
+				ok = ok and _odd_round_ok(session, round_data)
+				if i > 0:
+					var previous: Dictionary = session._round_cache[i - 1]
+					ok = ok and str(round_data["family"]) != str(previous["family"]) \
+						and str(round_data["rule_id"]) != str(previous["rule_id"])
+			# Vitória acertando as rodadas em sequência.
+			var player := OddPieceSession.new(tuned, seed_value)
+			var initial_board: Dictionary = player.board_state()
+			for i: int in player.rounds_needed:
+				ok = ok and player.apply_action("choose",
+					{"item": player._solution[i], "round": i + 1})
+			ok = ok and player.solved and player.progress == player.rounds_needed \
+				and player.answers_used == player.rounds_needed \
+				and player.mistakes == 0 and player.last_result == "correct"
+			player.reset()
+			ok = ok and not player.solved and player.progress == 0 \
+				and player.round_number == 1 and player.answers_used == 0 \
+				and player.mistakes == 0 \
+				and player.board_state()["items"] == initial_board["items"]
+		check("peça intrusa %s: seeds 0–99 reproduzíveis, diversas, intrusa única, sem repetir regra, vitória e reset" % difficulty["name"],
+			ok and layouts.size() > 85)
+	check("peça intrusa: banco curado cobre as cinco famílias de regras",
+		families_seen.size() == OddPieceSession.FAMILIES.size()
+		and OddPieceSession.FAMILIES.size() >= 4)
+	# Erro: feedback explica a regra da rodada, progresso preservado,
+	# rodada nova de outra família, tentativas/erros contados.
+	var session := OddPieceSession.new(definition, 11)
+	var first_rule: String = session._rule_text
+	var first_family: String = session._family
+	var wrong_item: int = (session._odd_index + 1) % session.item_count
+	check("peça intrusa: erro explica a regra, avança a rodada e não trava",
+		session.apply_action("choose", {"item": wrong_item, "round": 1})
+		and session.feedback.contains(first_rule)
+		and session.last_result == "wrong" and session.mistakes == 1
+		and session.answers_used == 1 and session.progress == 0
+		and session.round_number == 2 and session._family != first_family
+		and not session.solved and not session.failed)
+	# Acerto após erro mantém o caminho: vitória com rodada extra.
+	var recovered := OddPieceSession.new(definition, 11)
+	recovered.apply_action("choose", {"item": wrong_item, "round": 1})
+	var recovered_ok: bool = true
+	for i: int in recovered.rounds_needed:
+		recovered._ensure_round(recovered.round_number - 1)
+		recovered_ok = recovered_ok and recovered.apply_action("choose", {
+			"item": int(recovered._round_cache[recovered.round_number - 1]["odd_index"]),
+			"round": recovered.round_number})
+	check("peça intrusa: vitória após erro, com acertos preservados",
+		recovered_ok and recovered.solved and recovered.mistakes == 1
+		and recovered.answers_used == recovered.rounds_needed + 1
+		and recovered.feedback.contains("Você achou as 3 intrusas!"))
+	# Entrada inválida por tipo/faixa/ação/rodada, sem alterar nada.
+	var guarded := OddPieceSession.new(definition, 3)
+	check("peça intrusa: resposta inválida recusada sem alterar",
+		not guarded.apply_action("choose", {"item": -1, "round": 1})
+		and not guarded.apply_action("choose", {"item": 6, "round": 1})
+		and not guarded.apply_action("choose", {"item": [], "round": 1})
+		and not guarded.apply_action("choose", {"item": "1", "round": 1})
+		and not guarded.apply_action("choose", {"item": 1.5, "round": 1})
+		and not guarded.apply_action("choose", {"round": 1})
+		and not guarded.apply_action("choose", {"item": 0})
+		and not guarded.apply_action("choose", {"item": 0, "round": []})
+		and not guarded.apply_action("choose", {"item": 0, "round": 2})
+		and not guarded.apply_action("press", {"item": 0, "round": 1})
+		and guarded.round_number == 1 and guarded.answers_used == 0
+		and guarded.progress == 0 and guarded.mistakes == 0)
+	# Parâmetros extremos limitados à faixa da especificação.
+	var extreme := OddPieceSession.new(_odd_definition(
+		{"rounds": 99, "items": 99}), 0)
+	var tiny := OddPieceSession.new(_odd_definition(
+		{"rounds": 0, "items": 1}), 0)
+	check("peça intrusa: parâmetros limitados (2–3 rodadas, 5–8 peças)",
+		extreme.rounds_needed == 3 and extreme.item_count == 8
+		and tiny.rounds_needed == 2 and tiny.item_count == 5
+		and _odd_round_ok(extreme, extreme._round_cache[0])
+		and _odd_round_ok(tiny, tiny._round_cache[0]))
+	# Vista: glifo + número/nome por peça, toque emite a resposta da
+	# rodada atual e a trava local ignora o toque duplo acidental.
+	var view := OddPieceView.new()
+	add_child(view)
+	var view_session := OddPieceSession.new(definition, 42)
+	view.set_board(view_session.board_state())
+	var emitted: Array[Dictionary] = []
+	view.action_requested.connect(func(action: String, payload: Dictionary) -> void:
+		emitted.append({"action": action, "payload": payload}))
+	var view_ok: bool = view._tiles.size() == view_session.item_count
+	for i: int in view._tiles.size():
+		var entry: Dictionary = view_session.board_state()["items"][i]
+		view_ok = view_ok and view._glyph_labels[i].text == str(entry["glyph"]) \
+			and view._name_labels[i].text == "%d · %s" % [i + 1, str(entry["name"])]
+	view._press(2)
+	view._press(3)
+	view_ok = view_ok and emitted.size() == 1 \
+		and emitted[0]["action"] == "choose" \
+		and int(emitted[0]["payload"]["item"]) == 2 \
+		and int(emitted[0]["payload"]["round"]) == 1
+	view._ignore_until_msec = 0
+	view_session.apply_action("choose",
+		{"item": view_session._odd_index, "round": 1})
+	view.set_board(view_session.board_state())
+	view._press(0)
+	view_ok = view_ok and emitted.size() == 2 \
+		and int(emitted[1]["payload"]["round"]) == 2 \
+		and view._status.text.contains("Acertos: 1 de 3") \
+		and view._feedback.text.contains("Certo!")
+	remove_child(view)
+	view.free()
+	check("peça intrusa: vista mostra glifo+nome, responde a rodada e trava toque duplo",
+		view_ok)
+	# Lifecycle em rede: alvo/regra/família/seed fora do JSON
+	# público antes da resposta; depois do erro, o feedback traz a
+	# regra da rodada encerrada, nunca a da rodada atual.
+	var run := PuzzleRun.new(definition, "odd-net", 42, true)
+	var odd: OddPieceSession = run.session
+	var public_state: Dictionary = run.public_state(Time.get_ticks_msec())
+	var public_json: String = JSON.stringify(public_state)
+	var board_keys: Array = public_state["board"].keys()
+	board_keys.sort()
+	var item_keys_ok: bool = true
+	for entry: Dictionary in public_state["board"]["items"]:
+		var keys: Array = entry.keys()
+		keys.sort()
+		item_keys_ok = item_keys_ok and keys == ["glyph", "name"]
+	check("peça intrusa: alvo, regra, família e seed ausentes do estado público",
+		not public_json.contains("\"seed\"")
+		and not public_json.contains("\"rule")
+		and not public_json.contains("\"family\"")
+		and not public_json.contains("\"odd_index\"")
+		and not public_json.contains("\"odd\":")
+		and not public_json.contains("\"target\"")
+		and not public_json.contains(odd._rule_text)
+		and not public_json.contains(odd._rule_id)
+		and board_keys == ["answers_used", "feedback", "hits", "items",
+			"last_result", "mistakes", "round", "rounds_needed"]
+		and item_keys_ok
+		and int(public_state["length"]) == 3)
+	var answered_rule: String = odd._rule_text
+	var wrong: int = (odd._odd_index + 1) % odd.item_count
+	run.dispatch(envelope(run, "choose", {"item": wrong, "round": 1}),
+		1, Time.get_ticks_msec())
+	var after_json: String = JSON.stringify(
+		run.public_state(Time.get_ticks_msec()))
+	check("peça intrusa: após erro o feedback explica a regra encerrada, sem vazar a atual",
+		after_json.contains(answered_rule)
+		and not after_json.contains(odd._rule_text)
+		and odd.round_number == 2 and odd.mistakes == 1)
+	# Concorrência: a primeira resposta válida decide a rodada; a
+	# segunda, da rodada encerrada, é recusada sem punir.
+	var race := PuzzleRun.new(definition, "odd-race", 7, true)
+	var race_odd: OddPieceSession = race.session
+	var first_msg: Dictionary = envelope(race, "choose",
+		{"item": race_odd._odd_index, "round": 1})
+	var second_msg: Dictionary = envelope(race, "choose",
+		{"item": (race_odd._odd_index + 1) % race_odd.item_count, "round": 1})
+	second_msg["revision"] = first_msg["revision"]
+	check("peça intrusa: primeira resposta decide a rodada, segunda é antiga",
+		race.dispatch(first_msg, 1, Time.get_ticks_msec()).is_empty()
+		and not race.dispatch(second_msg, 2, Time.get_ticks_msec()).is_empty()
+		and race_odd.progress == 1 and race_odd.mistakes == 0
+		and race_odd.answers_used == 1 and race_odd.round_number == 2)
+	var race_wrong := PuzzleRun.new(definition, "odd-race-wrong", 7, true)
+	var race_wrong_odd: OddPieceSession = race_wrong.session
+	var wrong_first: Dictionary = envelope(race_wrong, "choose", {
+		"item": (race_wrong_odd._odd_index + 1) % race_wrong_odd.item_count,
+		"round": 1})
+	var correct_second: Dictionary = envelope(race_wrong, "choose",
+		{"item": race_wrong_odd._odd_index, "round": 1})
+	correct_second["revision"] = wrong_first["revision"]
+	check("peça intrusa: erro primeiro também decide; acerto antigo não conta",
+		race_wrong.dispatch(wrong_first, 1, Time.get_ticks_msec()).is_empty()
+		and not race_wrong.dispatch(correct_second, 2,
+			Time.get_ticks_msec()).is_empty()
+		and race_wrong_odd.progress == 0 and race_wrong_odd.mistakes == 1
+		and race_wrong_odd.answers_used == 1)
+	# Reset pela rede restaura a sequência inicial da seed.
+	check("peça intrusa: reset restaura a primeira rodada",
+		race.dispatch(envelope(race, "reset", {}), 1,
+			Time.get_ticks_msec()).is_empty()
+		and race_odd.round_number == 1 and race_odd.progress == 0
+		and race_odd.answers_used == 0 and not race_odd.solved)
+	# Prazo do servidor e recompensa única.
+	var deadline_run := PuzzleRun.new(definition, "odd-deadline", 42, true)
+	deadline_run.expire(deadline_run.deadline_msec)
+	check("peça intrusa: prazo do servidor encerra sem prêmio",
+		deadline_run.status == "FAILED"
+		and not deadline_run.dispatch(envelope(deadline_run, "choose", {
+			"item": (deadline_run.session as OddPieceSession)._odd_index,
+			"round": 1}), 1, Time.get_ticks_msec()).is_empty()
+		and not deadline_run.take_reward())
+	var reward_run := PuzzleRun.new(definition, "odd-reward", 5, true)
+	for action: Dictionary in solution_actions(reward_run.session):
+		reward_run.dispatch(envelope(reward_run, action["action"], action["payload"]),
+			1, Time.get_ticks_msec())
+	check("peça intrusa: recompensa uma única vez",
+		reward_run.status == "SOLVED" and reward_run.take_reward()
+		and not reward_run.take_reward())
+
+
 func _balance_solution(target: int) -> Array:
 	for a: int in 4:
 		for b: int in 3:
@@ -1154,6 +1461,12 @@ func solution_actions(session: PuzzleSession) -> Array[Dictionary]:
 	elif session is CursedRunesSession:
 		for cell: int in (session as CursedRunesSession)._solution:
 			actions.append({"action": "toggle", "payload": {"cell": cell}})
+	elif session is OddPieceSession:
+		# Sessão nova: acertar as primeiras rodadas em sequência.
+		var odd: OddPieceSession = session
+		for i: int in odd.rounds_needed:
+			actions.append({"action": "choose",
+				"payload": {"item": odd._solution[i], "round": i + 1}})
 	elif session is GardenSession:
 		var garden: GardenSession = session
 		var remaining: Array[int] = garden._solution.duplicate()
