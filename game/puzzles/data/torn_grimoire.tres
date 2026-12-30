@@ -18,3 +18,4 @@ parameters = {
 "rows": 2,
 "rotation": 0
 }
+difficulty_parameters = {"2": {"columns": 3, "rows": 3, "rotation": 0}, "3": {"columns": 4, "rows": 4, "rotation": 1}}

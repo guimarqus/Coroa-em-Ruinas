@@ -259,7 +259,7 @@ func _ready() -> void:
 
 func _resolve_match_config() -> void:
 	if mode == Mode.SOLO:
-		_sim.puzzle_history = GameSession.puzzle_history
+		_sim.puzzle_selector = GameSession.puzzle_selector
 		if requested_stage_index >= 0:
 			stage_index = requested_stage_index
 		elif GameSession.next_stage_index >= 0:

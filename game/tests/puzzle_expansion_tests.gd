@@ -68,6 +68,7 @@ func _test_generators() -> void:
 		balance_ok = balance_ok and session.total() == 0
 	check("balança: seeds 0–99 têm solução com estoque disponível e reset conserva estoque", balance_ok)
 	var balance := BalanceSession.new(PuzzleRegistry.DEFINITIONS["ancestral_balance"])
+	balance.targets = [6]
 	balance.target = 6
 	for i: int in [1, 1, 0, 0]:
 		balance.apply_action("add", {"material": i})
@@ -86,12 +87,7 @@ func _test_generators() -> void:
 	check("encaixe: solução alternativa com peças equivalentes e rotações", fit.solved)
 	fit.reset()
 	check("encaixe: reset e retirada conservam fragmentos", fit.occupied().is_empty() and not fit.apply_action("return", {"piece": 0}))
-	var history: Array[String] = []
-	var kinds: Array[String] = []
-	var legacy: PuzzleDefinition = load("res://puzzles/data/durante_fase1.tres")
-	for i: int in PuzzleRegistry.ORDER.size() * 2:
-		kinds.append(PuzzleRegistry.select_definition(legacy, history).kind)
-	check("seleção: todos os tipos antes de repetir", kinds == PuzzleRegistry.ORDER + PuzzleRegistry.ORDER)
+	_test_catalog_selection()
 	_test_alchemy()
 	_test_crystal_lock()
 	_test_reflex()
@@ -3896,12 +3892,16 @@ func _test_elemental_sort() -> void:
 		and not reward_run.take_reward())
 
 
-func _balance_solution(target: int) -> Array:
-	for a: int in 4:
-		for b: int in 3:
-			for c: int in 2:
-				if a + b * 2 + c * 3 == target:
-					return [a, b, c]
+func _balance_solution(target: int, stock: Array = [3, 2, 1],
+		exact_pieces: int = 0) -> Array:
+	for a: int in int(stock[0]) + 1:
+		for b: int in int(stock[1]) + 1:
+			for c: int in int(stock[2]) + 1:
+				if a + b * 2 + c * 3 != target:
+					continue
+				if exact_pieces > 0 and a + b + c != exact_pieces:
+					continue
+				return [a, b, c]
 	return []
 
 
@@ -3909,6 +3909,222 @@ func envelope(run: PuzzleRun, action: String, payload: Dictionary) -> Dictionary
 	action_serial += 1
 	return {"version": 1, "instance_id": run.instance_id, "revision": run.revision,
 		"action_id": action_serial, "action": action, "payload": payload}
+
+
+
+## Busca independente de encaixe exato (qualquer layout/dificuldade).
+func _crown_fit_solution(session: CrownFitSession) -> Array[Dictionary]:
+	var placed: Array = []
+	for i: int in session.shapes.size():
+		placed.append(null)
+	var occupied: Dictionary = {}
+	if _crown_search(session, 0, placed, occupied):
+		var actions: Array[Dictionary] = []
+		for i: int in placed.size():
+			actions.append({"action": "place", "payload": placed[i]})
+		return actions
+	return []
+
+
+func _crown_search(session: CrownFitSession, piece: int, placed: Array,
+		occupied: Dictionary) -> bool:
+	if piece >= session.shapes.size():
+		return occupied.size() == session.mask.size()
+	for rotation: int in 4:
+		var cells: Array[Vector2i] = CrownFitSession.rotated_cells(
+			session.shapes[piece], rotation)
+		for y: int in session.height:
+			for x: int in session.width:
+				var fits: bool = true
+				for offset: Vector2i in cells:
+					var cell: int = (y + offset.y) * session.width + x + offset.x
+					if x + offset.x >= session.width or y + offset.y >= session.height \
+							or cell not in session.mask or occupied.has(cell):
+						fits = false
+						break
+				if not fits:
+					continue
+				for offset: Vector2i in cells:
+					occupied[(y + offset.y) * session.width + x + offset.x] = piece
+				placed[piece] = {"piece": piece, "x": x, "y": y,
+					"rotation": rotation}
+				if _crown_search(session, piece + 1, placed, occupied):
+					return true
+				for offset: Vector2i in cells:
+					occupied.erase((y + offset.y) * session.width + x + offset.x)
+				placed[piece] = null
+	return false
+
+
+## Catálogo elegível, bolsa embaralhada, dificuldade por fase e
+## presets médio/difícil solucionáveis (entrega que fecha a expansão).
+func _test_catalog_selection() -> void:
+	var legacy: PuzzleDefinition = load("res://puzzles/data/durante_fase1.tres")
+	# Mapeamento fase -> dificuldade/bioma nos dados.
+	var mapping: Array = []
+	for stage: StageDefinition in StageCatalog.all():
+		mapping.append([stage.biome, stage.puzzle_difficulty])
+	check("catálogo: Floresta fase 1 fácil, 2 média, 3 difícil",
+		mapping == [["floresta", 1], ["floresta", 2], ["floresta", 3]])
+	# Elegibilidade estrita: 20 tipos em todo contexto atual; a
+	# dificuldade aplicada é a da fase, exceto o teto de rede do
+	# MP06 (justiça temporal, ADR-0009), que entra fácil em rede.
+	var eligible_ok: bool = true
+	for difficulty: int in [1, 2, 3]:
+		for network: bool in [false, true]:
+			for players: int in [1, 2, 3, 4]:
+				var selector := PuzzleSelector.new(7)
+				var entries: Array[Dictionary] = selector.eligible(
+					legacy, "floresta", difficulty, network, players)
+				eligible_ok = eligible_ok and entries.size() == 20
+				for entry: Dictionary in entries:
+					var expected: int = 1 if network \
+						and str(entry["kind"]) == "arcane_reflex" else difficulty
+					eligible_ok = eligible_ok \
+						and int(entry["difficulty"]) == expected
+	check("catálogo: 20 tipos elegíveis por fase/modo/jogadores (MP06 fácil em rede)",
+		eligible_ok)
+	check("catálogo: bioma sem tipos e jogadores fora da faixa esvaziam o filtro",
+		PuzzleSelector.new(7).eligible(legacy, "deserto", 1, false, 1).is_empty()
+		and PuzzleSelector.new(7).eligible(legacy, "floresta", 1, true, 5).is_empty())
+	# Fallback declarado: relaxa bioma, depois jogadores; nunca trava.
+	var biome_fallback: Dictionary = PuzzleSelector.new(11).draw(
+		legacy, "deserto", 2, false, 1)
+	var players_fallback: Dictionary = PuzzleSelector.new(11).draw(
+		legacy, "floresta", 3, true, 5)
+	check("catálogo: fallback de bioma e de jogadores sem travar",
+		str(biome_fallback["fallback"]) == "bioma"
+		and int(biome_fallback["difficulty"]) == 2
+		and str(players_fallback["fallback"]) == "jogadores")
+	# Fallback de dificuldade: tipo que só suporta fácil recebe a
+	# mais próxima; teto de rede limita sem excluir.
+	var fake := PuzzleDefinition.new()
+	fake.supported_difficulties = [1]
+	var probe := PuzzleSelector.new(1)
+	check("catálogo: dificuldade relaxa para a suportada mais próxima",
+		probe._applied_difficulty(fake, 3, false, true) == 1
+		and probe._applied_difficulty(fake, 3, false, false) == 0)
+	# Bolsa embaralhada: 20 sem repetir, virada sem repetir o último,
+	# determinística com seed fixa e diferente com outra seed.
+	var first_run: Array[String] = []
+	var selector_a := PuzzleSelector.new(4242)
+	for i: int in 40:
+		first_run.append(str(selector_a.draw(legacy, "floresta", 1, false, 1)["kind"]))
+	var second_run: Array[String] = []
+	var selector_b := PuzzleSelector.new(4242)
+	for i: int in 40:
+		second_run.append(str(selector_b.draw(legacy, "floresta", 1, false, 1)["kind"]))
+	var other_seed: Array[String] = []
+	var selector_c := PuzzleSelector.new(99)
+	for i: int in 20:
+		other_seed.append(str(selector_c.draw(legacy, "floresta", 1, false, 1)["kind"]))
+	var bag_one: Dictionary = {}
+	var bag_two: Dictionary = {}
+	for i: int in 20:
+		bag_one[first_run[i]] = true
+		bag_two[first_run[20 + i]] = true
+	check("bolsa: cada tipo uma vez por bolsa, virada sem repetir o último",
+		bag_one.size() == 20 and bag_two.size() == 20
+		and first_run[20] != first_run[19])
+	check("bolsa: seed fixa reproduz a ordem; outra seed embaralha diferente",
+		first_run == second_run and other_seed != first_run.slice(0, 20))
+	# Troca de contexto no meio da bolsa: continua sem repetir e a
+	# dificuldade aplicada acompanha a fase (MP06 fácil em rede).
+	var mixed := PuzzleSelector.new(2024)
+	var seen: Dictionary = {}
+	var mixed_ok: bool = true
+	for i: int in 10:
+		var drawn: Dictionary = mixed.draw(legacy, "floresta", 1, false, 1)
+		seen[str(drawn["kind"])] = true
+		mixed_ok = mixed_ok and int(drawn["difficulty"]) == 1
+	for i: int in 10:
+		var drawn: Dictionary = mixed.draw(legacy, "floresta", 3, true, 4)
+		seen[str(drawn["kind"])] = true
+		var expected: int = 1 if str(drawn["kind"]) == "arcane_reflex" else 3
+		mixed_ok = mixed_ok and int(drawn["difficulty"]) == expected
+	check("bolsa: troca de fase/modo mantém anti-repetição e dificuldade",
+		mixed_ok and seen.size() == 20)
+	# Cópia ajustada não muta o catálogo compartilhado.
+	var base_circuit: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["rune_circuit"]
+	var tuned_circuit: PuzzleDefinition = PuzzleRegistry.tuned_definition(base_circuit, 3)
+	check("catálogo: cópia difícil não contamina a definição base",
+		tuned_circuit.difficulty == 3
+		and int(tuned_circuit.parameters["size"]) == 5
+		and base_circuit.difficulty == 1
+		and int(base_circuit.parameters["size"]) == 3)
+	# Presets médio/difícil de todos os tipos: geram e resolvem.
+	for difficulty: int in [2, 3]:
+		var presets_ok: bool = true
+		for kind: String in PuzzleRegistry.ORDER:
+			var base: PuzzleDefinition = PuzzleRegistry.base_definition(kind, legacy)
+			var tuned: PuzzleDefinition = PuzzleRegistry.tuned_definition(base, difficulty)
+			for seed_value: int in [0, 1, 42]:
+				var session: PuzzleSession = PuzzleRegistry.create_session(
+					tuned, seed_value, false, false)
+				if session.solved:
+					presets_ok = false
+					continue
+				if kind == "memoria":
+					for rune_id: String in session.sequence:
+						session.apply_action("press", {"rune": rune_id})
+				elif kind == "arcane_reflex":
+					_solve_reflex(session)
+				else:
+					for action: Dictionary in solution_actions(session):
+						if not session.solved:
+							session.apply_action(action["action"], action["payload"])
+					# Forja difícil resolve por estabilidade julgada
+					# pelo relógio da sessão/servidor (ADR-0009).
+					session.advance_time(session.now_msec + 2000)
+				presets_ok = presets_ok and session.solved
+		check("presets %s: 20 tipos geram e resolvem (seeds 0/1/42)" \
+			% ("médio" if difficulty == 2 else "difícil"), presets_ok)
+	# Justiça temporal do MP06 por dificuldade (ADR-0009): mirar o
+	# centro continua acerto com 0/150/300 ms só no fácil; médio e
+	# difícil reprovam em 300 ms, por isso o teto de rede é 1.
+	var fairness: Array[bool] = []
+	for difficulty: int in [1, 2, 3]:
+		var tuned: PuzzleDefinition = PuzzleRegistry.tuned_definition(
+			PuzzleRegistry.DEFINITIONS["arcane_reflex"], difficulty)
+		var all_hit: bool = true
+		for delay: int in [0, 150, 300]:
+			var session := ReflexSession.new(tuned, 5, true, false)
+			for hit: int in session.hits_needed:
+				var arm_at: int = 100000 + hit * 30000
+				session.advance_time(arm_at)
+				session.apply_action("arm", {})
+				var center_at: int = arm_at + ReflexSession.LEAD_MS \
+					+ int(session.zone_center() * float(session.period_ms()) * 0.5)
+				session.advance_time(center_at + delay)
+				session.apply_action("strike", {})
+				all_hit = all_hit and session.hits == hit + 1
+		fairness.append(all_hit)
+	check("MP06: justiça ADR-0009 passa no fácil e reprova médio/difícil em rede",
+		fairness == [true, false, false]
+		and PuzzleRegistry.DEFINITIONS["arcane_reflex"].network_max_difficulty == 1)
+	# Estado público difícil: dificuldade exposta, segredo/seed fora.
+	var hard_lock: PuzzleDefinition = PuzzleRegistry.tuned_definition(
+		PuzzleRegistry.DEFINITIONS["crystal_lock"], 3)
+	var lock_run := PuzzleRun.new(hard_lock, "lock-hard", 42, true)
+	var lock_json: String = JSON.stringify(
+		lock_run.public_state(Time.get_ticks_msec()))
+	check("catálogo: estado público expõe dificuldade sem segredo/seed",
+		int(lock_run.public_state(Time.get_ticks_msec())["difficulty"]) == 3
+		and str(lock_run.public_state(Time.get_ticks_msec())["difficulty_label"]) == "Difícil"
+		and not lock_json.contains("\"secret\"")
+		and not lock_json.contains("\"seed\""))
+
+
+## Resolve o MP06 mirando o centro pelo relógio da sessão (solo).
+func _solve_reflex(session: ReflexSession) -> void:
+	for hit: int in session.hits_needed:
+		var arm_at: int = 200000 + hit * 30000
+		session.advance_time(arm_at)
+		session.apply_action("arm", {})
+		var center_at: int = arm_at + ReflexSession.LEAD_MS \
+			+ int(session.zone_center() * float(session.period_ms()) * 0.5)
+		session.advance_time(center_at)
+		session.apply_action("strike", {})
 
 
 func _test_lifecycle() -> void:
@@ -3958,17 +4174,20 @@ func solution_actions(session: PuzzleSession) -> Array[Dictionary]:
 				actions.append({"action": "rotate", "payload": {"cell": i}})
 				mask = CircuitSession.rotated(mask)
 	elif session is BalanceSession:
-		var solution: Array = _balance_solution((session as BalanceSession).target)
-		for i: int in solution.size():
-			for n: int in int(solution[i]):
-				actions.append({"action": "add", "payload": {"material": i}})
+		var balance: BalanceSession = session
+		for target: int in balance.targets:
+			var solution: Array = _balance_solution(target,
+				balance.stock, balance.exact_pieces)
+			for i: int in solution.size():
+				for n: int in int(solution[i]):
+					actions.append({"action": "add", "payload": {"material": i}})
 	elif session is CrownFitSession:
-		for i: int in 3:
-			actions.append({"action": "place", "payload": {"piece": i, "x": [0, 3, 1][i], "y": [0, 0, 1][i], "rotation": 0}})
+		actions = _crown_fit_solution(session)
 	elif session is AlchemySession:
-		for ingredient: String in (session as AlchemySession).recipe["pair"]:
-			actions.append({"action": "select", "payload": {"ingredient": ingredient}})
-		actions.append({"action": "confirm", "payload": {}})
+		for recipe: Dictionary in (session as AlchemySession)._recipes:
+			for ingredient: String in recipe["pair"]:
+				actions.append({"action": "select", "payload": {"ingredient": ingredient}})
+			actions.append({"action": "confirm", "payload": {}})
 	elif session is CrystalLockSession:
 		var lock: CrystalLockSession = session
 		for i: int in lock.positions:
@@ -4182,6 +4401,32 @@ func _test_solo() -> void:
 		await get_tree().process_frame
 
 
+	# Dificuldade por fase no solo: fase 2 sorteia médio (tipo
+	# forçado pelo hook de teste) e resolve pelo painel com pausa.
+	var medium_arena := ForestArena.new()
+	medium_arena.requested_stage_index = 1
+	medium_arena.progress_enabled = false
+	add_child(medium_arena)
+	medium_arena._sim.puzzle_selector = PuzzleSelector.new(777)
+	medium_arena._sim.puzzle_selector.forced_kind = "shadow_portals"
+	medium_arena._max_height_ratio = 0.5
+	var medium_run: PuzzleRun = medium_arena._sim.ensure_during_puzzle()
+	check("solo fase 2: puzzle médio do catálogo elegível",
+		medium_run != null and medium_run.definition.difficulty == 2
+		and medium_run.definition.difficulty_label() == "Média"
+		and int(medium_run.public_state(Time.get_ticks_msec())["difficulty"]) == 2)
+	medium_arena.open_during_puzzle()
+	for action: Dictionary in solution_actions(medium_run.session):
+		if not medium_run.session.solved:
+			medium_arena._construction_panel.action_requested.emit(
+				action["action"], action["payload"])
+	check("solo fase 2: médio resolve e recompensa uma vez",
+		medium_run.status == "REWARDED" and medium_arena._puzzle_done)
+	medium_arena._construction_panel.close_panel()
+	medium_arena.queue_free()
+	await get_tree().process_frame
+
+
 func _send(peer: WebSocketPeer, message: Dictionary) -> void:
 	peer.send_text(JSON.stringify(message))
 
@@ -4305,6 +4550,49 @@ func _test_network() -> void:
 			_send(peers[2], choice)
 			await _poll(peers)
 			check("rede: escolha compartilhada e única", not run.choice_pending)
+	# Dificuldade por fase em rede: fase 3 sorteia difícil no
+	# servidor (tipo forçado pelo operador), 4 peers resolvem e a
+	# reconexão preserva tipo/dificuldade da instância.
+	arena._sim.stage = StageCatalog.get_stage(2).duplicate()
+	arena._sim.puzzle_selector = PuzzleSelector.new(31337)
+	arena._sim.puzzle_selector.forced_kind = "rune_circuit"
+	arena._sim.player_count = 4
+	arena._sim.puzzle_done = false
+	if arena._sim.puzzle_run != null:
+		arena._sim.puzzle_run.cancel()
+		arena._sim.puzzle_run = null
+	arena._sim.max_height_ratio = 0.5
+	var hard_run: PuzzleRun = arena._sim.ensure_during_puzzle()
+	check("rede fase 3: servidor sorteia difícil do catálogo elegível",
+		hard_run != null and hard_run.definition.difficulty == 3
+		and (hard_run.session as CircuitSession).size == 5
+		and str(hard_run.public_state(Time.get_ticks_msec())["difficulty_label"]) == "Difícil")
+	var hard_index: int = 0
+	for action: Dictionary in solution_actions(hard_run.session):
+		if hard_run.session.solved:
+			break
+		var message: Dictionary = envelope(hard_run, action["action"], action["payload"])
+		message["type"] = "intent"
+		message["intent"] = "puzzle_action"
+		_send(peers[hard_index % 4], message)
+		hard_index += 1
+		await _poll(peers, 0.1)
+	check("rede fase 3: difícil resolvido pelos 4 peers",
+		hard_run.status == "REWARDED")
+	var hard_revision: int = hard_run.revision
+	peers[3].close()
+	await _poll(peers)
+	peers[3] = WebSocketPeer.new()
+	peers[3].connect_to_url("ws://127.0.0.1:18921")
+	await _poll(peers)
+	_send(peers[3], {"type": "join_room", "code": room["code"],
+		"name": "P3", "mage_id": "gelo"})
+	await _poll(peers)
+	check("rede fase 3: reconexão preserva tipo e dificuldade",
+		server._connected_count(room) == 4
+		and arena._sim.puzzle_run == hard_run
+		and hard_run.definition.difficulty == 3
+		and hard_run.revision == hard_revision)
 	for peer: WebSocketPeer in peers:
 		peer.close()
 	await _poll(peers, 0.2)

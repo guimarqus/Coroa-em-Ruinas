@@ -21,3 +21,4 @@ parameters = {
 "move_limit_percent": 0,
 "move_limit_bonus": 4
 }
+difficulty_parameters = {"2": {"columns": 7, "rows": 5, "keys": 0, "braid_percent": 15, "move_limit_percent": 160, "move_limit_bonus": 4}, "3": {"columns": 8, "rows": 6, "keys": 1, "braid_percent": 35, "move_limit_percent": 200, "move_limit_bonus": 6}}

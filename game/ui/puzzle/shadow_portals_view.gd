@@ -122,7 +122,9 @@ func _rebuild_grid() -> void:
 		child.free()
 	_tiles.clear()
 	_grid.columns = _columns
-	_tile_size = clampi(mini(336 / _columns, 240 / _rows), 42, 50)
+	# Largura: grade + coluna lateral (150) cabem no painel de rede
+	# (476 px) também em 7 colunas; altura ≤ ~260 px.
+	_tile_size = clampi(mini(252 / _columns, 240 / _rows), 36, 50)
 	for cell: int in _columns * _rows:
 		var tile := PuzzleTile.new()
 		tile.custom_minimum_size = Vector2.ONE * _tile_size
@@ -325,7 +327,7 @@ func _refresh_tiles() -> void:
 		tile.modulate = Color(0.75, 0.75, 0.85)
 		tile.text = ""
 		tile.tooltip_text = ""
-		tile.add_theme_font_size_override("font_size", 24)
+		tile.add_theme_font_size_override("font_size", 24 if _tile_size >= 42 else 18)
 		tile.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
 		tile.add_theme_color_override("font_disabled_color",
 			Color(1.0, 0.96, 0.86))
@@ -377,7 +379,7 @@ func _refresh_tiles() -> void:
 			var tile: PuzzleTile = _tiles[cell]
 			tile.text = "%s%d" % [ShadowPortalsSession.pair_glyph(pair),
 				pair + 1]
-			tile.add_theme_font_size_override("font_size", 26)
+			tile.add_theme_font_size_override("font_size", 26 if _tile_size >= 42 else 19)
 			tile.add_theme_color_override("font_color", color.lightened(0.45))
 			tile.add_theme_color_override("font_disabled_color",
 				color.lightened(0.45))

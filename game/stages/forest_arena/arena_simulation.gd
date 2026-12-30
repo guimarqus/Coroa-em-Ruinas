@@ -74,7 +74,14 @@ var cast_events: Array[Dictionary] = []
 var cast_event_seq: int = 0
 var cast_target: Vector2 = Vector2.ZERO
 var puzzle_run: PuzzleRun
-var puzzle_history: Array[String] = []
+## Bolsa/catálogo do puzzle: compartilhado por referência com a
+## sessão solo (GameSession) ou com a sala (servidor), para a
+## anti-repetição atravessar fases e reinícios. O cliente nunca
+## sorteia: só exibe o estado público recebido.
+var puzzle_selector: PuzzleSelector = PuzzleSelector.new()
+## Jogadores na partida (solo = 1; servidor injeta a contagem da
+## sala a cada snapshot, pois entrada/saída muda durante a partida).
+var player_count: int = 1
 var match_serial: int = 0
 var net_puzzle: Dictionary:
 	get: return net_puzzle_state()
@@ -720,7 +727,10 @@ func finish(won: bool, reason: String = "") -> void:
 func ensure_during_puzzle() -> PuzzleRun:
 	if puzzle_run == null and phase == Phase.PLAYING and max_height_ratio >= PUZZLE_HEIGHT_RATIO:
 		var legacy: PuzzleDefinition = load(stage.during_puzzle_path)
-		var selected: PuzzleDefinition = PuzzleRegistry.select_definition(legacy, puzzle_history)
+		var drawn: Dictionary = puzzle_selector.draw(legacy, stage.biome,
+			stage.puzzle_difficulty, mode == Mode.SERVER,
+			maxi(1, player_count))
+		var selected: PuzzleDefinition = drawn["definition"]
 		_open_net_puzzle(selected, float(selected.network_seconds))
 	return puzzle_run
 

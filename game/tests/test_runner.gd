@@ -522,7 +522,11 @@ func _test_arcane_ability() -> void:
 
 
 func _test_during_puzzle_in_arena() -> void:
-	GameSession.puzzle_history.clear()
+	# Bolsa embaralhada: força a memória de runas (hook de teste do
+	# seletor) para o roteiro determinístico deste harness.
+	GameSession.puzzle_selector = PuzzleSelector.new(12345)
+	GameSession.puzzle_selector.forced_kind = "memoria"
+	_arena._sim.puzzle_selector = GameSession.puzzle_selector
 	_set_mage("gelo")
 	await _wait_physics(3)
 	_check("puzzle durante: fechado antes do marco de altura",

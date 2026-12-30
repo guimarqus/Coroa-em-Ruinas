@@ -122,6 +122,8 @@ func public_state(now: int) -> Dictionary:
 		"match_id": match_id, "definition_id": str(definition.id), "revision": revision,
 		"kind": definition.kind, "title": definition.title, "instruction": definition.instruction,
 		"clue": definition.clue, "progress": session.progress,
+		"difficulty": definition.difficulty,
+		"difficulty_label": definition.difficulty_label(),
 		"length": session.sequence_length(), "attempts": session.attempts,
 		"status": status, "active": status == "ACTIVE", "done": status == "REWARDED",
 		"expired": status == "FAILED", "reward": definition.reward_points,
@@ -130,5 +132,5 @@ func public_state(now: int) -> Dictionary:
 		"board": session.board_state(), "choices": choice_options.duplicate() if choice_pending else []}
 	# Ordenação e futuros segredos nunca expõem a resposta; memória a ensina.
 	if definition.kind == "memoria":
-		state["sequence"] = definition.sequence.duplicate()
+		state["sequence"] = session.sequence.duplicate()
 	return state

@@ -11,3 +11,5 @@ reward_kind = "recharge"
 reward_label = "Recarga elemental para todos os participantes"
 expected_seconds = 20
 network_seconds = 90
+difficulty_parameters = {"2": {"needed": 3, "rounds": 1}, "3": {"needed": 3, "rounds": 2}}
+difficulty_instructions = {"2": "O grimório sussurra uma pista. Escolha três ingredientes e misture; errar só faz fumaça.", "3": "Duas receitas em sequência: escolha três ingredientes por pista e misture; errar só faz fumaça."}

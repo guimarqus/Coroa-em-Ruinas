@@ -452,7 +452,10 @@ def main():
     server_log = open(os.path.join(args.workdir, "server.log"), "w")
     server = subprocess.Popen(
         [args.godot, "--headless", "--path", GAME, "--", "--server",
-         f"--port={args.port}"],
+         f"--port={args.port}",
+         # Roteiro quad resolve a memória de runas coletiva: força o
+         # tipo no servidor (operador), mantendo a dificuldade da fase.
+         "--puzzle-kind=memoria"],
         stdout=server_log, stderr=subprocess.STDOUT)
     sampler = ServerSampler(server.pid)
     sessions = []

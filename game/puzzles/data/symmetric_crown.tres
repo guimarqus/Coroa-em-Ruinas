@@ -21,3 +21,5 @@ parameters = {
 "min_wrong": 4,
 "min_filled": 3
 }
+difficulty_parameters = {"2": {"columns": 6, "rows": 4, "axis": "vertical", "symbols": 3, "irregular": true, "min_wrong": 6, "min_filled": 4}, "3": {"columns": 6, "rows": 6, "axis": "both", "symbols": 2, "oriented": true, "min_wrong": 5, "min_filled": 4}}
+difficulty_instructions = {"2": "Complete o lado com contorno como o espelho da referência. Toque alterna: vazio, ◆ losango, ★ estrela, ■ quadrado.", "3": "Complete o canto com contorno como o espelho da referência nos dois eixos. Toque alterna: vazio, ◆ losango, ★ estrela; setas invertem o sentido no espelho."}

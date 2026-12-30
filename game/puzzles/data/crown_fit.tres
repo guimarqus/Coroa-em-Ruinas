@@ -11,3 +11,5 @@ reward_kind = "choose_next"
 reward_label = "Escolha a próxima peça entre até 3 da sua fila"
 expected_seconds = 45
 network_seconds = 120
+difficulty_parameters = {"2": {"layout": 2}, "3": {"layout": 3}}
+difficulty_instructions = {"2": "Preencha a moldura da coroa com os 4 fragmentos, sem sobrepor. Selecione um fragmento, gire e toque na grade para colocá-lo.", "3": "Preencha a moldura da coroa com os 5 fragmentos, sem sobrepor. Selecione um fragmento, gire e toque na grade para colocá-lo."}

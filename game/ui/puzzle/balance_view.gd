@@ -30,6 +30,13 @@ func set_board(state: Dictionary) -> void:
 	var total: int = SafeConvert.as_int(state.get("total", 0), 0)
 	var target: int = SafeConvert.as_int(state.get("target", 6), 6)
 	_weight_label.text = "%d  %s  %d" % [total, "=" if total == target else ("<" if total < target else ">"), target]
+	var rounds: int = SafeConvert.as_int(state.get("rounds", 1), 1)
+	if rounds > 1:
+		_weight_label.text += " · alvo %d de %d" % [
+			SafeConvert.as_int(state.get("round", 1), 1), rounds]
+	var feedback: String = SafeConvert.as_string(state.get("feedback", ""), "")
+	if not feedback.is_empty():
+		_weight_label.text += "\n" + feedback
 	var placed: Array = SafeConvert.as_array(state.get("placed", []))
 	var stock: Array = SafeConvert.as_array(state.get("stock", []))
 	if placed.size() != 3 or stock.size() != 3:

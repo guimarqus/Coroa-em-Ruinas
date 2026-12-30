@@ -11,6 +11,7 @@ extends Node
 
 var _arena: ForestArena
 var _puzzle_kind: String = ""
+var _puzzle_difficulty: int = 1
 var _puzzle_status: String = ""
 var _network_layout: bool = false
 
@@ -30,6 +31,8 @@ func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--puzzle="):
 			_puzzle_kind = arg.trim_prefix("--puzzle=")
+		elif arg.begins_with("--puzzle-difficulty="):
+			_puzzle_difficulty = clampi(int(arg.trim_prefix("--puzzle-difficulty=")), 1, 3)
 		elif arg.begins_with("--puzzle-status="):
 			_puzzle_status = arg.trim_prefix("--puzzle-status=")
 		elif arg == "--network-layout":
@@ -103,7 +106,9 @@ func _setup_arena(scene: String, stage_index: int, mage_id: String) -> void:
 		await get_tree().create_timer(1.15).timeout
 	if PuzzleRegistry.DEFINITIONS.has(_puzzle_kind):
 		_arena._max_height_ratio = 0.5
-		_arena._sim.puzzle_run = PuzzleRun.new(PuzzleRegistry.DEFINITIONS[_puzzle_kind], "capture", 42, _network_layout)
+		_arena._sim.puzzle_run = PuzzleRun.new(PuzzleRegistry.tuned_definition(
+			PuzzleRegistry.DEFINITIONS[_puzzle_kind], _puzzle_difficulty),
+			"capture", 42, _network_layout)
 		_arena.open_during_puzzle()
 		if _puzzle_status == "solved":
 			var helper: Node = load("res://tests/puzzle_expansion_tests.gd").new()

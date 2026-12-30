@@ -75,6 +75,10 @@ var server_requested: bool = false
 var server_port: int = DEFAULT_PORT
 var fixed_room_code: String = ""
 var artificial_latency_ms: int = 0
+## Só operador do servidor/testes (--puzzle-kind=<kind>): força o
+## tipo do puzzle do marco de 40% mantendo a dificuldade da fase.
+## Cliente não tem mensagem para definir isto.
+var forced_puzzle_kind: String = ""
 
 # Estado do cliente (também lido por HUD/menu/bots de teste).
 var my_slot: int = -1
@@ -168,6 +172,8 @@ func _ready() -> void:
 			fixed_room_code = arg.trim_prefix("--room-code=").strip_edges().to_upper()
 		elif arg.begins_with("--latency-ms="):
 			artificial_latency_ms = maxi(0, int(arg.trim_prefix("--latency-ms=")))
+		elif arg.begins_with("--puzzle-kind="):
+			forced_puzzle_kind = arg.trim_prefix("--puzzle-kind=").strip_edges()
 
 
 func _process(delta: float) -> void:
@@ -795,10 +801,12 @@ func _start_match(room: Dictionary, pending_bonus: int = 0) -> void:
 	var arena := ForestArena.new()
 	arena.requested_stage_index = int(room["stage_index"])
 	arena.progress_enabled = false
-	if not room.has("puzzle_history"):
-		var history: Array[String] = []
-		room["puzzle_history"] = history
-	arena._sim.puzzle_history = room["puzzle_history"]
+	if not room.has("puzzle_selector"):
+		var selector := PuzzleSelector.new()
+		selector.forced_kind = forced_puzzle_kind
+		room["puzzle_selector"] = selector
+	arena._sim.puzzle_selector = room["puzzle_selector"]
+	arena._sim.player_count = maxi(1, _connected_count(room))
 	viewport.add_child(arena)
 	arena._room_pending_bonus = pending_bonus
 	arena.restart_match()
@@ -1039,6 +1047,9 @@ func _broadcast_snapshot(room: Dictionary) -> void:
 	var snapshot: Dictionary
 	var arena: ForestArena = room.get("arena")
 	if str(room["state"]) == "playing" and arena != null:
+		# Elegibilidade por jogadores usa quem está conectado (pode
+		# agir no puzzle); entrada/saída durante a partida atualiza.
+		arena._sim.player_count = maxi(1, _connected_count(room))
 		snapshot = arena.snapshot_state()
 	else:
 		snapshot = {"phase": ForestArena.Phase.PLAYING, "message": "",

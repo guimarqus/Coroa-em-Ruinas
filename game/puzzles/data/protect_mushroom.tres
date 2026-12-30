@@ -21,3 +21,4 @@ parameters = {
 "barriers": 2,
 "stones": 3
 }
+difficulty_parameters = {"2": {"columns": 7, "rows": 5, "projectiles": 2, "diagonal": 0, "barriers": 2, "stones": 3}, "3": {"columns": 7, "rows": 5, "projectiles": 2, "diagonal": 1, "barriers": 3, "stones": 3}}

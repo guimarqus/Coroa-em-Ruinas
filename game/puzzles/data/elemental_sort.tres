@@ -18,3 +18,4 @@ parameters = {
 "capacity": 4,
 "aux_tubes": 2
 }
+difficulty_parameters = {"2": {"elements": 4, "capacity": 4, "aux_tubes": 2}, "3": {"elements": 5, "capacity": 4, "aux_tubes": 1}}

@@ -34,6 +34,8 @@ func is_open() -> bool:
 func open(definition: PuzzleDefinition, existing_session: PuzzleSession = null) -> void:
 	_session = existing_session if existing_session != null else PuzzleSession.new(definition)
 	_title_label.text = "✦ " + definition.title
+	if definition.kind == "memoria":
+		_title_label.text += " · Dificuldade: " + definition.difficulty_label()
 	_instruction_label.text = definition.instruction
 	if not definition.clue.is_empty():
 		_instruction_label.text += "\n" + definition.clue
@@ -92,7 +94,7 @@ func _refresh() -> void:
 		return
 	if _showing_sequence:
 		var parts: Array[String] = []
-		for rune_id: String in _session.definition.sequence:
+		for rune_id: String in _session.sequence:
 			parts.append(RuneCatalog.label(rune_id))
 		_sequence_label.text = "  →  ".join(parts)
 	else:
@@ -100,7 +102,7 @@ func _refresh() -> void:
 		for i: int in _session.sequence_length():
 			if i < _session.progress:
 				slots.append(RuneCatalog.glyph(
-					_session.definition.sequence[i]))
+					_session.sequence[i]))
 			else:
 				slots.append("?")
 		_sequence_label.text = "   ".join(slots)

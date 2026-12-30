@@ -17,3 +17,5 @@ star2_score = 1400
 star3_score = 1750
 during_puzzle_path = "res://puzzles/data/durante_fase2.tres"
 between_puzzle_path = "res://puzzles/data/entre_fase2.tres"
+biome = "floresta"
+puzzle_difficulty = 2

@@ -21,3 +21,4 @@ parameters = {
 "min_path": 4,
 "max_path": 6
 }
+difficulty_parameters = {"2": {"columns": 6, "rows": 6, "pairs": 5, "obstacles": 0, "min_path": 4, "max_path": 6}, "3": {"columns": 7, "rows": 6, "pairs": 5, "obstacles": 4, "min_path": 4, "max_path": 7}}

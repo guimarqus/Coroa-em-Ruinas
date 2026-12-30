@@ -11,3 +11,4 @@ instruction = "Memorize a sequência e toque nas runas na mesma ordem. Acertar r
 clue = ""
 sequence = Array[String](["estrela", "circulo", "quadrado", "circulo"])
 reward_points = 300
+difficulty_parameters = {"2": {"sequence_length": 4}, "3": {"sequence_length": 5}}

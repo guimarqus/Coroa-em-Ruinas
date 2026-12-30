@@ -17,18 +17,44 @@ var failed: bool = false
 ## (dispatch/public_state). Sessões temporais (MP06) julgam por ele —
 ## nunca por timestamp vindo do cliente (ADR-0009).
 var now_msec: int = 0
+## Sequência efetiva da instância: a da definição, ou gerada pela
+## seed quando a dificuldade pede outro comprimento (memória de
+## runas média/difícil). O painel/estado público leem daqui.
+var sequence: Array[String] = []
 
 
-func _init(p_definition: PuzzleDefinition) -> void:
+func _init(p_definition: PuzzleDefinition, puzzle_seed: int = 0) -> void:
 	definition = p_definition
+	if definition == null:
+		return
+	sequence = definition.sequence.duplicate()
+	var wanted: int = clampi(SafeConvert.as_int(
+		definition.parameters.get("sequence_length", 0), 0), 0, 8)
+	if wanted > 0 and wanted != sequence.size():
+		sequence = _generate_sequence(wanted, puzzle_seed)
+
+
+## Sequência reproduzível pela seed, sem repetir a runa anterior
+## (memória justa: cada passo é uma decisão nova).
+func _generate_sequence(length: int, puzzle_seed: int) -> Array[String]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = puzzle_seed
+	var result: Array[String] = []
+	while result.size() < length:
+		var rune_id: String = RuneCatalog.ORDER[
+			rng.randi_range(0, RuneCatalog.ORDER.size() - 1)]
+		if not result.is_empty() and rune_id == result[-1]:
+			continue
+		result.append(rune_id)
+	return result
 
 
 func press(rune_id: String) -> int:
-	if solved or definition == null or definition.sequence.is_empty():
+	if solved or definition == null or sequence.is_empty():
 		return PressResult.IGNORED
-	if rune_id == definition.sequence[progress]:
+	if rune_id == sequence[progress]:
 		progress += 1
-		if progress >= definition.sequence.size():
+		if progress >= sequence.size():
 			solved = true
 			return PressResult.SOLVED
 		return PressResult.CORRECT_STEP
@@ -45,7 +71,7 @@ func advance_time(at_msec: int) -> bool:
 
 
 func sequence_length() -> int:
-	return definition.sequence.size() if definition != null else 0
+	return sequence.size() if definition != null else 0
 
 
 ## Contrato comum; regras de grades vivem em subclasses, sem dependência de UI.

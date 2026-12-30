@@ -267,6 +267,11 @@ func _refresh_net_puzzle_panel() -> void:
 		return
 	_net_puzzle_title.text = "✦ " + SafeConvert.as_string(
 		puzzle.get("title", "Runas Coletivas"), "Runas Coletivas")
+	if SafeConvert.as_string(puzzle.get("kind", ""), "") == "memoria":
+		var difficulty_label: String = SafeConvert.as_string(
+			puzzle.get("difficulty_label", ""), "")
+		if not difficulty_label.is_empty():
+			_net_puzzle_title.text += " · Dificuldade: " + difficulty_label
 	var lines: Array[String] = []
 	if SafeConvert.as_string(puzzle.get("kind", ""), "") == "memoria":
 		var parts: Array[String] = []

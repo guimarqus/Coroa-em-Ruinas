@@ -20,6 +20,23 @@ const LAYOUTS: Array[Dictionary] = [
 		"mirrors": {5: 0, 4: 0}, "obstacles": [2, 11, 14]},
 ]
 
+## Layouts 5×5 (média: 3 espelhos; difícil: 4 espelhos e mais
+## pedras). Solução = alternar todos os espelhos, como no fácil;
+## conferidos em teste por simulação do feixe.
+const LAYOUTS_MEDIUM: Array[Dictionary] = [
+	{"source": 10, "dir": 1, "target": 24,
+		"mirrors": {12: 1, 2: 1, 4: 0}, "obstacles": [0, 16, 22]},
+	{"source": 14, "dir": 3, "target": 20,
+		"mirrors": {12: 0, 2: 0, 0: 1}, "obstacles": [4, 18, 22]},
+]
+const LAYOUTS_HARD: Array[Dictionary] = [
+	{"source": 0, "dir": 2, "target": 21,
+		"mirrors": {15: 0, 18: 1, 8: 0, 6: 1}, "obstacles": [2, 4, 9, 24]},
+	{"source": 4, "dir": 2, "target": 23,
+		"mirrors": {19: 1, 16: 0, 6: 1, 8: 0}, "obstacles": [0, 2, 5, 20]},
+]
+
+var size: int = SIZE
 var layout: Dictionary
 var mirrors: Dictionary = {}
 var initial: Dictionary = {}
@@ -27,15 +44,24 @@ var beam: Array[int] = []
 
 
 func _init(p_definition: PuzzleDefinition, puzzle_seed: int = 0) -> void:
-	super(p_definition)
-	layout = LAYOUTS[absi(puzzle_seed) % LAYOUTS.size()]
+	super(p_definition, puzzle_seed)
+	var params: Dictionary = p_definition.parameters if p_definition != null else {}
+	var level: int = clampi(SafeConvert.as_int(params.get("level", 1), 1), 1, 3)
+	var pool: Array[Dictionary] = LAYOUTS
+	if level == 2:
+		pool = LAYOUTS_MEDIUM
+		size = 5
+	elif level == 3:
+		pool = LAYOUTS_HARD
+		size = 5
+	layout = pool[absi(puzzle_seed) % pool.size()]
 	initial = (layout["mirrors"] as Dictionary).duplicate()
 	mirrors = initial.duplicate()
 	_trace()
 
 
 func apply_action(action: String, payload: Dictionary) -> bool:
-	if action != "toggle" or not PuzzleRun.valid_integer(payload.get("cell"), 0, SIZE * SIZE - 1):
+	if action != "toggle" or not PuzzleRun.valid_integer(payload.get("cell"), 0, size * size - 1):
 		return false
 	var cell: int = int(payload["cell"])
 	if not mirrors.has(cell):
@@ -56,10 +82,10 @@ func _trace() -> void:
 		if visited.has(state_key):
 			break
 		visited[state_key] = true
-		var next_pos: Vector2i = Vector2i(cell % SIZE, cell / SIZE) + STEPS[direction]
-		if next_pos.x < 0 or next_pos.y < 0 or next_pos.x >= SIZE or next_pos.y >= SIZE:
+		var next_pos: Vector2i = Vector2i(cell % size, cell / size) + STEPS[direction]
+		if next_pos.x < 0 or next_pos.y < 0 or next_pos.x >= size or next_pos.y >= size:
 			break
-		var next: int = next_pos.y * SIZE + next_pos.x
+		var next: int = next_pos.y * size + next_pos.x
 		if next in (layout["obstacles"] as Array):
 			break
 		beam.append(next)
@@ -82,7 +108,7 @@ func board_state() -> Dictionary:
 	var mirror_list: Array[Dictionary] = []
 	for cell: int in mirrors:
 		mirror_list.append({"cell": cell, "orientation": int(mirrors[cell])})
-	return {"size": SIZE, "source": int(layout["source"]),
+	return {"size": size, "source": int(layout["source"]),
 		"source_dir": int(layout["dir"]), "target": int(layout["target"]),
 		"mirrors": mirror_list, "obstacles": (layout["obstacles"] as Array).duplicate(),
 		"beam": beam.duplicate()}

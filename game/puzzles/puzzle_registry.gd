@@ -31,15 +31,36 @@ const ORDER: Array[String] = ["memoria", "rune_circuit", "ancestral_balance",
 	"elemental_sort"]
 
 
-static func select_definition(legacy: PuzzleDefinition, history: Array[String]) -> PuzzleDefinition:
-	# Histórico por campanha/sala: percorre todos os tipos antes de repetir.
-	for kind: String in ORDER:
-		if kind not in history:
-			history.append(kind)
-			if history.size() >= ORDER.size():
-				history.clear()
-			return legacy if kind == "memoria" else DEFINITIONS[kind]
-	return legacy
+## Definição base (imutável) de um tipo. "memoria" é a definição da
+## fase atual (título/sequência próprios), passada pelo chamador.
+static func base_definition(kind: String,
+		legacy: PuzzleDefinition) -> PuzzleDefinition:
+	if kind == "memoria":
+		return legacy
+	return DEFINITIONS.get(kind)
+
+
+## Cópia da definição ajustada à dificuldade: parâmetros do preset
+## mesclados sobre os do fácil e instrução substituída quando o
+## texto cita quantidades. Nunca muta o Resource do catálogo —
+## salas/partidas simultâneas não se contaminam. Prazo de rede e
+## recompensa não mudam com a dificuldade (decisão registrada no
+## plano de expansão: a especificação não os diferencia).
+static func tuned_definition(base: PuzzleDefinition,
+		difficulty: int) -> PuzzleDefinition:
+	var tuned: PuzzleDefinition = base.duplicate(true)
+	tuned.difficulty = clampi(difficulty, 1, 3)
+	var merged: Dictionary = base.parameters.duplicate(true)
+	var preset: Dictionary = SafeConvert.as_dict(
+		base.difficulty_parameters.get(str(tuned.difficulty), {}))
+	for key: Variant in preset:
+		merged[key] = preset[key]
+	tuned.parameters = merged
+	var instruction: String = SafeConvert.as_string(
+		base.difficulty_instructions.get(str(tuned.difficulty), ""), "")
+	if not instruction.is_empty():
+		tuned.instruction = instruction
+	return tuned
 
 
 static func create_session(definition: PuzzleDefinition, puzzle_seed: int,
@@ -64,4 +85,4 @@ static func create_session(definition: PuzzleDefinition, puzzle_seed: int,
 		"protect_mushroom": return ProtectMushroomSession.new(definition, puzzle_seed)
 		"knight_path": return KnightPathSession.new(definition, puzzle_seed)
 		"elemental_sort": return ElementalSortSession.new(definition, puzzle_seed)
-		_: return PuzzleSession.new(definition)
+		_: return PuzzleSession.new(definition, puzzle_seed)

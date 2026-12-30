@@ -27,3 +27,8 @@ extends Resource
 ## Puzzles da fase (definições em Resource; vazio = sem puzzle).
 @export var during_puzzle_path: String = ""
 @export var between_puzzle_path: String = ""
+## Catálogo elegível (especificação §3): bioma da fase e dificuldade
+## alvo do minipuzzle do marco de 40% (1 fácil, 2 média, 3 difícil).
+## Floresta: fase 1 fácil, fase 2 média, fase 3 difícil.
+@export var biome: String = "floresta"
+@export var puzzle_difficulty: int = 1

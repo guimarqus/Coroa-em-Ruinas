@@ -22,3 +22,4 @@ parameters = {
 "max_solution": 8,
 "move_limit_percent": 0
 }
+difficulty_parameters = {"2": {"columns": 7, "rows": 6, "walls": 9, "pits": 2, "min_solution": 4, "max_solution": 9, "move_limit_percent": 0}, "3": {"columns": 7, "rows": 6, "walls": 11, "pits": 3, "min_solution": 4, "max_solution": 10, "move_limit_percent": 150, "move_limit_bonus": 4}}

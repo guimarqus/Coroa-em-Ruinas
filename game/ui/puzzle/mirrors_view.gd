@@ -4,31 +4,42 @@ extends PuzzleView
 ## conexões (mesmo PuzzleTile do circuito), espelhos como glifo / ou \.
 var _tiles: Array[PuzzleTile] = []
 var _grid: GridContainer
+var _size: int = 0
 
 
 func _ready() -> void:
 	add_child(label("Fonte ● → cristal ◆", 17))
 	_grid = GridContainer.new()
-	_grid.columns = MirrorsSession.SIZE
 	_grid.add_theme_constant_override("h_separation", 4)
 	_grid.add_theme_constant_override("v_separation", 4)
 	_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	add_child(_grid)
-	for i: int in MirrorsSession.SIZE * MirrorsSession.SIZE:
+
+
+func _rebuild(size: int) -> void:
+	_size = size
+	_grid.columns = size
+	for child: Node in _grid.get_children():
+		child.free()
+	_tiles = []
+	var tile_size: int = 56 if size <= 4 else 48
+	for i: int in size * size:
 		var tile := PuzzleTile.new()
-		tile.custom_minimum_size = Vector2.ONE * 56
+		tile.custom_minimum_size = Vector2.ONE * tile_size
 		tile.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		tile.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		MedievalUI.style_button(tile)
-		tile.add_theme_font_size_override("font_size", 42)
-		tile.tooltip_text = "Espelho: linha %d, coluna %d" % [i / MirrorsSession.SIZE + 1, i % MirrorsSession.SIZE + 1]
+		tile.add_theme_font_size_override("font_size", 42 if size <= 4 else 36)
+		tile.tooltip_text = "Espelho: linha %d, coluna %d" % [i / size + 1, i % size + 1]
 		tile.pressed.connect(func() -> void: action_requested.emit("toggle", {"cell": i}))
 		_grid.add_child(tile)
 		_tiles.append(tile)
 
 
 func set_board(state: Dictionary) -> void:
-	var size: int = MirrorsSession.SIZE
+	var size: int = clampi(SafeConvert.as_int(state.get("size", 4), 4), 4, 5)
+	if size != _size:
+		_rebuild(size)
 	var beam: Array = SafeConvert.as_array(state.get("beam", []))
 	var masks: Array[int] = []
 	masks.resize(size * size)

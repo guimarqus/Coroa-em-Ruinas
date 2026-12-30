@@ -19,3 +19,4 @@ parameters = {
 "obstacles": 0,
 "knight_jump": 0
 }
+difficulty_parameters = {"2": {"columns": 4, "rows": 4, "obstacles": 0, "knight_jump": 0}, "3": {"columns": 5, "rows": 4, "obstacles": 4, "knight_jump": 0}}

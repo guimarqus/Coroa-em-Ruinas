@@ -17,3 +17,4 @@ parameters = {
 "rounds": 3,
 "items": 6
 }
+difficulty_parameters = {"2": {"rounds": 3, "items": 7}, "3": {"rounds": 3, "items": 8}}

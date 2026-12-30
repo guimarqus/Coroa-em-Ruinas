@@ -96,7 +96,11 @@ func update_state(p_state: Dictionary) -> void:
 	_instance = new_instance
 	state = p_state
 	var deadline: float = SafeConvert.as_float(state.get("deadline"), -1.0)
-	_clock.text = "Tempo compartilhado: %d s · a torre continua" % ceili(deadline) if _network and deadline >= 0 else "Sem limite de tempo · pense à vontade"
+	var difficulty_label: String = SafeConvert.as_string(
+		state.get("difficulty_label", ""), "")
+	var prefix: String = "Dificuldade: %s · " % difficulty_label \
+		if not difficulty_label.is_empty() else ""
+	_clock.text = prefix + ("Tempo compartilhado: %d s · a torre continua" % ceili(deadline) if _network and deadline >= 0 else "Sem limite de tempo · pense à vontade")
 	var revision: int = SafeConvert.as_int(state.get("revision"), -1)
 	if revision == _revision:
 		return
