@@ -111,6 +111,15 @@ func _setup_arena(scene: String, stage_index: int, mage_id: String) -> void:
 				if not _arena._sim.puzzle_run.session.solved:
 					_arena._on_construction_action(action["action"], action["payload"])
 			helper.free()
+		elif _puzzle_status == "partial":
+			# Metade da solução aplicada: captura o tabuleiro em jogo
+			# (ex.: canais com água no MP08), sem resolver.
+			var helper: Node = load("res://tests/puzzle_expansion_tests.gd").new()
+			var actions: Array[Dictionary] = helper.solution_actions(_arena._sim.puzzle_run.session)
+			for i: int in actions.size() / 2 + 1:
+				if not _arena._sim.puzzle_run.session.solved:
+					_arena._on_construction_action(actions[i]["action"], actions[i]["payload"])
+			helper.free()
 		elif _puzzle_status == "failed":
 			_arena._sim.puzzle_run.deadline_msec = Time.get_ticks_msec()
 			_arena._sim.puzzle_run.expire(Time.get_ticks_msec())

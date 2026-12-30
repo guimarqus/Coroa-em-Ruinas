@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://puzzles/puzzle_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"enchanted_garden"
+kind = "enchanted_garden"
+title = "Jardim Encantado"
+instruction = "Abra as comportas (◇) e leve a água da fonte (◎) às plantas (✿). Canal com água consome 1; planta, sua demanda uma vez. Não passe do estoque."
+reward_points = 0
+reward_kind = "recharge"
+reward_label = "Recarga elemental compartilhada"
+expected_seconds = 35
+network_seconds = 90
+parameters = {
+"columns": 5,
+"rows": 4,
+"sources": 1,
+"plants": 3,
+"obstacles": 3,
+"demand_min": 1,
+"demand_max": 2,
+"capacity_slack": 2
+}

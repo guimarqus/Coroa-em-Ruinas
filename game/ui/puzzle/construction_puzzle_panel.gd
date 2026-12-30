@@ -117,6 +117,7 @@ func update_state(p_state: Dictionary) -> void:
 			"crystal_lock": _view = CrystalLockView.new()
 			"arcane_reflex": _view = ReflexView.new()
 			"moon_mirrors": _view = MirrorsView.new()
+			"enchanted_garden": _view = GardenView.new()
 			_: _view = null
 		if _view != null:
 			_view.add_theme_constant_override("separation", 4)

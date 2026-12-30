@@ -96,6 +96,7 @@ func _test_generators() -> void:
 	_test_crystal_lock()
 	_test_reflex()
 	_test_mirrors()
+	_test_garden()
 
 
 func _test_alchemy() -> void:
@@ -427,6 +428,192 @@ func _test_mirrors() -> void:
 		not session.solved and session.beam == [0, 1])
 
 
+
+func _garden_definition(parameters: Dictionary) -> PuzzleDefinition:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["enchanted_garden"].duplicate(true)
+	if not parameters.is_empty():
+		definition.parameters = parameters
+	return definition
+
+
+func _test_garden() -> void:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["enchanted_garden"]
+	check("jardim: recompensa é recarga elemental já suportada",
+		definition.reward_kind == "recharge" and definition.reward_points == 0)
+	# Fácil/médio/difícil por parâmetros: seeds 0–99 reproduzíveis,
+	# diversas, solucionáveis pela rede mínima do solver, iniciais
+	# não resolvidas e abrir tudo estoura o estoque sem vencer.
+	var difficulties: Array[Dictionary] = [
+		{"name": "fácil", "parameters": {}, "sources": 1, "plants": 3, "slack": 2},
+		{"name": "médio", "parameters": {"columns": 5, "rows": 5, "sources": 1,
+			"plants": 4, "obstacles": 5, "demand_min": 1, "demand_max": 3,
+			"capacity_slack": 1}, "sources": 1, "plants": 4, "slack": 1},
+		{"name": "difícil", "parameters": {"columns": 6, "rows": 5, "sources": 2,
+			"plants": 5, "obstacles": 6, "demand_min": 1, "demand_max": 3,
+			"capacity_slack": 1}, "sources": 2, "plants": 5, "slack": 1},
+	]
+	for difficulty: Dictionary in difficulties:
+		var tuned: PuzzleDefinition = _garden_definition(difficulty["parameters"])
+		var ok: bool = true
+		var layouts: Dictionary = {}
+		for seed_value: int in 100:
+			var session := GardenSession.new(tuned, seed_value)
+			var repeated := GardenSession.new(tuned, seed_value)
+			layouts[str([session.sources, session.plants, session.obstacles])] = true
+			ok = ok and session.sources == repeated.sources \
+				and session.plants == repeated.plants \
+				and session.obstacles == repeated.obstacles \
+				and session.capacity == repeated.capacity
+			ok = ok and session.sources.size() == int(difficulty["sources"]) \
+				and session.plants.size() == int(difficulty["plants"])
+			ok = ok and not session.solved and session.watered_cells.is_empty() \
+				and session.consumption == 0 and session.open_cells.is_empty()
+			ok = ok and session._solution.size() == session._min_channels \
+				and session.capacity == session.demand_total \
+					+ session._min_channels + int(difficulty["slack"])
+			# Abrir tudo: rega todas, mas o consumo dos canais
+			# estoura o estoque e não vence.
+			session.open_cells = session.channels.duplicate()
+			session._refresh()
+			ok = ok and not session.solved \
+				and session.watered_cells.size() == session.plants.size() \
+				and session.consumption > session.capacity
+			session.reset()
+			ok = ok and session.open_cells.is_empty() and session.consumption == 0
+			for cell: int in session._solution:
+				session.apply_action("toggle", {"cell": cell})
+			ok = ok and session.solved and session.consumption <= session.capacity
+		check("jardim %s: seeds 0–99 reproduzíveis, diversas, solucionáveis, não triviais e abrir tudo estoura" % difficulty["name"],
+			ok and layouts.size() > 90)
+	# Otimalidade do solver conferida por força bruta independente
+	# (todos os subconjuntos de canais) nas seeds 0–4 do fácil.
+	var optimal: bool = true
+	for seed_value: int in 5:
+		var session := GardenSession.new(definition, seed_value)
+		var best: int = 999
+		for mask: int in 1 << session.channels.size():
+			var open: Array[int] = []
+			for i: int in session.channels.size():
+				if mask & (1 << i):
+					open.append(session.channels[i])
+			session.open_cells = open
+			session._refresh()
+			if session.watered_cells.size() == session.plants.size():
+				best = mini(best, session.wet_cells.size())
+		optimal = optimal and best == session._min_channels
+	check("jardim: rede mínima do solver confere com força bruta (seeds 0–4)", optimal)
+	# Demandas diferentes no difícil (e variadas sempre que há faixa).
+	var hard := GardenSession.new(_garden_definition(difficulties[2]["parameters"]), 42)
+	var demands: Dictionary = {}
+	for plant: Dictionary in hard.plants:
+		demands[int(plant["demand"])] = true
+	check("jardim difícil: duas fontes e demandas diferentes",
+		hard.sources.size() == 2 and demands.size() >= 2)
+	# Ciclo + dois caminhos: demanda contada uma única vez.
+	var cycle := GardenSession.new(definition, 0)
+	cycle.columns = 3
+	cycle.rows = 3
+	cycle.sources = [0]
+	cycle.plants = [{"cell": 8, "demand": 2}]
+	cycle.obstacles = [4]
+	cycle.channels = [1, 2, 3, 5, 6, 7]
+	cycle.capacity = 10
+	cycle.open_cells = [1, 2, 5, 7, 6, 3]
+	cycle._refresh()
+	check("jardim: ciclo termina e planta com dois caminhos consome a demanda uma vez",
+		cycle.watered_cells == [8] and cycle.consumption == 8 and cycle.solved)
+	# Capacidade excedida não vence; fechar o redundante corrige.
+	var tight := GardenSession.new(definition, 7)
+	tight.open_cells = tight.channels.duplicate()
+	tight._refresh()
+	var over_capacity: bool = not tight.solved and tight.consumption > tight.capacity \
+		and tight.feedback.contains("estoque")
+	for cell: int in tight.channels:
+		if cell not in tight._solution:
+			tight.apply_action("toggle", {"cell": cell})
+	check("jardim: acima da capacidade não vence e fechar redundantes resolve",
+		over_capacity and tight.solved)
+	# Planta isolada: solver recusa e sessão não rega nem vence.
+	var isolated: Dictionary = GardenSession.solve_min_channels(3, 3, [0], [8], [5, 7])
+	var dry := GardenSession.new(definition, 0)
+	dry.columns = 3
+	dry.rows = 3
+	dry.sources = [0]
+	dry.plants = [{"cell": 8, "demand": 1}]
+	dry.obstacles = [5, 7]
+	dry.channels = [1, 2, 3, 4, 6]
+	dry.capacity = 99
+	dry.open_cells = dry.channels.duplicate()
+	dry._refresh()
+	check("jardim: planta isolada é insolúvel para o solver e não rega",
+		int(isolated["cost"]) == -1 and dry.watered_cells.is_empty() and not dry.solved)
+	# Entrada inválida por tipo/faixa/alvo.
+	var session := GardenSession.new(definition, 3)
+	var plant_cell: int = int(session.plants[0]["cell"])
+	check("jardim: fonte/planta/pedra/fora da grade/tipo inválido recusados",
+		not session.apply_action("toggle", {"cell": session.sources[0]})
+		and not session.apply_action("toggle", {"cell": plant_cell})
+		and not session.apply_action("toggle", {"cell": session.obstacles[0]})
+		and not session.apply_action("toggle", {"cell": -1})
+		and not session.apply_action("toggle", {"cell": session.columns * session.rows})
+		and not session.apply_action("toggle", {"cell": []})
+		and not session.apply_action("toggle", {"cell": "1"})
+		and not session.apply_action("toggle", {"cell": 1.5})
+		and not session.apply_action("abrir_tudo", {"cell": session.channels[0]})
+		and session.open_cells.is_empty())
+	# Fallback determinístico válido nos três parâmetros.
+	var fallback_ok: bool = true
+	for difficulty: Dictionary in difficulties:
+		var tuned: PuzzleDefinition = _garden_definition(difficulty["parameters"])
+		var rescued := GardenSession.new(tuned, 0)
+		var params: Dictionary = tuned.parameters
+		var layout: Dictionary = rescued._fallback_layout(
+			int(params.get("sources", 1)), int(params.get("plants", 3)),
+			int(params.get("obstacles", 3)), int(params.get("demand_min", 1)),
+			int(params.get("demand_max", 2)))
+		fallback_ok = fallback_ok and rescued._adopt_layout(layout, false)
+		rescued.open_cells = rescued.channels.duplicate()
+		rescued._refresh()
+		fallback_ok = fallback_ok and not rescued.solved \
+			and rescued.consumption > rescued.capacity
+		rescued.reset()
+		for cell: int in rescued._solution:
+			rescued.apply_action("toggle", {"cell": cell})
+		fallback_ok = fallback_ok and rescued.solved
+	check("jardim: fallback fixo é solucionável e abrir tudo estoura", fallback_ok)
+	# Lifecycle em rede: segredo/seed/solução fora do JSON público,
+	# concorrência serializada, prazo e recompensa única.
+	var run := PuzzleRun.new(definition, "garden-net", 42, true)
+	var garden: GardenSession = run.session
+	var public_json: String = JSON.stringify(run.public_state(Time.get_ticks_msec()))
+	check("jardim: seed e solução ausentes do estado público",
+		not public_json.contains("\"seed\":") and not public_json.contains("\"solution\"")
+		and not run.public_state(Time.get_ticks_msec())["board"].has("solution"))
+	var first_gate: int = garden._solution[0]
+	var second_gate: int = garden._solution[1]
+	var actor_a: Dictionary = envelope(run, "toggle", {"cell": first_gate})
+	var actor_b: Dictionary = envelope(run, "toggle", {"cell": second_gate})
+	actor_b["revision"] = actor_a["revision"]
+	check("jardim: ações concorrentes de dois jogadores são serializadas",
+		run.dispatch(actor_a, 1, Time.get_ticks_msec()).is_empty()
+		and run.dispatch(actor_b, 2, Time.get_ticks_msec()).is_empty()
+		and first_gate in garden.open_cells and second_gate in garden.open_cells)
+	var deadline_run := PuzzleRun.new(definition, "garden-deadline", 42, true)
+	deadline_run.expire(deadline_run.deadline_msec)
+	check("jardim: prazo do servidor encerra sem prêmio",
+		deadline_run.status == "FAILED"
+		and not deadline_run.dispatch(envelope(deadline_run, "toggle",
+			{"cell": (deadline_run.session as GardenSession).channels[0]}),
+			1, Time.get_ticks_msec()).is_empty()
+		and not deadline_run.take_reward())
+	var reward_run := PuzzleRun.new(definition, "garden-reward", 5, true)
+	for action: Dictionary in solution_actions(reward_run.session):
+		reward_run.dispatch(envelope(reward_run, action["action"], action["payload"]),
+			1, Time.get_ticks_msec())
+	check("jardim: recompensa uma única vez",
+		reward_run.status == "SOLVED" and reward_run.take_reward()
+		and not reward_run.take_reward())
+
 func _balance_solution(target: int) -> Array:
 	for a: int in 4:
 		for b: int in 3:
@@ -509,6 +696,25 @@ func solution_actions(session: PuzzleSession) -> Array[Dictionary]:
 	elif session is MirrorsSession:
 		for cell: int in (session as MirrorsSession).mirrors.keys():
 			actions.append({"action": "toggle", "payload": {"cell": cell}})
+	elif session is GardenSession:
+		var garden: GardenSession = session
+		var remaining: Array[int] = garden._solution.duplicate()
+		var reached: Array[int] = garden.sources.duplicate()
+		while not remaining.is_empty():
+			var progressed: bool = false
+			for cell: int in remaining.duplicate():
+				var touches: bool = false
+				for next: int in garden._neighbors(cell):
+					touches = touches or next in reached
+				if touches:
+					actions.append({"action": "toggle", "payload": {"cell": cell}})
+					reached.append(cell)
+					remaining.erase(cell)
+					progressed = true
+			if not progressed:
+				for cell: int in remaining:
+					actions.append({"action": "toggle", "payload": {"cell": cell}})
+				break
 	return actions
 
 

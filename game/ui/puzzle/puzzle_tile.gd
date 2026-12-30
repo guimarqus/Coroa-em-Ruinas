@@ -4,6 +4,8 @@ extends Button
 signal dropped(data: Dictionary)
 var mask: int = -1
 var powered: bool = false
+## MP08: máscara desenhada como água (azul) em vez de luz (dourado).
+var water: bool = false
 var source: bool = false
 var target: bool = false
 var shape: Array[Vector2i] = []
@@ -34,7 +36,7 @@ func _ready() -> void:
 func _draw() -> void:
 	var center: Vector2 = size * 0.5
 	if mask >= 0:
-		var color: Color = MedievalUI.GOLD if powered else MedievalUI.PARCHMENT_DARK.darkened(0.4)
+		var color: Color = MedievalUI.ICE.lightened(0.55) if water else (MedievalUI.GOLD if powered else MedievalUI.PARCHMENT_DARK.darkened(0.4))
 		for direction: int in 4:
 			if mask & (1 << direction):
 				var endpoint: Vector2 = center + Vector2(CircuitSession.STEPS[direction]) * size.x * 0.43
