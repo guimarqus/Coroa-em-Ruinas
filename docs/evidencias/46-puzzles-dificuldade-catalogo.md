@@ -62,9 +62,13 @@ Ambiente: headless/Xvfb no ambiente do agente (Godot 4.7.2-stable).
   segredo/solução/seed (teste varre o JSON público na dificuldade
   difícil). Reconexão preserva tipo/dificuldade/revisão da instância
   (testado com 4 peers na fase 3).
-- Correção de layout: Portal das Sombras difícil (7×6) estourava o
-  painel de rede (476 px); célula e fonte agora escalam com as
-  colunas. Screenshot conferida.
+- Correções de layout no painel de rede (476 px): Portal das Sombras
+  difícil (7×6) e Caminho do Cavaleiro médio/difícil (4×4/5×4) —
+  célula e fonte escalam descontando a coluna lateral; Fechadura
+  difícil (6 símbolos + histórico de 10) — paleta em 3 colunas,
+  botões de margem compacta e histórico resumido ao último palpite
+  (altura mínima medida 654 px ≤ 668 px úteis, com feedback e
+  histórico cheio). Screenshots conferidas.
 - Versão exibida no menu estava defasada (`0.6.1`); alinhada a
   `0.7.0-puzzles-catalogo` junto de `project.godot`.
 

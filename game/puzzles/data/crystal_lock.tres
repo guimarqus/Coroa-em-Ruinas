@@ -20,4 +20,4 @@ parameters = {
 "allow_repeats": false
 }
 difficulty_parameters = {"2": {"positions": 4, "symbols": 5, "max_attempts": 9, "allow_repeats": false}, "3": {"positions": 4, "symbols": 6, "max_attempts": 10, "allow_repeats": true}}
-difficulty_instructions = {"2": "Descubra a combinação secreta de 4 cristais entre 5 símbolos, sem repetir. A cada palpite, a fechadura diz quantos estão no lugar certo e quantos estão fora do lugar — sem dizer quais.", "3": "Descubra a combinação secreta de 4 cristais entre 6 símbolos — repetições são permitidas. A cada palpite, a fechadura diz quantos estão no lugar certo e quantos estão fora do lugar — sem dizer quais."}
+difficulty_instructions = {"2": "Descubra a combinação de 4 cristais entre 5 símbolos, sem repetir. O retorno diz quantos estão no lugar e quantos fora — sem dizer quais.", "3": "Descubra a combinação de 4 cristais entre 6 símbolos (repetições permitidas). O retorno diz quantos estão no lugar e quantos fora — sem dizer quais."}

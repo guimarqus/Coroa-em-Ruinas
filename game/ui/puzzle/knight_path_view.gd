@@ -99,14 +99,14 @@ func _legend_text() -> String:
 	return "♞ cavaleiro · 1 = início\n★ chegada (última casa)\n◆ casa obrigatória\n▣ pedra · nº = ordem\n%s" % movement
 
 
-## Altura da grade ≤ ~300 px para título/instrução/rodapé caberem
-## nos 720 px (captura conferida solo e rede).
+## Altura da grade ≤ ~300 px e largura + coluna lateral (150 px)
+## cabendo no painel de rede (476 px) também em 4×4/5×4.
 func _rebuild_grid() -> void:
 	for child: Node in _grid.get_children():
 		child.free()
 	_tiles.clear()
 	_grid.columns = _columns
-	_tile_size = clampi(mini(300 / _columns, 300 / _rows), 42, 72)
+	_tile_size = clampi(mini(276 / _columns, 300 / _rows), 42, 72)
 	for cell: int in _columns * _rows:
 		var tile := PuzzleTile.new()
 		tile.custom_minimum_size = Vector2.ONE * _tile_size
