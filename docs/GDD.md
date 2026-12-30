@@ -224,8 +224,11 @@ passou a ser sorteado sem repetição entre memória de runas e os
 minipuzzles lógicos MP01 Circuito de Runas (recarga elemental), MP02
 Balança dos Ancestrais (+1 peça de madeira na reserva da partida),
 MP03 Encaixe da Coroa (escolher a próxima peça entre até 3 da fila,
-conservando a contagem), MP04 Alquimia Elemental (recarga elemental) e
-MP07 Espelhos da Lua (+300 pontos compartilhados). Solo pausa a
+conservando a contagem), MP04 Alquimia Elemental (recarga elemental),
+MP05 Fechadura dos Cristais (deduzir combinação secreta de 3 cristais
+em até 8 palpites, com contagem de exatos/fora de lugar sem revelar
+quais; segredo só na simulação/servidor, nunca no estado público;
+baú bônus +300) e MP07 Espelhos da Lua (+300 pontos compartilhados). Solo pausa a
 construção com o painel aberto e sem limite de tempo; em rede o painel
 é não modal, a construção continua, o prazo é do servidor (60–120 s
 por tipo) e qualquer jogador pode agir — o servidor valida cada ação

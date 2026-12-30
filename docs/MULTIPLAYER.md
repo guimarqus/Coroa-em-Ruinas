@@ -33,9 +33,11 @@ ADR-0006); este documento descreve o estado atual.
   save solo.
 - **Puzzles em rede sem pausa injusta**: a 40% da altura abre um puzzle
   sorteado sem repetição (memória de runas ou minipuzzles MP01/MP02/
-  MP03/MP04/MP07 — ver GDD §14.4), painel não modal, construção **não
+  MP03/MP04/MP05/MP07 — ver GDD §14.4), painel não modal, construção **não
   pausa**, qualquer jogador pode agir, prazo sincronizado do servidor
   (60–120 s por tipo) e recompensa compartilhada uma vez por partida.
+  Segredos de puzzle (MP05) vivem só no servidor: o estado público
+  traz palpite/histórico/contagens, nunca a combinação nem a seed.
   O cliente envia só a intenção `puzzle_action` (versão, instance_id,
   revision, action_id monotônico, ação e payload limitado); o servidor
   valida envelope/tipos/regras, serializa ações concorrentes, nunca

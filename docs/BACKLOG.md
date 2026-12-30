@@ -78,7 +78,7 @@ Somando as faixas: Fase 1 ≈ 43–92 h de agente + testes do usuário e playtes
 |---|---|---|---|---|---|
 | 42 | Base modular + MP01 Circuito + MP02 Balança + MP03 Encaixe (solo + rede autoritativa) | 39 | A | Suíte de puzzles verde; seleção anti-repetição; recompensa idempotente | ✔ feito (`7db20ba`, auditado na evidência 40) |
 | 43 | MP04 Alquimia + MP07 Espelhos + correções de concorrência/painel | 42 | A | Puzzles 80/80, solo 95/95, screenshots conferidas | ✔ feito (`bd578e4`, versão 0.6.0) |
-| 44 | MP05 Fechadura dos Cristais (segredo só no servidor) | 43 | A | Sem vazamento de segredo em snapshot; contagem exato/fora com duplicatas testada | Aberto — próximo pacote |
+| 44 | MP05 Fechadura dos Cristais (segredo só no servidor) | 43 | A | Sem vazamento de segredo em snapshot; contagem exato/fora com duplicatas testada | ✔ feito (versão 0.6.1, evidência 41) |
 | 45 | MP06 Reflexo Arcano (decisão de justiça em rede + acessibilidade) | 43 | A | Teste com latência artificial justo ou tipo restrito ao solo, declarado | Aberto |
 | 46 | Variedade MP08–MP19 em lotes + dificuldade por fase/catálogo elegível | 44, 45 | A | Cada lote com testes/screenshot/evidência; marco 40% e +300/+500 intactos | Aberto |
 | 47 | PF01–PF10, eventos, materiais novos, combos, coop exclusivo | gate Fase 4 | A | Aprovação explícita de escopo/fase antes de implementar | Bloqueado pelo gate |

@@ -44,7 +44,7 @@ roteiro party-3 (7/8 na suíte fase3, sessão isolada verde).
 | MP03 Encaixe P1 | Feito (fácil) | Nível fixo 3 fragmentos; sem variantes 4–6 peças/espelho |
 | MP04 Alquimia P2 | Feito (fácil) | 4 receitas comutativas, pista, erro sem punição; sem receita de 3 ingredientes/intermediária |
 | MP07 Espelhos P2 | Feito (fácil) | 3 níveis curados 4×4; sem divisores/canais múltiplos |
-| MP05 Fechadura P2 | Falta | Exige segredo só no servidor; próximo pacote |
+| MP05 Fechadura P2 | Feito (fácil) | 3 posições/4 símbolos sem repetição, 8 tentativas, segredo só na simulação/servidor (teste varre o JSON público); média/difícil só por parâmetros |
 | MP06 Reflexo P2 | Falta | Exige decisão de justiça/acessibilidade em rede antes de sortear online |
 | MP08–MP19 variedade | Falta | Lotes de 3–4 por entrega, na ordem de impacto do plano |
 | Dificuldade por fase/jogadores (§3) | Parcial | Definição tem difficulty/expected/network_seconds; seleção ainda não escala |
@@ -55,10 +55,10 @@ roteiro party-3 (7/8 na suíte fase3, sessão isolada verde).
 
 ### Próximas entregas (ordem e critérios)
 
-1. **MP05 Fechadura dos Cristais** — segredo gerado e guardado só no
-   servidor (nunca no estado público/snapshot), feedback exato/fora de
-   lugar com duplicatas, tentativas limitadas, desistir sem bloquear;
-   testes de vazamento de segredo e de contagem; solo + rede.
+1. ~~**MP05 Fechadura dos Cristais**~~ — feito em 2026-12-30
+   (`0.6.1-puzzles-mp05`, evidência 41): segredo só na
+   simulação/servidor, feedback exato/fora com duplicatas, 8
+   tentativas, seed de puzzle com entropia do processo.
 2. **MP06 Reflexo Arcano** — primeiro registrar decisão de justiça em
    rede (janela do servidor, sem timestamps do cliente) e modo
    acessível solo; só sortear online se o teste com latência artificial
