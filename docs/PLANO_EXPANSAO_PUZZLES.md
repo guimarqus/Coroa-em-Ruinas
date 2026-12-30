@@ -191,6 +191,29 @@ pedras ▣ e desvios) e a variante de salto em L (5×5,
 alcançáveis; sem arraste/setas) são só parâmetros testados, ainda
 não selecionados em jogo. Seleção anti-repetição com **19
 tipos**. Resta MP19 neste lote.
+**MP19 Ordenação Elemental entregue** (2026-12-30, quarta e última
+etapa do lote MP16–MP19; sem bump de versão nem fechamento do
+lote — fechamento é a etapa seguinte): recipientes sem rótulo de
+capacidade 4, 3 elementos no fácil (▲ Fogo, ● Gelo, ■ Natureza —
+glifo+nome+cor) e 2 recipientes auxiliares; tocar na origem
+(marcador ▼, destinos legais ◇) e no destino transfere só o
+cristal do topo (regra exibida) para recipiente vazio ou com o
+mesmo elemento no topo, teclas 1–7 equivalentes, desfazer sem
+penalidade e beco sem movimentos avisa sem falhar; vitória é cada
+elemento agrupado num único recipiente (✓), cristais conservados.
+Geração por embaralhamento reversível a partir do estado agrupado
+(cada passo só tira topo cujo segundo cristal é igual, logo a
+sequência inversa é solução legal garantida; exige recipientes
+mistos e nenhum já completo), solução/seed fora do estado público
+e seleção de origem compartilhada serializada pelo servidor.
+Decisão (ambiguidade da especificação "pontos ou escolha da
+próxima peça"): prêmio é **+300 pontos** (`points`, como
+MP13–MP17 — a escolha da próxima peça já foi o prêmio do MP18);
+prazo de rede 90 s. Médio (4 elementos ★ Arcano, 2 auxiliares),
+difícil (5 elementos ☾ Lua, 1 auxiliar — menos espaço livre) e
+capacidade 3 são só parâmetros testados, ainda não selecionados
+em jogo. Seleção anti-repetição com **20 tipos** — fecha os 19
+minipuzzles da especificação (MP01–MP19) mais a memória de runas.
 
 Validação final no ambiente do agente (headless/Xvfb — não é
 aparelho real): import 2 passadas limpas, `--check-only` nos 76

@@ -128,6 +128,7 @@ func update_state(p_state: Dictionary) -> void:
 			"ancestral_forge": _view = AncestralForgeView.new()
 			"protect_mushroom": _view = ProtectMushroomView.new()
 			"knight_path": _view = KnightPathView.new()
+			"elemental_sort": _view = ElementalSortView.new()
 			_: _view = null
 		if _view != null:
 			_view.add_theme_constant_override("separation", 4)

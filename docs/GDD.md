@@ -285,8 +285,15 @@ caminho, desfazer passo sem penalidade, aviso de beco/corte sem
 falhar; médio 4×4, difícil 5×4 com pedras ▣ e desvios e a
 variante de salto em L 5×5 ensinada na legenda são parâmetros
 ainda não selecionados; recompensa escolher a próxima peça entre
-até 3 da fila). São 19 tipos na seleção
-anti-repetição.
+até 3 da fila) e MP19 Ordenação Elemental (separar cristais por
+elemento em recipientes sem rótulo de capacidade 4: transferir só
+o cristal do topo para recipiente vazio ou com o mesmo elemento
+no topo; fácil com 3 elementos ▲ Fogo/● Gelo/■ Natureza e 2
+recipientes auxiliares, desfazer sem penalidade, beco avisa sem
+falhar; médio com 4 elementos, difícil com 5 e 1 auxiliar são
+parâmetros ainda não selecionados; +300). São 20 tipos na seleção
+anti-repetição — os 19 minipuzzles da especificação mais a
+memória de runas.
 Solo pausa a
 construção com o painel aberto e sem limite de tempo; em rede o painel
 é não modal, a construção continua, o prazo é do servidor (60–120 s

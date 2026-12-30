@@ -107,6 +107,7 @@ func _test_generators() -> void:
 	_test_ancestral_forge()
 	_test_protect_mushroom()
 	_test_knight_path()
+	_test_elemental_sort()
 
 
 func _test_alchemy() -> void:
@@ -636,8 +637,8 @@ func _test_maze() -> void:
 	check("labirinto: recompensa é a Visão do futuro (revelar próximas peças)",
 		definition.reward_kind == "reveal_next" and definition.reward_points == 0
 		and definition.reward_label.contains("3 próximas peças"))
-	check("labirinto: seleção anti-repetição tem 19 tipos",
-		PuzzleRegistry.ORDER.size() == 19 and "arcane_maze" in PuzzleRegistry.ORDER)
+	check("labirinto: seleção anti-repetição tem 20 tipos",
+		PuzzleRegistry.ORDER.size() == 20 and "arcane_maze" in PuzzleRegistry.ORDER)
 	# Fácil/médio/difícil por parâmetros: seeds 0–99 reproduzíveis,
 	# diversas, conectadas, solucionáveis por BFS (posição+inventário
 	# no difícil), iniciais não resolvidas e limite compatível.
@@ -861,8 +862,8 @@ func _test_cursed_runes() -> void:
 		and definition.reward_label == "+300 pontos compartilhados"
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("size", 0)) == 3)
-	check("runas amaldiçoadas: seleção anti-repetição tem 19 tipos",
-		PuzzleRegistry.ORDER.size() == 19 and "cursed_runes" in PuzzleRegistry.ORDER)
+	check("runas amaldiçoadas: seleção anti-repetição tem 20 tipos",
+		PuzzleRegistry.ORDER.size() == 20 and "cursed_runes" in PuzzleRegistry.ORDER)
 	# Fácil 3×3 em jogo; médio 4×4 e difícil 5×5 só por parâmetros.
 	# Seeds 0–99: reproduzíveis, diversas, iniciais não resolvidas e
 	# não triviais, solucionáveis pela solução (paridade) e pela
@@ -1146,9 +1147,9 @@ func _test_odd_piece() -> void:
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("rounds", 0)) == 3
 		and int(definition.parameters.get("items", 0)) == 6)
-	check("peça intrusa: seleção anti-repetição tem 19 tipos",
-		PuzzleRegistry.ORDER.size() == 19 and "odd_piece" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 18)
+	check("peça intrusa: seleção anti-repetição tem 20 tipos",
+		PuzzleRegistry.ORDER.size() == 20 and "odd_piece" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 19)
 	# Fácil 3 rodadas × 6 peças em jogo; média/difícil só por
 	# parâmetros (7–8 peças) e variante curta (2 rodadas × 5).
 	# Seeds 0–99: reproduzíveis, diversas, intrusa única em todas
@@ -1395,9 +1396,9 @@ func _test_symmetric_crown() -> void:
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("columns", 0)) == 4
 		and int(definition.parameters.get("rows", 0)) == 4)
-	check("coroa simétrica: seleção anti-repetição tem 19 tipos",
-		PuzzleRegistry.ORDER.size() == 19 and "symmetric_crown" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 18)
+	check("coroa simétrica: seleção anti-repetição tem 20 tipos",
+		PuzzleRegistry.ORDER.size() == 20 and "symmetric_crown" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 19)
 	# Fácil 4×4 (eixo sorteado) em jogo; médio irregular, difícil
 	# dois eixos com setas orientadas e eixo central ímpar só por
 	# parâmetros. Seeds 0–99: reproduzíveis, diversas, início não
@@ -1645,9 +1646,9 @@ func _test_shadow_portals() -> void:
 		and int(definition.parameters.get("columns", 0)) == 5
 		and int(definition.parameters.get("rows", 0)) == 5
 		and int(definition.parameters.get("pairs", 0)) == 3)
-	check("portal das sombras: seleção anti-repetição tem 19 tipos",
-		PuzzleRegistry.ORDER.size() == 19 and "shadow_portals" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 18)
+	check("portal das sombras: seleção anti-repetição tem 20 tipos",
+		PuzzleRegistry.ORDER.size() == 20 and "shadow_portals" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 19)
 	# Fácil 5×5/3 pares em jogo; médio 6×6/5 pares e difícil 7×6/5
 	# pares com obstáculos só por parâmetros. Seeds 0–99:
 	# reproduzíveis, diversas, extremos distintos e distantes,
@@ -1934,9 +1935,9 @@ func _test_lost_gravity() -> void:
 		and int(definition.parameters.get("columns", 0)) == 6
 		and int(definition.parameters.get("rows", 0)) == 5
 		and int(definition.parameters.get("move_limit_percent", -1)) == 0)
-	check("gravidade perdida: seleção anti-repetição tem 19 tipos",
-		PuzzleRegistry.ORDER.size() == 19 and "lost_gravity" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 18)
+	check("gravidade perdida: seleção anti-repetição tem 20 tipos",
+		PuzzleRegistry.ORDER.size() == 20 and "lost_gravity" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 19)
 	# Fácil 6×5 sem limite em jogo; médio 7×6 e difícil 7×6 com
 	# limite de mudanças só por parâmetros. Seeds 0–99: reproduzíveis,
 	# diversas, solução BFS dentro da faixa (nem trivial nem longa),
@@ -2179,9 +2180,9 @@ func _test_torn_grimoire() -> void:
 		and int(definition.parameters.get("columns", 0)) == 3
 		and int(definition.parameters.get("rows", 0)) == 2
 		and int(definition.parameters.get("rotation", -1)) == 0)
-	check("grimório rasgado: seleção anti-repetição tem 19 tipos",
-		PuzzleRegistry.ORDER.size() == 19 and "torn_grimoire" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 18)
+	check("grimório rasgado: seleção anti-repetição tem 20 tipos",
+		PuzzleRegistry.ORDER.size() == 20 and "torn_grimoire" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 19)
 	# Fácil 3×2 sem rotação em jogo; médio 3×3 e difícil 4×4 com
 	# rotação só por parâmetros. Seeds 0–99: reproduzíveis, diversas,
 	# bandeja é permutação fora da ordem da ilustração, marcas de
@@ -2477,9 +2478,9 @@ func _test_ancestral_forge() -> void:
 		and int(definition.parameters.get("coupling", -1)) == 0
 		and int(definition.parameters.get("band_width", 0)) == 20
 		and int(definition.parameters.get("stability_ms", -1)) == 0)
-	check("forja ancestral: seleção anti-repetição tem 19 tipos",
-		PuzzleRegistry.ORDER.size() == 19 and "ancestral_forge" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 18)
+	check("forja ancestral: seleção anti-repetição tem 20 tipos",
+		PuzzleRegistry.ORDER.size() == 20 and "ancestral_forge" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 19)
 	# Fácil independente em jogo; médio com acoplamento e difícil com
 	# faixa estreita, limite de ajustes e estabilidade de 1 s só por
 	# parâmetros. Seeds 0–99: reproduzíveis, diversas, nascem com
@@ -2879,9 +2880,9 @@ func _test_protect_mushroom() -> void:
 		and int(definition.parameters.get("projectiles", 0)) == 1
 		and int(definition.parameters.get("diagonal", -1)) == 0
 		and int(definition.parameters.get("barriers", 0)) == 2)
-	check("proteja o cogumelo: seleção anti-repetição tem 19 tipos",
-		PuzzleRegistry.ORDER.size() == 19 and "protect_mushroom" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 18)
+	check("proteja o cogumelo: seleção anti-repetição tem 20 tipos",
+		PuzzleRegistry.ORDER.size() == 20 and "protect_mushroom" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 19)
 	# Fácil em jogo (1 trajetória ortogonal, estoque 2); médio (2
 	# ortogonais, estoque 2) e difícil (2 diagonais com ricochete,
 	# estoque 3) só por parâmetros. Seeds 0–99: reproduzíveis,
@@ -3278,9 +3279,9 @@ func _test_knight_path() -> void:
 		and int(definition.parameters.get("rows", 0)) == 3
 		and int(definition.parameters.get("obstacles", -1)) == 0
 		and int(definition.parameters.get("knight_jump", -1)) == 0)
-	check("caminho do cavaleiro: seleção anti-repetição tem 19 tipos",
-		PuzzleRegistry.ORDER.size() == 19 and "knight_path" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 18)
+	check("caminho do cavaleiro: seleção anti-repetição tem 20 tipos",
+		PuzzleRegistry.ORDER.size() == 20 and "knight_path" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 19)
 	# Fácil em jogo (3×3 sem pedras); médio (4×4), difícil (5×4 com
 	# pedras e desvios) e variante de salto em L (5×5) só por
 	# parâmetros. Seeds 0–99: reproduzíveis, diversas, percurso
@@ -3554,6 +3555,347 @@ func _test_knight_path() -> void:
 		and not reward_run.take_reward())
 
 
+func _sort_definition(parameters: Dictionary) -> PuzzleDefinition:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["elemental_sort"].duplicate(true)
+	if not parameters.is_empty():
+		definition.parameters = parameters
+	return definition
+
+
+## Busca independente em largura (estado canônico com recipientes
+## ordenados, sem usar a solução do gerador): prova que existe
+## sequência de transferências legais que agrupa cada elemento.
+func _sort_solver_ok(session: ElementalSortSession) -> bool:
+	var start: Array = []
+	for tube: Array in session.tubes:
+		start.append(tube.duplicate())
+	var visited: Dictionary = {_sort_key(start): true}
+	var queue: Array = [start]
+	var cursor: int = 0
+	while cursor < queue.size() and cursor < 200000:
+		var state: Array = queue[cursor]
+		cursor += 1
+		var occupied: int = 0
+		var pure: bool = true
+		for tube: Array in state:
+			if tube.is_empty():
+				continue
+			occupied += 1
+			for crystal: int in tube:
+				pure = pure and crystal == int(tube[0])
+		if occupied == session.elements and pure:
+			return true
+		for from_tube: int in state.size():
+			if state[from_tube].is_empty():
+				continue
+			for to_tube: int in state.size():
+				if from_tube == to_tube \
+						or state[to_tube].size() >= session.capacity \
+						or (not state[to_tube].is_empty()
+							and int(state[to_tube][-1])
+								!= int(state[from_tube][-1])):
+					continue
+				if state[to_tube].is_empty():
+					var only_pure: bool = true
+					for crystal: int in state[from_tube]:
+						only_pure = only_pure \
+							and crystal == int(state[from_tube][0])
+					if only_pure:
+						continue
+				var next_state: Array = []
+				for tube: Array in state:
+					next_state.append(tube.duplicate())
+				next_state[to_tube].append(next_state[from_tube].pop_back())
+				var key: String = _sort_key(next_state)
+				if not visited.has(key):
+					visited[key] = true
+					queue.append(next_state)
+	return false
+
+
+func _sort_key(state: Array) -> String:
+	var parts: Array[String] = []
+	for tube: Array in state:
+		parts.append(str(tube))
+	parts.sort()
+	return "|".join(parts)
+
+
+func _test_elemental_sort() -> void:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["elemental_sort"]
+	check("ordenação elemental: prêmio +300 pontos e prazo de rede 90 s",
+		definition.reward_kind == "points" and definition.reward_points == 300
+		and definition.reward_label == "+300 pontos compartilhados"
+		and definition.network_seconds == 90
+		and int(definition.parameters.get("elements", 0)) == 3
+		and int(definition.parameters.get("capacity", 0)) == 4
+		and int(definition.parameters.get("aux_tubes", 0)) == 2)
+	check("ordenação elemental: seleção anti-repetição tem 20 tipos",
+		PuzzleRegistry.ORDER.size() == 20 and "elemental_sort" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 19)
+	# Fácil em jogo (3 elementos, capacidade 4, 2 auxiliares);
+	# médio (4 elementos), difícil (5 elementos, 1 auxiliar) e
+	# capacidade 3 só por parâmetros. Seeds 0–99: reproduzíveis,
+	# diversas, invariantes de inventário, solução gerada vence e
+	# reset restaura o tabuleiro inicial.
+	var difficulties: Array[Dictionary] = [
+		{"name": "fácil 3 elementos", "parameters": {}, "elements": 3,
+			"capacity": 4, "aux": 2, "min_boards": 50, "solver_seeds": 10},
+		{"name": "médio 4 elementos", "parameters": {"elements": 4,
+			"capacity": 4, "aux_tubes": 2}, "elements": 4,
+			"capacity": 4, "aux": 2, "min_boards": 80, "solver_seeds": 5},
+		{"name": "difícil 5 elementos 1 auxiliar", "parameters": {
+			"elements": 5, "capacity": 4, "aux_tubes": 1},
+			"elements": 5, "capacity": 4, "aux": 1,
+			"min_boards": 80, "solver_seeds": 3},
+		{"name": "capacidade 3", "parameters": {"elements": 4,
+			"capacity": 3, "aux_tubes": 2}, "elements": 4,
+			"capacity": 3, "aux": 2, "min_boards": 80, "solver_seeds": 5},
+	]
+	for difficulty: Dictionary in difficulties:
+		var tuned: PuzzleDefinition = _sort_definition(difficulty["parameters"])
+		var ok: bool = true
+		var boards: Dictionary = {}
+		for seed_value: int in 100:
+			var session := ElementalSortSession.new(tuned, seed_value)
+			var repeated := ElementalSortSession.new(tuned, seed_value)
+			boards[str(session.tubes)] = true
+			var counts: Array[int] = []
+			counts.resize(session.elements)
+			var mixed: int = 0
+			var complete: int = 0
+			for tube: Array in session.tubes:
+				ok = ok and tube.size() <= session.capacity
+				var pure: bool = not tube.is_empty()
+				for crystal: int in tube:
+					counts[crystal] += 1
+					pure = pure and crystal == int(tube[0])
+				if not tube.is_empty() and not pure:
+					mixed += 1
+				if tube.size() == session.capacity and pure:
+					complete += 1
+			for count: int in counts:
+				ok = ok and count == session.capacity
+			ok = ok and session.tubes == repeated.tubes \
+				and session._solution == repeated._solution \
+				and not session.solved and not session.failed \
+				and session.elements == int(difficulty["elements"]) \
+				and session.capacity == int(difficulty["capacity"]) \
+				and session.aux_tubes == int(difficulty["aux"]) \
+				and session.tube_count() == session.elements + session.aux_tubes \
+				and mixed >= session.elements and complete == 0 \
+				and session.grouped_count() == 0 and session.moves == 0
+			for action: Dictionary in solution_actions(session):
+				ok = ok and session.apply_action(action["action"],
+					action["payload"])
+			ok = ok and session.solved \
+				and session.grouped_count() == session.elements \
+				and session.feedback.contains("Cristais separados")
+			session.reset()
+			ok = ok and not session.solved and session.moves == 0 \
+				and session.selected == -1 \
+				and session.tubes == session._initial
+		check("ordenação elemental %s: seeds 0–99 reproduzíveis, diversas, conservadas, solucionáveis e reset" % difficulty["name"],
+			ok and boards.size() >= int(difficulty["min_boards"]))
+		var solver_ok: bool = true
+		for seed_value: int in int(difficulty["solver_seeds"]):
+			solver_ok = solver_ok and _sort_solver_ok(
+				ElementalSortSession.new(tuned, seed_value))
+		check("ordenação elemental %s: busca independente confirma agrupamento" % difficulty["name"],
+			solver_ok)
+	# Regras caso a caso em tabuleiro manual (capacidade 3).
+	var manual := ElementalSortSession.new(definition, 42)
+	manual.elements = 3
+	manual.capacity = 3
+	manual.aux_tubes = 2
+	manual._initial = [[0, 1, 0], [1, 2], [2, 0, 2], [], [1]]
+	manual.reset()
+	var rules_ok: bool = manual.apply_action("select", {"tube": 3}) \
+		and manual.feedback.contains("vazio") and manual.selected == -1 \
+		and manual.apply_action("select", {"tube": 0}) \
+		and manual.selected == 0 \
+		and manual.legal_destinations() == [3] \
+		and manual.feedback.contains("Fogo") \
+		and manual.apply_action("select", {"tube": 1}) \
+		and manual.feedback.contains("Topo incompatível") \
+		and manual.selected == 0 and manual.moves == 0 \
+		and manual.apply_action("select", {"tube": 0}) \
+		and manual.selected == -1 \
+		and manual.apply_action("move", {"from": 0, "to": 0}) \
+		and manual.feedback.contains("mesmo recipiente") \
+		and manual.apply_action("move", {"from": 3, "to": 4}) \
+		and manual.feedback.contains("vazio") \
+		and manual.apply_action("move", {"from": 0, "to": 2}) \
+		and manual.feedback.contains("cheio") and manual.moves == 0 \
+		and manual.apply_action("undo", {}) \
+		and manual.feedback.contains("Nada para desfazer") \
+		and manual.apply_action("select", {"tube": 0}) \
+		and manual.apply_action("select", {"tube": 3}) \
+		and manual.tubes[3] == [0] and manual.moves == 1 \
+		and manual.selected == -1 \
+		and manual.apply_action("undo", {}) \
+		and manual.tubes == manual._initial and manual.moves == 0
+	check("ordenação elemental: seleção, topo incompatível, cheio, vazio, mesmo recipiente e desfazer",
+		rules_ok)
+	# Elemento dividido em recipientes puros não vence; juntar vence
+	# (solução alternativa fora da sequência gerada).
+	manual._initial = [[0, 0], [1, 1, 1], [2, 2, 2], [0], []]
+	manual.reset()
+	check("ordenação elemental: dividido não vence, agrupar vence",
+		not manual.solved and manual.grouped_count() == 2
+		and manual.apply_action("move", {"from": 3, "to": 0})
+		and manual.solved and manual.grouped_count() == 3)
+	# Beco sem movimentos úteis avisa sem falhar.
+	var stuck := ElementalSortSession.new(definition, 42)
+	stuck.elements = 3
+	stuck.capacity = 2
+	stuck.aux_tubes = 0
+	stuck._initial = [[0, 1], [1, 2], [2, 0]]
+	stuck.reset()
+	stuck._refresh("")
+	check("ordenação elemental: beco avisa para desfazer sem falhar",
+		stuck.feedback.contains("Sem movimentos úteis")
+		and not stuck.solved and not stuck.failed)
+	# Entrada inválida recusada sem alterar; após vencer, terminal.
+	var invalid := ElementalSortSession.new(definition, 42)
+	var invalid_ok: bool = not invalid.apply_action("select", {"tube": -1}) \
+		and not invalid.apply_action("select", {"tube": 5}) \
+		and not invalid.apply_action("select", {"tube": []}) \
+		and not invalid.apply_action("select", {"tube": "1"}) \
+		and not invalid.apply_action("select", {"tube": 1.5}) \
+		and not invalid.apply_action("select", {}) \
+		and not invalid.apply_action("move", {"from": 0}) \
+		and not invalid.apply_action("move", {"from": 0, "to": 99}) \
+		and not invalid.apply_action("pour", {"tube": 0}) \
+		and invalid.moves == 0 and invalid.selected == -1
+	for action: Dictionary in solution_actions(invalid):
+		invalid_ok = invalid_ok and invalid.apply_action(
+			action["action"], action["payload"])
+	check("ordenação elemental: entrada inválida recusada e vitória é terminal",
+		invalid_ok and invalid.solved
+		and not invalid.apply_action("undo", {})
+		and not invalid.apply_action("select", {"tube": 0}))
+	# Isolamento entre sessões e parâmetros extremos limitados.
+	var isolated_a := ElementalSortSession.new(definition, 42)
+	var isolated_b := ElementalSortSession.new(definition, 42)
+	var first_step: Array = isolated_a._solution[0]
+	isolated_a.apply_action("move", {"from": int(first_step[0]),
+		"to": int(first_step[1])})
+	var extreme := ElementalSortSession.new(_sort_definition(
+		{"elements": 99, "capacity": 99, "aux_tubes": 99}), 0)
+	var extreme_ok: bool = extreme.elements == 5 and extreme.capacity == 4 \
+		and extreme.aux_tubes == 2 and not extreme.solved
+	for action: Dictionary in solution_actions(extreme):
+		extreme_ok = extreme_ok and extreme.apply_action(
+			action["action"], action["payload"])
+	check("ordenação elemental: sessões isoladas e parâmetros limitados solucionáveis",
+		isolated_a.moves == 1 and isolated_b.moves == 0
+		and extreme_ok and extreme.solved)
+	# Vista: glifos, marcadores de origem/destino, legenda com
+	# nomes, toque, teclado e desfazer emitem intenções.
+	var view := ElementalSortView.new()
+	add_child(view)
+	var view_session := ElementalSortSession.new(definition, 42)
+	view.set_board(view_session.board_state())
+	var emitted: Array[Dictionary] = []
+	view.action_requested.connect(func(action: String, payload: Dictionary) -> void:
+		emitted.append({"action": action, "payload": payload}))
+	var origin: int = int(view_session._solution[0][0])
+	var dest: int = int(view_session._solution[0][1])
+	view_session.apply_action("select", {"tube": origin})
+	view.set_board(view_session.board_state())
+	var top_element: int = view_session.top_of(origin)
+	var view_ok: bool = view._tube_panels.size() == 5 \
+		and view._markers[origin].text == "▼" \
+		and view._markers[dest].text == "◇" \
+		and view._legend.text.contains("▲ Fogo") \
+		and view._legend.text.contains("● Gelo") \
+		and view._legend.text.contains("■ Natureza") \
+		and view._status.text.contains("Agrupados: 0 de 3") \
+		and view._undo_button.disabled
+	var top_label: Label = view._crystal_labels[origin][
+		view_session.capacity - view_session.tubes[origin].size()]
+	view_ok = view_ok and top_label.text \
+		== ElementalSortSession.ELEMENT_GLYPHS[top_element]
+	view._press_tube(dest)
+	view_session.apply_action("select", {"tube": dest})
+	view.set_board(view_session.board_state())
+	view_ok = view_ok and emitted.size() == 1 \
+		and emitted[0]["action"] == "select" \
+		and int(emitted[0]["payload"]["tube"]) == dest \
+		and not view._undo_button.disabled
+	view._undo_button.pressed.emit()
+	var key_event := InputEventKey.new()
+	key_event.keycode = KEY_2
+	key_event.pressed = true
+	view._input(key_event)
+	key_event.keycode = KEY_Z
+	view._input(key_event)
+	view_ok = view_ok and emitted.size() == 4 \
+		and emitted[1]["action"] == "undo" \
+		and emitted[2]["action"] == "select" \
+		and int(emitted[2]["payload"]["tube"]) == 1 \
+		and emitted[3]["action"] == "undo" \
+		and ElementalSortView.tube_for_key(KEY_1) == 0 \
+		and ElementalSortView.tube_for_key(KEY_7) == 6 \
+		and ElementalSortView.tube_for_key(KEY_X) == -1
+	# Recipiente agrupado mostra ✓ na legenda do recipiente.
+	view_session._initial = [[0, 0, 0, 0], [1, 1], [2, 2], [], []]
+	view_session.reset()
+	view.set_board(view_session.board_state())
+	view_ok = view_ok and view._tube_captions[0].text == "1 ✓"
+	remove_child(view)
+	view.free()
+	check("ordenação elemental: vista glifos/marcadores/toque/teclado/desfazer/agrupado",
+		view_ok)
+	# Lifecycle em rede: seed/solução fora do JSON público,
+	# seleção compartilhada entre atores, replay, reset, prazo e
+	# recompensa única.
+	var run := PuzzleRun.new(definition, "sort-net", 42, true)
+	var sort_session: ElementalSortSession = run.session
+	var public_state: Dictionary = run.public_state(Time.get_ticks_msec())
+	var public_json: String = JSON.stringify(public_state)
+	var board_keys: Array = public_state["board"].keys()
+	board_keys.sort()
+	check("ordenação elemental: seed e solução ausentes do estado público",
+		not public_json.contains("\"seed\"")
+		and not public_json.contains("\"solution\"")
+		and board_keys == ["aux_tubes", "capacity", "destinations",
+			"elements", "feedback", "grouped", "moves", "selected",
+			"tubes"])
+	var net_origin: int = int(sort_session._solution[0][0])
+	var net_dest: int = int(sort_session._solution[0][1])
+	var actor_a: Dictionary = envelope(run, "select", {"tube": net_origin})
+	var actor_b: Dictionary = envelope(run, "select", {"tube": net_dest})
+	actor_b["revision"] = actor_a["revision"]
+	check("ordenação elemental: seleção compartilhada serializada e replay recusado",
+		run.dispatch(actor_a, 1, Time.get_ticks_msec()).is_empty()
+		and sort_session.selected == net_origin
+		and run.dispatch(actor_b, 2, Time.get_ticks_msec()).is_empty()
+		and sort_session.moves == 1 and sort_session.selected == -1
+		and not run.dispatch(actor_a, 1, Time.get_ticks_msec()).is_empty()
+		and sort_session.moves == 1)
+	check("ordenação elemental: reset restaura recipientes",
+		run.dispatch(envelope(run, "reset", {}), 1,
+			Time.get_ticks_msec()).is_empty()
+		and sort_session.tubes == sort_session._initial
+		and sort_session.moves == 0)
+	var deadline_run := PuzzleRun.new(definition, "sort-deadline", 42, true)
+	deadline_run.expire(deadline_run.deadline_msec)
+	check("ordenação elemental: prazo do servidor encerra sem prêmio",
+		deadline_run.status == "FAILED"
+		and not deadline_run.dispatch(envelope(deadline_run, "undo", {}), 1,
+			Time.get_ticks_msec()).is_empty()
+		and not deadline_run.take_reward())
+	var reward_run := PuzzleRun.new(definition, "sort-reward", 5, true)
+	for action: Dictionary in solution_actions(reward_run.session):
+		reward_run.dispatch(envelope(reward_run, action["action"],
+			action["payload"]), 1, Time.get_ticks_msec())
+	check("ordenação elemental: recompensa uma única vez",
+		reward_run.status == "SOLVED" and reward_run.take_reward()
+		and not reward_run.take_reward())
+
+
 func _balance_solution(target: int) -> Array:
 	for a: int in 4:
 		for b: int in 3:
@@ -3724,6 +4066,13 @@ func solution_actions(session: PuzzleSession) -> Array[Dictionary]:
 		for i: int in range(1, knight._solution.size()):
 			actions.append({"action": "step",
 				"payload": {"cell": knight._solution[i]}})
+	elif session is ElementalSortSession:
+		# Sequência inversa do embaralhamento, transferência a
+		# transferência pelas regras reais.
+		var sort_session: ElementalSortSession = session
+		for step: Array in sort_session._solution:
+			actions.append({"action": "move", "payload": {
+				"from": int(step[0]), "to": int(step[1])}})
 	elif session is OddPieceSession:
 		# Sessão nova: acertar as primeiras rodadas em sequência.
 		var odd: OddPieceSession = session

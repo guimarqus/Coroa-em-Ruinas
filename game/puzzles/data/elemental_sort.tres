@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://puzzles/puzzle_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"elemental_sort"
+kind = "elemental_sort"
+title = "Ordenação Elemental"
+instruction = "Separe os cristais por elemento: transfira só o cristal do topo para recipiente vazio ou com o mesmo elemento no topo."
+reward_points = 300
+reward_kind = "points"
+reward_label = "+300 pontos compartilhados"
+expected_seconds = 20
+network_seconds = 90
+parameters = {
+"elements": 3,
+"capacity": 4,
+"aux_tubes": 2
+}

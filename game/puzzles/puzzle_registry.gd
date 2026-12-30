@@ -21,12 +21,14 @@ const DEFINITIONS: Dictionary = {
 	"ancestral_forge": preload("res://puzzles/data/ancestral_forge.tres"),
 	"protect_mushroom": preload("res://puzzles/data/protect_mushroom.tres"),
 	"knight_path": preload("res://puzzles/data/knight_path.tres"),
+	"elemental_sort": preload("res://puzzles/data/elemental_sort.tres"),
 }
 const ORDER: Array[String] = ["memoria", "rune_circuit", "ancestral_balance",
 	"crown_fit", "elemental_alchemy", "crystal_lock", "arcane_reflex",
 	"moon_mirrors", "enchanted_garden", "arcane_maze", "cursed_runes",
 	"odd_piece", "symmetric_crown", "shadow_portals", "lost_gravity",
-	"torn_grimoire", "ancestral_forge", "protect_mushroom", "knight_path"]
+	"torn_grimoire", "ancestral_forge", "protect_mushroom", "knight_path",
+	"elemental_sort"]
 
 
 static func select_definition(legacy: PuzzleDefinition, history: Array[String]) -> PuzzleDefinition:
@@ -61,4 +63,5 @@ static func create_session(definition: PuzzleDefinition, puzzle_seed: int,
 		"ancestral_forge": return AncestralForgeSession.new(definition, puzzle_seed)
 		"protect_mushroom": return ProtectMushroomSession.new(definition, puzzle_seed)
 		"knight_path": return KnightPathSession.new(definition, puzzle_seed)
+		"elemental_sort": return ElementalSortSession.new(definition, puzzle_seed)
 		_: return PuzzleSession.new(definition)
