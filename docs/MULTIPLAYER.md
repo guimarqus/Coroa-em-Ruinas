@@ -31,9 +31,17 @@ ADR-0006); este documento descreve o estado atual.
   derrota, o anfitrião decide próxima fase, jogar de novo ou voltar ao
   lobby. Pontuação/estrelas são compartilhadas; multiplayer não grava no
   save solo.
-- **Puzzles em rede sem pausa injusta**: a 40% da altura abre um puzzle
-  sorteado sem repetição (memória de runas ou minipuzzles MP01–MP19
-  — 20 tipos, ver GDD §14.4), painel não modal, construção **não
+- **Puzzles em rede sem pausa injusta**: a 40% da altura o **servidor**
+  sorteia um puzzle do catálogo elegível (bioma/dificuldade da fase/
+  modo/jogadores conectados) por bolsa embaralhada sem repetição até
+  esgotar (memória de runas ou minipuzzles MP01–MP19 — 20 tipos, ver
+  GDD §14.4; cliente não influencia o sorteio; fallback declarado
+  relaxa dificuldade → bioma → jogadores → memória, nunca trava).
+  Dificuldade por fase: fase 1 fácil, fase 2 média, fase 3 difícil —
+  exceto o MP06, sempre fácil em rede (médio/difícil reprovam o
+  critério do ADR-0009 a 300 ms); painel/HUD mostram a dificuldade em
+  texto e a reconexão preserva tipo/dificuldade/revisão da instância.
+  Painel não modal, construção **não
   pausa**, qualquer jogador pode agir, prazo sincronizado do servidor
   (60–120 s por tipo) e recompensa compartilhada uma vez por partida.
   Segredos de puzzle (MP05) vivem só no servidor: o estado público

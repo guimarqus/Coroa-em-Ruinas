@@ -267,8 +267,7 @@ Ancestral (regular Calor ▲, Pressão ● e Fluxo mágico ✦, escala
 0–100, com botões −/+ até os três ficarem na faixa dourada ao mesmo
 tempo; fácil independente com passo 10 e faixa de largura 20;
 acoplamento conhecido, limite de ajustes e estabilidade de 1 s
-julgada pelo relógio do servidor são parâmetros médio/difícil ainda
-não selecionados; +300 — sem sistema de reforço temporário no
+julgada pelo relógio do servidor são os presets médio/difícil selecionados pela fase; +300 — sem sistema de reforço temporário no
 jogo) e MP17 Proteja o Cogumelo (arena lógica 7×5 separada da
 torre: esferas ● numeradas seguem a trajetória tracejada até o
 cogumelo; montar barreiras verticais/horizontais em células
@@ -276,31 +275,44 @@ discretas e confirmar a simulação determinística — barreira
 perpendicular bloqueia, paralela passa, diagonal ricocheteia;
 falhar mantém a montagem e repetir não custa nada; fácil com uma
 trajetória e estoque de 2, duas trajetórias e ricochetes diagonais
-são parâmetros médio/difícil ainda não selecionados; +300 — sem
+são os presets médio/difícil selecionados pela fase; +300 — sem
 sistema de escudo no jogo) e MP18 Caminho do Cavaleiro (grade
 3×3: passar por todas as casas ◆ uma única vez, só para vizinhas
 ortogonais — o nome não impõe regra de xadrez —, terminando na
 chegada ★ como última casa; tocar na próxima casa ou arrastar o
 caminho, desfazer passo sem penalidade, aviso de beco/corte sem
 falhar; médio 4×4, difícil 5×4 com pedras ▣ e desvios e a
-variante de salto em L 5×5 ensinada na legenda são parâmetros
-ainda não selecionados; recompensa escolher a próxima peça entre
+variante de salto em L 5×5 ensinada na legenda é parâmetro
+testado ainda não selecionado; recompensa escolher a próxima peça entre
 até 3 da fila) e MP19 Ordenação Elemental (separar cristais por
 elemento em recipientes sem rótulo de capacidade 4: transferir só
 o cristal do topo para recipiente vazio ou com o mesmo elemento
 no topo; fácil com 3 elementos ▲ Fogo/● Gelo/■ Natureza e 2
 recipientes auxiliares, desfazer sem penalidade, beco avisa sem
-falhar; médio com 4 elementos, difícil com 5 e 1 auxiliar são
-parâmetros ainda não selecionados; +300). São 20 tipos na seleção
-anti-repetição — os 19 minipuzzles da especificação mais a
-memória de runas.
+falhar; médio com 4 elementos, difícil com 5 e 1 auxiliar são os
+presets selecionados pela fase; +300). São 20 tipos no **catálogo elegível** — os 19 minipuzzles da
+especificação mais a memória de runas. Cada tipo declara na
+definição Resource biomas elegíveis, suporte solo/rede, faixa de
+jogadores, dificuldades suportadas, teto de dificuldade em rede e
+presets médio/difícil; a seleção é por **bolsa embaralhada** com
+filtro bioma/dificuldade/modo/jogadores (cada elegível uma vez antes
+de repetir; reembaralhar não repete o último) e fallback declarado
+quando o filtro esvazia (relaxa dificuldade → bioma → jogadores →
+memória; nunca trava a partida). **Dificuldade por fase**: fase 1
+fácil, fase 2 média, fase 3 difícil, solo e rede — exceto o MP06
+Reflexo, sempre fácil em rede porque médio/difícil reprovam o
+critério de justiça do ADR-0009 a 300 ms de atraso (solo
+médio/difícil liberado, com parâmetros de acessibilidade). Prazo de
+rede e recompensa não variam com a dificuldade (a especificação não
+diferencia; decisão registrada na evidência 46). O painel/HUD
+mostram a dificuldade em texto.
 Solo pausa a
 construção com o painel aberto e sem limite de tempo; em rede o painel
 é não modal, a construção continua, o prazo é do servidor (60–120 s
 por tipo) e qualquer jogador pode agir — o servidor valida cada ação
 e concede a recompensa uma única vez. Recompensas/durações são
 parâmetros iniciais sujeitos a playtest; +300/+500 e a fórmula de
-pontuação não mudaram. Matriz completa e próximos pacotes:
+pontuação não mudaram. Matriz final da expansão e o que resta (só itens do gate da Fase 4):
 `docs/PLANO_EXPANSAO_PUZZLES.md` §0.
 
 ### 14.5 Save e configurações

@@ -4,7 +4,27 @@ Data: 2026-12-30
 Base auditada: branch `main`, HEAD `2ba6461` (`Etapa E: validacao final, fechamento da auditoria e versao 0.5.2-pos-auditoria`)  
 Especificação: `COROA_EM_RUINAS_ESPECIFICACAO_PUZZLES.md`, versão 1.0, 2026-12-30
 
-## 0. Estado em 2026-12-30 — lote MP16–MP19 entregue (`0.6.5-puzzles-mp16-mp19`), fecha MP01–MP19
+## 0. Estado em 2026-12-30 — expansão de minipuzzles fechada (`0.7.0-puzzles-catalogo`)
+
+**Dificuldade por fase e catálogo elegível entregues** (2026-12-30,
+evidência `docs/evidencias/46-puzzles-dificuldade-catalogo.md`):
+catálogo orientado a dados (elegibilidade e presets médio/difícil na
+definição Resource de cada um dos 20 tipos), seleção por bolsa
+embaralhada com filtro bioma/dificuldade/modo/jogadores e fallback
+declarado (dificuldade → bioma → jogadores → memória), dificuldade
+por fase **fase 1 fácil / fase 2 média / fase 3 difícil** solo e rede
+(decisão do pedido do proprietário, divergindo da sugestão anterior
+de fase 3 média — presets difíceis completados e testados). MP06
+sempre fácil em rede: médio/difícil reprovam o critério do ADR-0009 a
+300 ms. Prazo/recompensa não variam com a dificuldade (spec não
+diferencia). Validação headless/Xvfb: puzzles 470/470, solo 95/95,
+rede fase3 8/8, draw calls 79,0/104,4, export Web + HTTP local 200.
+**Resta da especificação só o bloqueado pelo gate da Fase 4**
+(PF01–PF10, eventos, materiais novos, combos, coop exclusivo,
+biomas/chefes) e a validação real (iPhone XR, LAN com pessoas,
+playtest). O histórico dos lotes abaixo fica como registro.
+
+### Lotes anteriores — MP16–MP19 entregue (`0.6.5-puzzles-mp16-mp19`), fecha MP01–MP19
 
 Lote de variedade MP08–MP11 fechado em 2026-12-30 (commits `534df51`
 Jardim, `88ad2cc` Labirinto, `955c103` Runas Amaldiçoadas, `48c05a0`
@@ -321,27 +341,27 @@ roteiro party-3 (7/8 na suíte fase3, sessão isolada verde).
 | Requisito (spec) | Estado | Observação |
 |---|---|---|
 | Base modular, lifecycle, recompensa idempotente (§8–§9) | Feito | Sem LOCKED/AVAILABLE formais; estados ACTIVE→SOLVED→REWARDED/FAILED/SKIPPED/CANCELLED |
-| Seleção anti-repetição (§3) | Parcial | 20 tipos (MP01–MP19 + memória); ciclo determinístico por histórico (não bolsa embaralhada); sem filtro por bioma/dificuldade/modo — próxima entrega |
-| MP01 Circuito P1 | Feito (fácil) | Gerador validado 3×3/4×4/5×5 em teste; em jogo só 3×3, sem obstáculos |
-| MP02 Balança P1 | Feito (fácil) | Estoque/pesos fixos, alvo solucionável por construção; sem balança dupla/braços, sem gráfico de inclinação |
-| MP03 Encaixe P1 | Feito (fácil) | Nível fixo 3 fragmentos; sem variantes 4–6 peças/espelho |
-| MP04 Alquimia P2 | Feito (fácil) | 4 receitas comutativas, pista, erro sem punição; sem receita de 3 ingredientes/intermediária |
-| MP07 Espelhos P2 | Feito (fácil) | 3 níveis curados 4×4; sem divisores/canais múltiplos |
-| MP05 Fechadura P2 | Feito (fácil) | 3 posições/4 símbolos sem repetição, 8 tentativas, segredo só na simulação/servidor (teste varre o JSON público); média/difícil só por parâmetros |
-| MP06 Reflexo P2 | Feito (fácil) | Julgamento do servidor com tolerância de 75 ms (ADR-0009); justo com 0/150/300 ms em teste, entra na seleção online; acessível solo sem limite de tentativas |
-| MP08 Jardim Encantado | Feito (fácil) | Grade 5×4, 1 fonte/3 plantas, consumo = demandas + canais com água, estoque com folga 2; médio/difícil por parâmetros (2 fontes testadas) |
-| MP09 Labirinto Arcano | Feito (fácil) | 7×5 sem limite de movimentos no fácil; chave/porta e limite só nos parâmetros médio/difícil, BFS posição+inventário |
-| MP10 Runas Amaldiçoadas | Feito (fácil) | Lights-out 3×3 selecionar-confirmar com prévia; 4×4/5×5 por parâmetros |
-| MP11 Peça Intrusa | Feito (fácil) | 3 rodadas × 6 peças, 5 famílias curadas, erro explica e avança; 7–8 peças por parâmetros |
-| MP12 Coroa Simétrica | Feito (fácil) | 4×4, eixo vertical/horizontal pela seed, escolha da próxima peça; irregular/dois eixos/setas orientadas por parâmetros |
-| MP13 Portal das Sombras | Feito (fácil) | 5×5, 3 pares, toque/arraste/teclado, desfazer/limpar, +300; 6×6/5 pares e 7×6 com obstáculos por parâmetros |
-| MP14 Gravidade Perdida | Feito (fácil) | 6×5, deslize até pedra/borda, saída é parada, poço volta ao início, +300; 7×6 e limite de mudanças por parâmetros |
-| MP15 Grimório Rasgado | Feito (fácil) | 3×2 bandeja+grade+prévia, marcas de borda, equivalentes intercambiáveis, +300; 3×3 e 4×4 com rotação por parâmetros |
-| MP16 Forja Ancestral | Feito (fácil) | 3 indicadores independentes, passo 10, faixa 20, +300; acoplamento/limite/estabilidade 1 s (relógio do servidor) por parâmetros |
-| MP17 Proteja o Cogumelo | Feito (fácil) | Arena lógica 7×5, 1 trajetória ortogonal, estoque de 2 barreiras com rotação, montar+confirmar simulação, repetir sem custo, +300; 2 trajetórias e ricochetes diagonais por parâmetros |
-| MP18 Caminho do Cavaleiro | Feito (fácil) | 3×3 todas as casas uma vez, chegada por último, desfazer livre, escolha da próxima peça; 4×4, 5×4 com pedras e salto em L 5×5 por parâmetros |
-| MP19 Ordenação Elemental | Feito (fácil) | 3 elementos, capacidade 4, 2 auxiliares, topo sobre topo igual ou vazio, embaralhamento reversível, +300; 4/5 elementos e capacidade 3 por parâmetros |
-| Dificuldade por fase/jogadores (§3) | Parcial | Definição tem difficulty/expected/network_seconds e parâmetros médio/difícil testados por tipo; seleção ainda não escala — próxima entrega |
+| Seleção anti-repetição (§3) | Feito | 20 tipos (MP01–MP19 + memória); catálogo elegível + bolsa embaralhada com filtro bioma/dificuldade/modo/jogadores e fallback declarado (evidência 46) |
+| MP01 Circuito P1 | Feito (fácil/médio/difícil por fase) | Gerador validado 3×3/4×4/5×5 em teste; em jogo só 3×3, sem obstáculos |
+| MP02 Balança P1 | Feito (fácil/médio/difícil por fase) | Estoque/pesos fixos, alvo solucionável por construção; sem balança dupla/braços, sem gráfico de inclinação |
+| MP03 Encaixe P1 | Feito (fácil/médio/difícil por fase) | Nível fixo 3 fragmentos; sem variantes 4–6 peças/espelho |
+| MP04 Alquimia P2 | Feito (fácil/médio/difícil por fase) | 4 receitas comutativas, pista, erro sem punição; sem receita de 3 ingredientes/intermediária |
+| MP07 Espelhos P2 | Feito (fácil/médio/difícil por fase) | 3 níveis curados 4×4; sem divisores/canais múltiplos |
+| MP05 Fechadura P2 | Feito (fácil/médio/difícil por fase) | 3 posições/4 símbolos sem repetição, 8 tentativas, segredo só na simulação/servidor (teste varre o JSON público); média/difícil só por parâmetros |
+| MP06 Reflexo P2 | Feito (fácil/médio/difícil por fase) | Julgamento do servidor com tolerância de 75 ms (ADR-0009); justo com 0/150/300 ms em teste, entra na seleção online; acessível solo sem limite de tentativas |
+| MP08 Jardim Encantado | Feito (fácil/médio/difícil por fase) | Grade 5×4, 1 fonte/3 plantas, consumo = demandas + canais com água, estoque com folga 2; médio/difícil por parâmetros (2 fontes testadas) |
+| MP09 Labirinto Arcano | Feito (fácil/médio/difícil por fase) | 7×5 sem limite de movimentos no fácil; chave/porta e limite só nos parâmetros médio/difícil, BFS posição+inventário |
+| MP10 Runas Amaldiçoadas | Feito (fácil/médio/difícil por fase) | Lights-out 3×3 selecionar-confirmar com prévia; 4×4/5×5 por parâmetros |
+| MP11 Peça Intrusa | Feito (fácil/médio/difícil por fase) | 3 rodadas × 6 peças, 5 famílias curadas, erro explica e avança; 7–8 peças por parâmetros |
+| MP12 Coroa Simétrica | Feito (fácil/médio/difícil por fase) | 4×4, eixo vertical/horizontal pela seed, escolha da próxima peça; irregular/dois eixos/setas orientadas por parâmetros |
+| MP13 Portal das Sombras | Feito (fácil/médio/difícil por fase) | 5×5, 3 pares, toque/arraste/teclado, desfazer/limpar, +300; 6×6/5 pares e 7×6 com obstáculos por parâmetros |
+| MP14 Gravidade Perdida | Feito (fácil/médio/difícil por fase) | 6×5, deslize até pedra/borda, saída é parada, poço volta ao início, +300; 7×6 e limite de mudanças por parâmetros |
+| MP15 Grimório Rasgado | Feito (fácil/médio/difícil por fase) | 3×2 bandeja+grade+prévia, marcas de borda, equivalentes intercambiáveis, +300; 3×3 e 4×4 com rotação por parâmetros |
+| MP16 Forja Ancestral | Feito (fácil/médio/difícil por fase) | 3 indicadores independentes, passo 10, faixa 20, +300; acoplamento/limite/estabilidade 1 s (relógio do servidor) por parâmetros |
+| MP17 Proteja o Cogumelo | Feito (fácil/médio/difícil por fase) | Arena lógica 7×5, 1 trajetória ortogonal, estoque de 2 barreiras com rotação, montar+confirmar simulação, repetir sem custo, +300; 2 trajetórias e ricochetes diagonais por parâmetros |
+| MP18 Caminho do Cavaleiro | Feito (fácil/médio/difícil por fase) | 3×3 todas as casas uma vez, chegada por último, desfazer livre, escolha da próxima peça; 4×4, 5×4 com pedras e salto em L 5×5 por parâmetros |
+| MP19 Ordenação Elemental | Feito (fácil/médio/difícil por fase) | 3 elementos, capacidade 4, 2 auxiliares, topo sobre topo igual ou vazio, embaralhamento reversível, +300; 4/5 elementos e capacidade 3 por parâmetros |
+| Dificuldade por fase/jogadores (§3) | Feito | Fase 1 fácil, fase 2 média, fase 3 difícil (solo e rede); presets médio/difícil selecionáveis; MP06 fácil em rede (ADR-0009); prazo/recompensa não variam (spec não diferencia) |
 | Recompensas novas (§10) | Parcial | Recarga/reserva/escolha da próxima/+300/Tempo Arcano (MP06)/Visão do futuro (MP09); sem escudo, bênção de equilíbrio etc. |
 | Multiplayer autoritativo 1–4 (§9) | Feito p/ tipos atuais | 4 peers testados por tipo; reconexão no meio do puzzle testada; latência artificial de puzzle não medida isolada |
 | PF01–PF10 físicos, eventos, materiais, combos, coop exclusivo, chefes (§5–§7) | Falta | Conteúdo de fase nova: aguarda gate da Fase 4 / aprovação de escopo |
@@ -370,12 +390,11 @@ roteiro party-3 (7/8 na suíte fase3, sessão isolada verde).
    (`0.6.5-puzzles-mp16-mp19`, evidência 45): Forja Ancestral,
    Proteja o Cogumelo, Caminho do Cavaleiro e Ordenação Elemental;
    seleção anti-repetição com 20 tipos (fecha MP01–MP19).
-4. **Dificuldade e catálogo** (próxima entrega, detalhe no §0):
-   metadados de elegibilidade por tipo, filtro bioma/dificuldade/
-   modo/jogadores com fallback declarado, dificuldade por fase
-   escalando os parâmetros já testados e bolsa embaralhada
-   anti-repetição com histórico, sem mudar o marco de 40% nem
-   +300/+500.
+4. ~~**Dificuldade e catálogo**~~ — feito em 2026-12-30
+   (`0.7.0-puzzles-catalogo`, evidência 46): catálogo elegível, bolsa
+   embaralhada com fallback, fase 1 fácil/fase 2 média/fase 3
+   difícil, MP06 fácil em rede (ADR-0009); marco de 40% e +300/+500
+   intactos. Fecha a expansão de minipuzzles.
 5. **Validação real** (gate): iPhone XR (FPS/toque/legibilidade dos
    painéis), LAN com pessoas resolvendo puzzle cooperativo, playtest
    de compreensão/diversão; ajustar recompensas/durações com dados.

@@ -36,7 +36,7 @@ está aposentado em `docs/historico/AGENTS-handoff-codex-2026-12-29.md` e
   abertos listados na auditoria). Relatórios: `docs/RELATORIO_FASE_3.md`,
   `docs/RELATORIO_REVISAO_VISUAL_FASE_1.md`; auditoria de código e achados
   abertos: `docs/AUDITORIA_CODIGO_2026-12-29.md`.
-- **Expansão de puzzles `0.6.5-puzzles-mp16-mp19`** (2026-12-30, pedido
+- **Expansão de puzzles fechada `0.7.0-puzzles-catalogo`** (2026-12-30, pedido
   explícito do proprietário; especificação mestre
   `COROA_EM_RUINAS_ESPECIFICACAO_PUZZLES.md`): base modular autoritativa
   (`PuzzleRegistry`/`PuzzleRun`), seleção anti-repetição com **20 tipos**
@@ -63,17 +63,22 @@ está aposentado em `docs/historico/AGENTS-handoff-codex-2026-12-29.md` e
   integrados ao marco de 40% (solo pausa; rede não modal com
   prazo do servidor; recompensa idempotente; +300/+500 intactos).
   Fecha os 19 minipuzzles da especificação (MP01–MP19) mais a
-  memória de runas. Matriz especificação × implementação e próxima
-  entrega detalhada (dificuldade por fase/catálogo elegível: filtro
-  bioma/dificuldade/modo/jogadores e bolsa embaralhada):
+  memória de runas, com **catálogo elegível** (bioma/dificuldade/
+  modo/jogadores declarados na definição Resource), **bolsa
+  embaralhada** anti-repetição com fallback declarado e
+  **dificuldade por fase** (fase 1 fácil, fase 2 média, fase 3
+  difícil; presets médio/difícil selecionáveis solo e rede; MP06
+  sempre fácil em rede — médio/difícil reprovam o critério do
+  ADR-0009 a 300 ms; prazo/recompensa não variam com a
+  dificuldade). Matriz final e o que resta (só itens do gate):
   `docs/PLANO_EXPANSAO_PUZZLES.md` §0; evidência
   `docs/evidencias/40-puzzles-expansao-p1-p2.md`,
   `41-puzzle-mp05-fechadura.md`, `42-puzzle-mp06-reflexo.md`,
-  `43-puzzles-mp08-mp11.md`, `44-puzzles-mp12-mp15.md` e
-  `45-puzzles-mp16-mp19.md`
-  (fechamento do lote: puzzles 453/453, solo 95/95, draw calls
-  79,0/110,0, export Web + HTTP local — headless/Xvfb, sem aparelho
-  real). Isso **não** abre a
+  `43-puzzles-mp08-mp11.md`, `44-puzzles-mp12-mp15.md`,
+  `45-puzzles-mp16-mp19.md` e `46-puzzles-dificuldade-catalogo.md`
+  (fechamento: puzzles 470/470, solo 95/95, rede fase3 8/8, draw
+  calls 79,0/104,4, export Web + HTTP local — headless/Xvfb, sem
+  aparelho real). Isso **não** abre a
   Fase 4: puzzles físicos PF, bioma completo e Rei Cogumelo aguardam o
   gate.
 - **Multiplayer até 4 jogadores**, servidor autoritativo headless
