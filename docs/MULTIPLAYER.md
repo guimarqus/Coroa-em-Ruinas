@@ -31,12 +31,17 @@ ADR-0006); este documento descreve o estado atual.
   derrota, o anfitrião decide próxima fase, jogar de novo ou voltar ao
   lobby. Pontuação/estrelas são compartilhadas; multiplayer não grava no
   save solo.
-- **Puzzles em rede sem pausa injusta**: *Runas Coletivas* durante a fase
-  (abre a 40% da altura, 60 s sincronizados, painel não modal, construção
-  **não pausa**, qualquer um toca a próxima runa, erro zera o progresso;
-  resolver dá +300 pts compartilhados e recarrega as habilidades de
-  todos, uma vez por partida) e puzzle entre fases cooperativo na tela
-  de resultado (+500 pts de bônus da sala na próxima partida; opcional).
+- **Puzzles em rede sem pausa injusta**: a 40% da altura abre um puzzle
+  sorteado sem repetição (memória de runas ou minipuzzles MP01/MP02/
+  MP03/MP04/MP07 — ver GDD §14.4), painel não modal, construção **não
+  pausa**, qualquer jogador pode agir, prazo sincronizado do servidor
+  (60–120 s por tipo) e recompensa compartilhada uma vez por partida.
+  O cliente envia só a intenção `puzzle_action` (versão, instance_id,
+  revision, action_id monotônico, ação e payload limitado); o servidor
+  valida envelope/tipos/regras, serializa ações concorrentes, nunca
+  aceita vitória/recompensa ditada e compacta o tabuleiro no snapshot
+  por revisão. Puzzle entre fases cooperativo na tela de resultado
+  (+500 pts de bônus da sala na próxima partida; opcional).
 - **Clientes enviam só intenções** e exibem **snapshots de estado a
   20 Hz** (JSON sobre WebSocket; ações discretas replicam na hora,
   movimento do fantasma vai no snapshot periódico). Peças no cliente são

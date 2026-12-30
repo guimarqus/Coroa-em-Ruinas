@@ -23,7 +23,7 @@ está aposentado em `docs/historico/AGENTS-handoff-codex-2026-12-29.md` e
    `docs/DECISOES_D1_D12.md`, `docs/TEST_PLAN.md`, `docs/PERFORMANCE.md`,
    `docs/ASSET_LICENSES.md`, evidências em `docs/evidencias/`.
 
-## Estado atual (2026-12-29)
+## Estado atual (2026-12-30)
 
 - **Fases 0–3 entregues.** MVP `0.5.0-fase3-mvp` (menus, seleção dos 4
   magos, 3 fases da floresta, puzzles durante/entre fases, 4 habilidades
@@ -36,6 +36,18 @@ está aposentado em `docs/historico/AGENTS-handoff-codex-2026-12-29.md` e
   abertos listados na auditoria). Relatórios: `docs/RELATORIO_FASE_3.md`,
   `docs/RELATORIO_REVISAO_VISUAL_FASE_1.md`; auditoria de código e achados
   abertos: `docs/AUDITORIA_CODIGO_2026-12-29.md`.
+- **Expansão de puzzles `0.6.0-puzzles-expansao`** (2026-12-30, pedido
+  explícito do proprietário; especificação mestre
+  `COROA_EM_RUINAS_ESPECIFICACAO_PUZZLES.md`): base modular autoritativa
+  (`PuzzleRegistry`/`PuzzleRun`), seleção anti-repetição e minipuzzles
+  MP01 Circuito, MP02 Balança, MP03 Encaixe, MP04 Alquimia e MP07
+  Espelhos integrados ao marco de 40% (solo pausa; rede não modal com
+  prazo do servidor; recompensa idempotente; +300/+500 intactos).
+  Matriz especificação × implementação e próximos pacotes:
+  `docs/PLANO_EXPANSAO_PUZZLES.md` §0; evidência
+  `docs/evidencias/40-puzzles-expansao-p1-p2.md`. Isso **não** abre a
+  Fase 4: puzzles físicos PF, bioma completo e Rei Cogumelo aguardam o
+  gate.
 - **Multiplayer até 4 jogadores**, servidor autoritativo headless
   WebSocket/JSON, até 8 salas por processo, lobby nome/mago, anfitrião,
   rotação de turnos, puzzles coletivos, reconexão código+nome

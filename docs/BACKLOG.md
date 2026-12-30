@@ -71,3 +71,14 @@ Somando as faixas: Fase 1 ≈ 43–92 h de agente + testes do usuário e playtes
 | 39 | Etapa E: validação final, fechamento documental, versão 0.5.2 e push | 38 | A | Números reais registrados na auditoria; `origin/main` = HEAD | ✔ feito em 2026-12-29 (ver seção de fechamento da auditoria) |
 | 40 | Pendências P2/P3 restantes (P2-1, P2-3 resto, P2-4 a P2-9, P3-1 a P3-7) | gate Fase 4 | A | Cada item fechado ou aceito com plano | Aberto — durante a Fase 4 ou ao tocar os arquivos; lista na auditoria |
 | 41 | Gate da Fase 4: iPhone XR real, LAN com pessoas, playtest 5 pessoas, desktop de referência, D5/D9/D10 | 34, 39 | U (+A) | Relatos com aparelho/iOS/FPS + aprovação explícita | Pendente do usuário — Fase 4 não inicia sem isso |
+
+## Expansão de puzzles (especificação mestre, 2026-12-30)
+
+| # | Tarefa | Depende de | Resp. | Critério de conclusão | Estado |
+|---|---|---|---|---|---|
+| 42 | Base modular + MP01 Circuito + MP02 Balança + MP03 Encaixe (solo + rede autoritativa) | 39 | A | Suíte de puzzles verde; seleção anti-repetição; recompensa idempotente | ✔ feito (`7db20ba`, auditado na evidência 40) |
+| 43 | MP04 Alquimia + MP07 Espelhos + correções de concorrência/painel | 42 | A | Puzzles 80/80, solo 95/95, screenshots conferidas | ✔ feito (`bd578e4`, versão 0.6.0) |
+| 44 | MP05 Fechadura dos Cristais (segredo só no servidor) | 43 | A | Sem vazamento de segredo em snapshot; contagem exato/fora com duplicatas testada | Aberto — próximo pacote |
+| 45 | MP06 Reflexo Arcano (decisão de justiça em rede + acessibilidade) | 43 | A | Teste com latência artificial justo ou tipo restrito ao solo, declarado | Aberto |
+| 46 | Variedade MP08–MP19 em lotes + dificuldade por fase/catálogo elegível | 44, 45 | A | Cada lote com testes/screenshot/evidência; marco 40% e +300/+500 intactos | Aberto |
+| 47 | PF01–PF10, eventos, materiais novos, combos, coop exclusivo | gate Fase 4 | A | Aprovação explícita de escopo/fase antes de implementar | Bloqueado pelo gate |

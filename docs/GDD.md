@@ -218,6 +218,22 @@ Runas distinguíveis por **forma + ícone + nome**, nunca só por cor:
 Em multiplayer os puzzles ficam desligados nesta etapa (pausa injusta
 é proibida pelo GDD §6); a Etapa C decide o momento sincronizado.
 
+**Expansão de puzzles (2026-12-30, especificação mestre
+`COROA_EM_RUINAS_ESPECIFICACAO_PUZZLES.md`)**: o puzzle durante a fase
+passou a ser sorteado sem repetição entre memória de runas e os
+minipuzzles lógicos MP01 Circuito de Runas (recarga elemental), MP02
+Balança dos Ancestrais (+1 peça de madeira na reserva da partida),
+MP03 Encaixe da Coroa (escolher a próxima peça entre até 3 da fila,
+conservando a contagem), MP04 Alquimia Elemental (recarga elemental) e
+MP07 Espelhos da Lua (+300 pontos compartilhados). Solo pausa a
+construção com o painel aberto e sem limite de tempo; em rede o painel
+é não modal, a construção continua, o prazo é do servidor (60–120 s
+por tipo) e qualquer jogador pode agir — o servidor valida cada ação
+e concede a recompensa uma única vez. Recompensas/durações são
+parâmetros iniciais sujeitos a playtest; +300/+500 e a fórmula de
+pontuação não mudaram. Matriz completa e próximos pacotes:
+`docs/PLANO_EXPANSAO_PUZZLES.md` §0.
+
 ### 14.5 Save e configurações
 
 - Progresso em `user://progresso.json`, **JSON versionado (v1)** com

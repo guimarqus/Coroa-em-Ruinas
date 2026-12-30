@@ -4,9 +4,83 @@ Data: 2026-12-30
 Base auditada: branch `main`, HEAD `2ba6461` (`Etapa E: validacao final, fechamento da auditoria e versao 0.5.2-pos-auditoria`)  
 Especificação: `COROA_EM_RUINAS_ESPECIFICACAO_PUZZLES.md`, versão 1.0, 2026-12-30
 
+## 0. Estado em 2026-12-30 — auditoria do commit 7db20ba e entrega MP04/MP07
+
+O proprietário pediu explicitamente continuar a expansão de puzzles
+("Analise o estado atual do novo commit e veja o que já foi feito e o
+que falta e continue"). Pela regra de que decisões explícitas do
+proprietário prevalecem, a expansão de puzzles prossegue **sem** abrir
+a Fase 4: bioma completo, Rei Cogumelo e demais conteúdo de fase
+continuam aguardando o gate (iPhone XR real, LAN com pessoas, playtest
+5 pessoas, D5/D9/D10). Puzzles físicos PF01–PF10 são conteúdo de fase
+nova e também aguardam o gate; minipuzzles lógicos integrados às fases
+existentes são o escopo autorizado desta expansão.
+
+### O que o commit 7db20ba entregou (auditado, evidência 40)
+
+Base modular (`PuzzleRegistry`/`PuzzleRun` autoritativa com
+instance/revision/action_id idempotente/deadline do servidor/
+recompensa uma vez), MP01 Circuito, MP02 Balança, MP03 Encaixe,
+seleção anti-repetição por histórico, painel solo com pausa e rede não
+modal, snapshot com tabuleiro compactado por revisão, suíte
+`puzzle_expansion_tests`. Conformidade: sessões puras tipadas,
+simulação × apresentação separados, cliente só envia intenções
+validadas (SafeConvert/limites do servidor herdados), sem `_draw` por
+frame, mundo lógico 1280×720, glifos das fontes embutidas, nenhuma
+funcionalidade removida, +300/+500 e fórmula de pontuação intactos.
+Desvios corrigidos em `bd578e4`: revisão estrita punia concorrência
+legítima; painel estourava os 720 px (rodapé cortado); prévia de
+arraste do Encaixe com giro incoerente; fragilidade intermitente do
+roteiro party-3 (7/8 na suíte fase3, sessão isolada verde).
+
+### Matriz especificação × implementação (2026-12-30)
+
+| Requisito (spec) | Estado | Observação |
+|---|---|---|
+| Base modular, lifecycle, recompensa idempotente (§8–§9) | Feito | Sem LOCKED/AVAILABLE formais; estados ACTIVE→SOLVED→REWARDED/FAILED/SKIPPED/CANCELLED |
+| Seleção anti-repetição (§3) | Parcial | Ciclo determinístico por histórico (não bolsa embaralhada); sem filtro por bioma/dificuldade/modo |
+| MP01 Circuito P1 | Feito (fácil) | Gerador validado 3×3/4×4/5×5 em teste; em jogo só 3×3, sem obstáculos |
+| MP02 Balança P1 | Feito (fácil) | Estoque/pesos fixos, alvo solucionável por construção; sem balança dupla/braços, sem gráfico de inclinação |
+| MP03 Encaixe P1 | Feito (fácil) | Nível fixo 3 fragmentos; sem variantes 4–6 peças/espelho |
+| MP04 Alquimia P2 | Feito (fácil) | 4 receitas comutativas, pista, erro sem punição; sem receita de 3 ingredientes/intermediária |
+| MP07 Espelhos P2 | Feito (fácil) | 3 níveis curados 4×4; sem divisores/canais múltiplos |
+| MP05 Fechadura P2 | Falta | Exige segredo só no servidor; próximo pacote |
+| MP06 Reflexo P2 | Falta | Exige decisão de justiça/acessibilidade em rede antes de sortear online |
+| MP08–MP19 variedade | Falta | Lotes de 3–4 por entrega, na ordem de impacto do plano |
+| Dificuldade por fase/jogadores (§3) | Parcial | Definição tem difficulty/expected/network_seconds; seleção ainda não escala |
+| Recompensas novas (§10) | Parcial | Recarga/reserva/escolha da próxima/+300; sem escudo, visão futura, bênção de equilíbrio etc. |
+| Multiplayer autoritativo 1–4 (§9) | Feito p/ tipos atuais | 4 peers testados por tipo; reconexão no meio do puzzle testada; latência artificial de puzzle não medida isolada |
+| PF01–PF10 físicos, eventos, materiais, combos, coop exclusivo, chefes (§5–§7) | Falta | Conteúdo de fase nova: aguarda gate da Fase 4 / aprovação de escopo |
+| Performance mobile (§8/§11) | Parcial | Draw calls sem regressão em Xvfb; painel aberto/fechado e iPhone XR real pendentes |
+
+### Próximas entregas (ordem e critérios)
+
+1. **MP05 Fechadura dos Cristais** — segredo gerado e guardado só no
+   servidor (nunca no estado público/snapshot), feedback exato/fora de
+   lugar com duplicatas, tentativas limitadas, desistir sem bloquear;
+   testes de vazamento de segredo e de contagem; solo + rede.
+2. **MP06 Reflexo Arcano** — primeiro registrar decisão de justiça em
+   rede (janela do servidor, sem timestamps do cliente) e modo
+   acessível solo; só sortear online se o teste com latência artificial
+   for justo, senão fica solo (declarado, sem botão falso).
+3. **Variedade MP08–MP11** e depois MP12–MP15, MP16–MP19 em lotes:
+   sessão pura + vista + definição + testes de gerador/níveis +
+   screenshot + evidência, um lote por entrega.
+4. **Dificuldade e catálogo**: escalar circuito/balança/encaixe por
+   fase, filtro de elegibilidade (bioma/modo/jogadores) e bolsa
+   embaralhada com histórico, sem mudar o marco de 40% nem +300/+500.
+5. **Validação real** (gate): iPhone XR (FPS/toque/legibilidade dos
+   painéis), LAN com pessoas resolvendo puzzle cooperativo, playtest
+   de compreensão/diversão; ajustar recompensas/durações com dados.
+
+Cada entrega mantém: código funcional integrado (solo + rede quando a
+spec exige), testes novos verdes sem remover os existentes, screenshot
+conferida, evidência em `docs/evidencias/`, GDD/BACKLOG/CHANGELOG
+atualizados, commits lógicos e push verificado.
+
 ## 1. Escopo e estado do gate
 
-Esta entrega registra a auditoria do sistema atual e um plano de execução. Não altera código de jogo, regras do GDD nem conteúdo de fase. A Fase 4 continua aguardando aprovação explícita: a especificação nova não substitui o gate definido em `AGENTS.md`, `GDD.md` e `RELATORIO_FASE_3.md`.
+As seções 1–9 registram a auditoria e o plano originais (base `2ba6461`); a seção 0 registra o estado após o commit `7db20ba` e a entrega MP04/MP07. A Fase 4 continua aguardando aprovação explícita: a especificação nova não substitui o gate definido em `AGENTS.md`, `GDD.md` e `RELATORIO_FASE_3.md`.
 
 O pedido atual autoriza ler, auditar e planejar a expansão. A autorização para começar implementação de conteúdo da Fase 4 ainda é necessária. Até essa aprovação, este documento serve como plano revisável; nenhum pacote P1 ou fase física começa automaticamente.
 

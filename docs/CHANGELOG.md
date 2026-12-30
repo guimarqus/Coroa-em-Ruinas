@@ -1,5 +1,10 @@
 # Changelog
 
+## Expansão de puzzles P1/P2 — 2026-12-30
+- Versão `0.6.0-puzzles-expansao`. Commit do proprietário/Codex `7db20ba` entregou a base modular de puzzles (`PuzzleRegistry`/`PuzzleRun` autoritativa, seleção anti-repetição, painel solo com pausa e rede não modal) e os minipuzzles P1 MP01 Circuito de Runas, MP02 Balança dos Ancestrais e MP03 Encaixe da Coroa, integrados ao marco de 40% sem alterar +300/+500 nem a fórmula de pontuação.
+- Auditoria do commit e continuação (`bd578e4`): MP04 Alquimia Elemental e MP07 Espelhos da Lua (sessões puras, vistas, definições, solo + multiplayer autoritativo com deadline do servidor e recompensa idempotente); correções de concorrência de revisão (ações simultâneas serializadas), painel cabendo nos 720 px lógicos nos dois layouts, prévia de arraste do Encaixe e roteiro party-3.
+- Validação (ambiente do agente, headless/Xvfb — não é aparelho real): puzzles 80/80, solo 95/95, import/check-only sem `SCRIPT ERROR`, draw calls 79/101 sem regressão, screenshots dos cinco tipos conferidas. Suíte fase3 deu 7/8 numa execução (party-3 intermitente, sessão isolada verde). Detalhes: `docs/evidencias/40-puzzles-expansao-p1-p2.md`; matriz e próximos pacotes em `docs/PLANO_EXPANSAO_PUZZLES.md` §0. Gate da Fase 4 continua aguardando o proprietário.
+
 ## Correções pós-auditoria (P1-1 a P1-4) — 2026-12-29
 - Versão `0.5.2-pos-auditoria` (bump de patch sobre `0.5.1-revisao-visual`), sem conteúdo novo e sem iniciar a Fase 4. Fecha os 4 achados P1 da auditoria de código de 2026-12-29 (`docs/AUDITORIA_CODIGO_2026-12-29.md`, seção de fechamento): validação de tipos de entrada externa (`SafeConvert`, nunca `SCRIPT ERROR` por tipo errado), limites do servidor (teto de conexões, timeouts, rate-limit de todas as mensagens, anti-força-bruta de código), suíte de rede determinística (divergência medida após assentamento, ≤0,5 px) e decomposição da arena (`ForestArena` 1.863→886 linhas: simulação/efeitos/vistas/HUD presenter separados, regras inalteradas).
 - Consolidação: um único `AGENTS.md` na raiz; handoff do Codex aposentado em `docs/historico/`; ADR-0008 registra o protocolo multiplayer da Fase 3 (ADR-0006 sucedido).

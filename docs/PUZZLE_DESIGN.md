@@ -2,6 +2,8 @@
 
 Regras oficiais: `GDD.md` (seções 6 e 14.4). Puzzles são um dos três pilares e **não** são minijogos desconectados: a solução altera a construção. Implementados na Etapa B da Fase 3 (solo): memória de runas durante a fase (recompensa ligada à construção) e ordem da floresta entre fases (bônus de pontuação), em arquitetura modular (`PuzzleDefinition` em Resource + `PuzzleSession` + painel reutilizável). Em multiplayer, o momento sincronizado é decisão da Etapa C — nunca pausa injusta.
 
+**Expansão 2026-12-30** (especificação mestre `COROA_EM_RUINAS_ESPECIFICACAO_PUZZLES.md`): base modular autoritativa (`PuzzleRegistry`/`PuzzleRun`), seleção anti-repetição e minipuzzles MP01 Circuito, MP02 Balança, MP03 Encaixe, MP04 Alquimia e MP07 Espelhos integrados ao marco de 40% (solo pausa sem limite; rede não modal com prazo do servidor e recompensa idempotente). Matriz especificação × implementação, desvios corrigidos e próximos pacotes (MP05, MP06, MP08–MP19, dificuldade/catálogo): `docs/PLANO_EXPANSAO_PUZZLES.md` §0; evidência `docs/evidencias/40-puzzles-expansao-p1-p2.md`. Puzzles físicos PF01–PF10 aguardam o gate da Fase 4.
+
 ## Puzzles durante as fases [aprovado]
 
 - Desafios rápidos integrados à construção, duração alvo de **10–45 s** conforme dificuldade.
