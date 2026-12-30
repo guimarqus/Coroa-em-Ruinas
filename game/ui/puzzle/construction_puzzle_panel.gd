@@ -114,6 +114,7 @@ func update_state(p_state: Dictionary) -> void:
 			"ancestral_balance": _view = BalanceView.new()
 			"crown_fit": _view = CrownFitView.new()
 			"elemental_alchemy": _view = AlchemyView.new()
+			"crystal_lock": _view = CrystalLockView.new()
 			"moon_mirrors": _view = MirrorsView.new()
 			_: _view = null
 		if _view != null:
@@ -129,7 +130,7 @@ func update_state(p_state: Dictionary) -> void:
 	_feedback.text = ""
 	match SafeConvert.as_string(state.get("status"), ""):
 		"REWARDED": _feedback.text = "✦ Resolvido! Recompensa concedida."
-		"FAILED": _feedback.text = "O tempo terminou. Continue construindo!"
+		"FAILED": _feedback.text = "Este desafio terminou. Continue construindo!"
 		"CANCELLED", "SKIPPED": _feedback.text = "Desafio encerrado."
 	for child: Node in _choices.get_children():
 		child.free()

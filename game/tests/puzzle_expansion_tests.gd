@@ -93,6 +93,7 @@ func _test_generators() -> void:
 		kinds.append(PuzzleRegistry.select_definition(legacy, history).kind)
 	check("seleção: todos os tipos antes de repetir", kinds == PuzzleRegistry.ORDER + PuzzleRegistry.ORDER)
 	_test_alchemy()
+	_test_crystal_lock()
 	_test_mirrors()
 
 
@@ -126,6 +127,118 @@ func _test_alchemy() -> void:
 	session.reset()
 	check("alquimia: reset limpa seleção e feedback",
 		session.selected.is_empty() and session.feedback.is_empty())
+
+
+func _test_crystal_lock() -> void:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["crystal_lock"]
+	var ok: bool = true
+	var secrets: Dictionary = {}
+	for seed_value: int in 100:
+		var session := CrystalLockSession.new(definition, seed_value)
+		var repeated := CrystalLockSession.new(definition, seed_value)
+		ok = ok and session._secret == repeated._secret
+		ok = ok and session._secret.size() == 3
+		ok = ok and session._secret.duplicate().size() == 3
+		var unique: Dictionary = {}
+		for symbol: String in session._secret:
+			unique[symbol] = true
+			ok = ok and symbol in session.symbols
+		ok = ok and unique.size() == 3
+		secrets[str(session._secret)] = true
+		for i: int in session.positions:
+			session.apply_action("set", {"position": i, "symbol": session._secret[i]})
+		session.apply_action("confirm", {})
+		ok = ok and session.solved and session.history.size() == 1
+	check("fechadura: seeds 0–99 reproduzíveis, 3 de 4 sem repetição, diversas e solucionáveis",
+		ok and secrets.size() >= 20)
+	# Contagem exato/fora com duplicatas (regra da especificação).
+	check("fechadura: contagem com duplicatas não conta duas vezes",
+		CrystalLockSession.score_guess(["a", "a", "b"], ["a", "b", "b"]) == Vector2i(2, 0)
+		and CrystalLockSession.score_guess(["a", "b", "c"], ["c", "a", "b"]) == Vector2i(0, 3)
+		and CrystalLockSession.score_guess(["a", "a", "a"], ["a", "b", "b"]) == Vector2i(1, 0)
+		and CrystalLockSession.score_guess(["a", "b", "a"], ["a", "a", "b"]) == Vector2i(1, 2))
+	var session := CrystalLockSession.new(definition, 7)
+	check("fechadura: posição/símbolo/tipo inválidos e palpite incompleto recusados",
+		not session.apply_action("set", {"position": 3, "symbol": "losango"})
+		and not session.apply_action("set", {"position": [], "symbol": "losango"})
+		and not session.apply_action("set", {"position": 0, "symbol": "estrela"})
+		and not session.apply_action("set", {"position": 0, "symbol": []})
+		and not session.apply_action("confirm", {}))
+	session.apply_action("set", {"position": 0, "symbol": session.symbols[0]})
+	session.apply_action("set", {"position": 1, "symbol": session.symbols[0]})
+	check("fechadura: sem repetição, símbolo usado move de posição",
+		session.current[0].is_empty() and session.current[1] == session.symbols[0])
+	session.reset()
+	check("fechadura: recomeçar limpa só o palpite em edição",
+		session.current.all(func(entry: String) -> bool: return entry.is_empty())
+		and session.history.is_empty())
+	# Palpite errado conhecido: rotaciona o segredo (0 exatos garantidos
+	# sem repetição), feedback e histórico sem revelar quais símbolos.
+	var wrong: Array[String] = [session._secret[1], session._secret[2], session._secret[0]]
+	for i: int in 3:
+		session.apply_action("set", {"position": i, "symbol": wrong[i]})
+	session.apply_action("confirm", {})
+	check("fechadura: feedback exato/fora e histórico de tentativas",
+		not session.solved and session.history.size() == 1
+		and int(session.history[0]["exact"]) == 0
+		and int(session.history[0]["misplaced"]) == 3
+		and session.feedback.contains("0 no lugar certo"))
+	session.reset()
+	check("fechadura: recomeçar não apaga histórico nem tentativas",
+		session.history.size() == 1)
+	# Limite de tentativas: esgotar encerra sem prêmio e sem travar.
+	var limited := CrystalLockSession.new(definition, 3)
+	var wrong_limited: Array[String] = [limited._secret[1], limited._secret[2], limited._secret[0]]
+	for guess: int in limited.max_attempts:
+		for i: int in 3:
+			limited.apply_action("set", {"position": i, "symbol": wrong_limited[i]})
+		limited.apply_action("confirm", {})
+	check("fechadura: esgotar tentativas falha e recusa novas ações",
+		limited.failed and not limited.solved
+		and limited.history.size() == limited.max_attempts
+		and not limited.apply_action("confirm", {}))
+	# Dificuldade difícil por parâmetros: repetições e 6 símbolos.
+	var hard_definition: PuzzleDefinition = definition.duplicate(true)
+	hard_definition.parameters = {"positions": 4, "symbols": 6,
+		"max_attempts": 10, "allow_repeats": true}
+	var hard := CrystalLockSession.new(hard_definition, 11)
+	hard.apply_action("set", {"position": 0, "symbol": "lua"})
+	hard.apply_action("set", {"position": 1, "symbol": "lua"})
+	check("fechadura: parâmetros de dificuldade (4 posições, 6 símbolos, repetições)",
+		hard.positions == 4 and hard.symbols.size() == 6
+		and hard.max_attempts == 10 and hard.current[0] == "lua"
+		and hard.current[1] == "lua")
+	# Segredo fora do estado público: varredura do JSON serializado do
+	# PuzzleRun (o mesmo que vai no snapshot), antes e depois de palpite.
+	var run := PuzzleRun.new(definition, "lock-a", 42, true)
+	var lock_session: CrystalLockSession = run.session
+	var public_json: String = JSON.stringify(run.public_state(Time.get_ticks_msec()))
+	check("fechadura: segredo e seed ausentes do estado público",
+		not public_json.contains("\"secret\":") and not public_json.contains("\"seed\":")
+		and not public_json.contains(JSON.stringify(lock_session._secret))
+		and not run.public_state(Time.get_ticks_msec())["board"].has("secret"))
+	var actor_a: Dictionary = envelope(run, "set",
+		{"position": 0, "symbol": lock_session.symbols[0]})
+	var actor_b: Dictionary = envelope(run, "set",
+		{"position": 1, "symbol": lock_session.symbols[1]})
+	actor_b["revision"] = actor_a["revision"]
+	check("fechadura: ações concorrentes de dois jogadores são serializadas",
+		run.dispatch(actor_a, 1, Time.get_ticks_msec()).is_empty()
+		and run.dispatch(actor_b, 2, Time.get_ticks_msec()).is_empty()
+		and lock_session.current[0] == lock_session.symbols[0]
+		and lock_session.current[1] == lock_session.symbols[1])
+	run.expire(run.deadline_msec)
+	check("fechadura: prazo do servidor encerra sem revelar o segredo",
+		run.status == "FAILED"
+		and not JSON.stringify(run.public_state(Time.get_ticks_msec())).contains(
+			JSON.stringify(lock_session._secret)))
+	var reward_run := PuzzleRun.new(definition, "lock-reward", 5, true)
+	for action: Dictionary in solution_actions(reward_run.session):
+		reward_run.dispatch(envelope(reward_run, action["action"], action["payload"]),
+			1, Time.get_ticks_msec())
+	check("fechadura: recompensa uma única vez",
+		reward_run.status == "SOLVED" and reward_run.take_reward()
+		and not reward_run.take_reward())
 
 
 func _test_mirrors() -> void:
@@ -231,6 +344,12 @@ func solution_actions(session: PuzzleSession) -> Array[Dictionary]:
 	elif session is AlchemySession:
 		for ingredient: String in (session as AlchemySession).recipe["pair"]:
 			actions.append({"action": "select", "payload": {"ingredient": ingredient}})
+		actions.append({"action": "confirm", "payload": {}})
+	elif session is CrystalLockSession:
+		var lock: CrystalLockSession = session
+		for i: int in lock.positions:
+			actions.append({"action": "set",
+				"payload": {"position": i, "symbol": lock._secret[i]}})
 		actions.append({"action": "confirm", "payload": {}})
 	elif session is MirrorsSession:
 		for cell: int in (session as MirrorsSession).mirrors.keys():

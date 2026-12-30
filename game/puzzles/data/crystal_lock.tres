@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://puzzles/puzzle_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"crystal_lock"
+kind = "crystal_lock"
+title = "Fechadura dos Cristais"
+instruction = "Descubra a combinação secreta de 3 cristais. A cada palpite, a fechadura diz quantos estão no lugar certo e quantos estão fora do lugar — sem dizer quais."
+reward_points = 300
+reward_kind = "points"
+reward_label = "Baú bônus: +300 pontos compartilhados"
+expected_seconds = 45
+network_seconds = 120
+parameters = {
+"positions": 3,
+"symbols": 4,
+"max_attempts": 8,
+"allow_repeats": false
+}

@@ -699,8 +699,13 @@ func ensure_during_puzzle() -> PuzzleRun:
 func _open_net_puzzle(definition: PuzzleDefinition, _deadline: float) -> void:
 	if puzzle_run != null:
 		puzzle_run.cancel()
+	# Seed com entropia do processo (nunca o relógio da partida, que o
+	# cliente poderia estimar): segredos de puzzle (MP05) e demais
+	# sorteios não são dedutíveis de fora da simulação/servidor.
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
 	puzzle_run = PuzzleRun.new(definition, "%d:%d" % [get_instance_id(), match_serial],
-		int(Time.get_ticks_msec()), mode == Mode.SERVER, definition.kind == "ordem")
+		rng.randi(), mode == Mode.SERVER, definition.kind == "ordem")
 
 
 func local_puzzle_action(action: String, payload: Dictionary) -> String:

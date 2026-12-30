@@ -10,6 +10,9 @@ var definition: PuzzleDefinition
 var progress: int = 0
 var attempts: int = 1
 var solved: bool = false
+## Falha por regra do próprio puzzle (ex.: tentativas esgotadas no
+## MP05), distinta do prazo do servidor. PuzzleRun vira FAILED.
+var failed: bool = false
 
 
 func _init(p_definition: PuzzleDefinition) -> void:
@@ -51,3 +54,4 @@ func reset() -> void:
 	progress = 0
 	attempts += 1
 	solved = false
+	failed = false

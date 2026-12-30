@@ -89,6 +89,8 @@ func dispatch(message: Dictionary, actor: int, now: int) -> String:
 		return "Essa ação não cabe aqui. Confira a regra e tente novamente."
 	if session.solved:
 		status = "SOLVED"
+	elif session.failed:
+		status = "FAILED"
 	revision += 1
 	return ""
 
