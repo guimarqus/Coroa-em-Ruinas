@@ -258,7 +258,12 @@ MP14 Gravidade Perdida (mudar a direção da gravidade faz o cristal
 ◆ deslizar até pedra ▣ ou borda; a saída ★ é ponto de parada e
 poço ○ devolve o cristal ao início sem falhar; bloqueio imediato
 não gasta mudança; +300 — a gravidade da arena não muda sem
-aprovação do proprietário). São 15 tipos na seleção anti-repetição.
+aprovação do proprietário) e MP15 Grimório Rasgado (reconstruir
+ilustração original 3×2 de fragmentos da bandeja na grade, com
+prévia reduzida sempre visível e marcas ▲◆■ nas bordas que
+combinam entre vizinhos; fragmentos de conteúdo idêntico são
+intercambiáveis; +300 — sem baú/cosmético no jogo). São 16 tipos
+na seleção anti-repetição.
 Solo pausa a
 construção com o painel aberto e sem limite de tempo; em rede o painel
 é não modal, a construção continua, o prazo é do servidor (60–120 s

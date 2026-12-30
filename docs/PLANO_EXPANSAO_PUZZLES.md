@@ -89,6 +89,27 @@ folga, nunca abaixo de solução + 4) são só parâmetros testados,
 ainda não selecionados em jogo. Seleção anti-repetição com **15
 tipos**. Resta MP15 neste lote.
 
+**MP15 Grimório Rasgado entregue** (2026-12-30, quarta e última
+etapa do lote MP12–MP15 aprovado; fechamento do lote no commit
+seguinte): ilustração original desenhada por formas próprias
+(lua/estrela/coroa/torre/árvore/cogumelo/colina/flor/nuvem/cristal
+sobre tons de céu/meio/chão — nenhuma imagem externa), grade 3×2
+com prévia reduzida sempre visível e bandeja de fragmentos
+embaralhados; tocar seleciona, tocar na célula encaixa (ocupante
+volta à bandeja), tocar noutra célula troca e tocar na bandeja
+devolve. Cada fragmento tem motivo, tom e marcas de recorte
+▲◆■ nas bordas (vizinhos partilham a marca do lado comum, borda
+externa sem marca); vitória compara conteúdo, então fragmentos
+idênticos são intercambiáveis. Decisões (ambiguidade da
+especificação "baú, fragmento cosmético ou pontos" e da referência
+nos níveis maiores): prêmio é **+300 pontos** (`points`, como
+MP10/MP11/MP13/MP14 — não há baú nem cosmético no jogo) e a
+prévia fica visível em todas as dificuldades para não virar
+puzzle de memória; prazo de rede 90 s. Média (3×3) e difícil
+(4×4 com rotação de fragmentos — girado não conta como certo,
+botão ↻/tecla R) são só parâmetros testados, ainda não
+selecionados em jogo. Seleção anti-repetição com **16 tipos**.
+
 Sigilos fora do estado público testados nos quatro tipos (seed,
 solução, regra/alvo da rodada atual). Suíte de puzzles **227/227** e
 harness solo **95/95** no fechamento (evidência 43, com limitações:
@@ -145,7 +166,8 @@ roteiro party-3 (7/8 na suíte fase3, sessão isolada verde).
 | MP12 Coroa Simétrica | Feito (fácil) | 4×4, eixo vertical/horizontal pela seed, escolha da próxima peça; irregular/dois eixos/setas orientadas por parâmetros |
 | MP13 Portal das Sombras | Feito (fácil) | 5×5, 3 pares, toque/arraste/teclado, desfazer/limpar, +300; 6×6/5 pares e 7×6 com obstáculos por parâmetros |
 | MP14 Gravidade Perdida | Feito (fácil) | 6×5, deslize até pedra/borda, saída é parada, poço volta ao início, +300; 7×6 e limite de mudanças por parâmetros |
-| MP15–MP19 variedade | Falta | Restante do lote MP12–MP15 (MP15) e MP16–MP19, um lote por entrega |
+| MP15 Grimório Rasgado | Feito (fácil) | 3×2 bandeja+grade+prévia, marcas de borda, equivalentes intercambiáveis, +300; 3×3 e 4×4 com rotação por parâmetros |
+| MP16–MP19 variedade | Falta | Próximo lote MP16–MP19, um lote por entrega |
 | Dificuldade por fase/jogadores (§3) | Parcial | Definição tem difficulty/expected/network_seconds; seleção ainda não escala |
 | Recompensas novas (§10) | Parcial | Recarga/reserva/escolha da próxima/+300/Tempo Arcano (MP06)/Visão do futuro (MP09); sem escudo, bênção de equilíbrio etc. |
 | Multiplayer autoritativo 1–4 (§9) | Feito p/ tipos atuais | 4 peers testados por tipo; reconexão no meio do puzzle testada; latência artificial de puzzle não medida isolada |

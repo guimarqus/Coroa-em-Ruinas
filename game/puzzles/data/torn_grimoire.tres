@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://puzzles/puzzle_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"torn_grimoire"
+kind = "torn_grimoire"
+title = "Grimório Rasgado"
+instruction = "Reconstrua a ilustração: toque num fragmento da bandeja e depois numa célula da grade. Compare com a prévia e combine as marcas ▲ ◆ ■ das bordas."
+reward_points = 300
+reward_kind = "points"
+reward_label = "+300 pontos compartilhados"
+expected_seconds = 30
+network_seconds = 90
+parameters = {
+"columns": 3,
+"rows": 2,
+"rotation": 0
+}

@@ -103,6 +103,7 @@ func _test_generators() -> void:
 	_test_symmetric_crown()
 	_test_shadow_portals()
 	_test_lost_gravity()
+	_test_torn_grimoire()
 
 
 func _test_alchemy() -> void:
@@ -632,8 +633,8 @@ func _test_maze() -> void:
 	check("labirinto: recompensa é a Visão do futuro (revelar próximas peças)",
 		definition.reward_kind == "reveal_next" and definition.reward_points == 0
 		and definition.reward_label.contains("3 próximas peças"))
-	check("labirinto: seleção anti-repetição tem 15 tipos",
-		PuzzleRegistry.ORDER.size() == 15 and "arcane_maze" in PuzzleRegistry.ORDER)
+	check("labirinto: seleção anti-repetição tem 16 tipos",
+		PuzzleRegistry.ORDER.size() == 16 and "arcane_maze" in PuzzleRegistry.ORDER)
 	# Fácil/médio/difícil por parâmetros: seeds 0–99 reproduzíveis,
 	# diversas, conectadas, solucionáveis por BFS (posição+inventário
 	# no difícil), iniciais não resolvidas e limite compatível.
@@ -857,8 +858,8 @@ func _test_cursed_runes() -> void:
 		and definition.reward_label == "+300 pontos compartilhados"
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("size", 0)) == 3)
-	check("runas amaldiçoadas: seleção anti-repetição tem 15 tipos",
-		PuzzleRegistry.ORDER.size() == 15 and "cursed_runes" in PuzzleRegistry.ORDER)
+	check("runas amaldiçoadas: seleção anti-repetição tem 16 tipos",
+		PuzzleRegistry.ORDER.size() == 16 and "cursed_runes" in PuzzleRegistry.ORDER)
 	# Fácil 3×3 em jogo; médio 4×4 e difícil 5×5 só por parâmetros.
 	# Seeds 0–99: reproduzíveis, diversas, iniciais não resolvidas e
 	# não triviais, solucionáveis pela solução (paridade) e pela
@@ -1142,9 +1143,9 @@ func _test_odd_piece() -> void:
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("rounds", 0)) == 3
 		and int(definition.parameters.get("items", 0)) == 6)
-	check("peça intrusa: seleção anti-repetição tem 15 tipos",
-		PuzzleRegistry.ORDER.size() == 15 and "odd_piece" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 14)
+	check("peça intrusa: seleção anti-repetição tem 16 tipos",
+		PuzzleRegistry.ORDER.size() == 16 and "odd_piece" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 15)
 	# Fácil 3 rodadas × 6 peças em jogo; média/difícil só por
 	# parâmetros (7–8 peças) e variante curta (2 rodadas × 5).
 	# Seeds 0–99: reproduzíveis, diversas, intrusa única em todas
@@ -1391,9 +1392,9 @@ func _test_symmetric_crown() -> void:
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("columns", 0)) == 4
 		and int(definition.parameters.get("rows", 0)) == 4)
-	check("coroa simétrica: seleção anti-repetição tem 15 tipos",
-		PuzzleRegistry.ORDER.size() == 15 and "symmetric_crown" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 14)
+	check("coroa simétrica: seleção anti-repetição tem 16 tipos",
+		PuzzleRegistry.ORDER.size() == 16 and "symmetric_crown" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 15)
 	# Fácil 4×4 (eixo sorteado) em jogo; médio irregular, difícil
 	# dois eixos com setas orientadas e eixo central ímpar só por
 	# parâmetros. Seeds 0–99: reproduzíveis, diversas, início não
@@ -1641,9 +1642,9 @@ func _test_shadow_portals() -> void:
 		and int(definition.parameters.get("columns", 0)) == 5
 		and int(definition.parameters.get("rows", 0)) == 5
 		and int(definition.parameters.get("pairs", 0)) == 3)
-	check("portal das sombras: seleção anti-repetição tem 15 tipos",
-		PuzzleRegistry.ORDER.size() == 15 and "shadow_portals" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 14)
+	check("portal das sombras: seleção anti-repetição tem 16 tipos",
+		PuzzleRegistry.ORDER.size() == 16 and "shadow_portals" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 15)
 	# Fácil 5×5/3 pares em jogo; médio 6×6/5 pares e difícil 7×6/5
 	# pares com obstáculos só por parâmetros. Seeds 0–99:
 	# reproduzíveis, diversas, extremos distintos e distantes,
@@ -1930,9 +1931,9 @@ func _test_lost_gravity() -> void:
 		and int(definition.parameters.get("columns", 0)) == 6
 		and int(definition.parameters.get("rows", 0)) == 5
 		and int(definition.parameters.get("move_limit_percent", -1)) == 0)
-	check("gravidade perdida: seleção anti-repetição tem 15 tipos",
-		PuzzleRegistry.ORDER.size() == 15 and "lost_gravity" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 14)
+	check("gravidade perdida: seleção anti-repetição tem 16 tipos",
+		PuzzleRegistry.ORDER.size() == 16 and "lost_gravity" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 15)
 	# Fácil 6×5 sem limite em jogo; médio 7×6 e difícil 7×6 com
 	# limite de mudanças só por parâmetros. Seeds 0–99: reproduzíveis,
 	# diversas, solução BFS dentro da faixa (nem trivial nem longa),
@@ -2159,6 +2160,269 @@ func _test_lost_gravity() -> void:
 		and not reward_run.take_reward())
 
 
+func _grimoire_definition(parameters: Dictionary) -> PuzzleDefinition:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["torn_grimoire"].duplicate(true)
+	if not parameters.is_empty():
+		definition.parameters = parameters
+	return definition
+
+
+func _test_torn_grimoire() -> void:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["torn_grimoire"]
+	check("grimório rasgado: prêmio +300 e prazo de rede 90 s",
+		definition.reward_kind == "points" and definition.reward_points == 300
+		and definition.reward_label == "+300 pontos compartilhados"
+		and definition.network_seconds == 90
+		and int(definition.parameters.get("columns", 0)) == 3
+		and int(definition.parameters.get("rows", 0)) == 2
+		and int(definition.parameters.get("rotation", -1)) == 0)
+	check("grimório rasgado: seleção anti-repetição tem 16 tipos",
+		PuzzleRegistry.ORDER.size() == 16 and "torn_grimoire" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 15)
+	# Fácil 3×2 sem rotação em jogo; médio 3×3 e difícil 4×4 com
+	# rotação só por parâmetros. Seeds 0–99: reproduzíveis, diversas,
+	# bandeja é permutação fora da ordem da ilustração, marcas de
+	# borda coerentes (vizinhos partilham, borda externa sem marca),
+	# uma só coroa, vitória encaixando e reset.
+	var difficulties: Array[Dictionary] = [
+		{"name": "fácil 3×2", "parameters": {}, "rotation": false},
+		{"name": "médio 3×3", "parameters": {"columns": 3, "rows": 3,
+			"rotation": 0}, "rotation": false},
+		{"name": "difícil 4×4 com rotação", "parameters": {"columns": 4,
+			"rows": 4, "rotation": 1}, "rotation": true},
+	]
+	for difficulty: Dictionary in difficulties:
+		var tuned: PuzzleDefinition = _grimoire_definition(difficulty["parameters"])
+		var ok: bool = true
+		var layouts: Dictionary = {}
+		for seed_value: int in 100:
+			var session := TornGrimoireSession.new(tuned, seed_value)
+			var repeated := TornGrimoireSession.new(tuned, seed_value)
+			layouts[str(session.tray) + str(session.preview)
+				+ str(session.rotations)] = true
+			var sorted_tray: Array[int] = session.tray.duplicate()
+			sorted_tray.sort()
+			var crowns: int = 0
+			var misplaced: int = 0
+			var edges_ok: bool = true
+			for cell: int in session.total():
+				var content: Dictionary = session.preview[cell]
+				if int(content["motif"]) == TornGrimoireSession.MOTIF_CROWN:
+					crowns += 1
+				if session._home[session.tray[cell]] != cell:
+					misplaced += 1
+				var edges: Array = content["edges"]
+				var x: int = cell % session.columns
+				var y: int = cell / session.columns
+				if x == 0:
+					edges_ok = edges_ok and int(edges[3]) == 0
+				if x == session.columns - 1:
+					edges_ok = edges_ok and int(edges[1]) == 0
+				else:
+					edges_ok = edges_ok and int(edges[1]) >= 1 \
+						and int(edges[1]) == int(
+							session.preview[cell + 1]["edges"][3])
+				if y == 0:
+					edges_ok = edges_ok and int(edges[0]) == 0
+				if y == session.rows - 1:
+					edges_ok = edges_ok and int(edges[2]) == 0
+				else:
+					edges_ok = edges_ok and int(edges[2]) >= 1 \
+						and int(edges[2]) == int(
+							session.preview[cell + session.columns]["edges"][0])
+			var turned: int = 0
+			for rotation: int in session.rotations:
+				if rotation != 0:
+					turned += 1
+			ok = ok and session.tray == repeated.tray \
+				and session.preview == repeated.preview \
+				and session.pieces == repeated.pieces \
+				and session.rotations == repeated.rotations \
+				and not session.solved and not session.failed \
+				and session.grid.count(-1) == session.total() \
+				and sorted_tray == range(session.total()) \
+				and misplaced * 2 >= session.total() \
+				and crowns == 1 and edges_ok \
+				and session.correct == 0 and session.moves == 0
+			if bool(difficulty["rotation"]):
+				ok = ok and session.rotation_enabled \
+					and turned * 2 >= session.total()
+			else:
+				ok = ok and not session.rotation_enabled and turned == 0
+			for action: Dictionary in solution_actions(session):
+				ok = ok and session.apply_action(action["action"], action["payload"])
+			ok = ok and session.solved and session.correct == session.total() \
+				and session.tray.count(-1) == session.total()
+			session.reset()
+			ok = ok and not session.solved and session.moves == 0 \
+				and session.grid.count(-1) == session.total() \
+				and session.tray == repeated.tray \
+				and session.rotations == repeated.rotations
+		check("grimório rasgado %s: seeds 0–99 reproduzíveis, diversas, marcas coerentes, vitória e reset" % difficulty["name"],
+			ok and layouts.size() > 90)
+	# Regras manuais no fácil: encaixar, trocar com ocupante, mover,
+	# devolver e entrada inválida sem alterar nada.
+	var manual := TornGrimoireSession.new(definition, 7)
+	var first_piece: int = manual.tray[0]
+	var second_piece: int = manual.tray[1]
+	check("grimório rasgado: encaixar e trocar com o ocupante",
+		manual.apply_action("place", {"slot": 0, "cell": 0})
+		and manual.grid[0] == first_piece and manual.tray[0] == -1
+		and manual.apply_action("place", {"slot": 1, "cell": 0})
+		and manual.grid[0] == second_piece and manual.tray[1] == first_piece
+		and manual.moves == 2)
+	check("grimório rasgado: mover troca células e devolver volta à bandeja",
+		manual.apply_action("move", {"from": 0, "to": 3})
+		and manual.grid[3] == second_piece and manual.grid[0] == -1
+		and manual.apply_action("return", {"cell": 3})
+		and manual.grid[3] == -1 and second_piece in manual.tray)
+	var tray_before: Array[int] = manual.tray.duplicate()
+	var grid_before: Array[int] = manual.grid.duplicate()
+	check("grimório rasgado: entrada inválida recusada sem alterar",
+		not manual.apply_action("place", {"slot": -1, "cell": 0})
+		and not manual.apply_action("place", {"slot": 0, "cell": 6})
+		and not manual.apply_action("place", {"slot": [], "cell": 0})
+		and not manual.apply_action("place", {"slot": "0", "cell": 0})
+		and not manual.apply_action("place", {"slot": 0.5, "cell": 0})
+		and not manual.apply_action("place", {"cell": 0})
+		and not manual.apply_action("move", {"from": 0, "to": 0})
+		and not manual.apply_action("move", {"from": 0, "to": 1})
+		and not manual.apply_action("return", {"cell": 0})
+		and not manual.apply_action("rotate", {"piece": 0})
+		and not manual.apply_action("swap", {"a": 0, "b": 1})
+		and manual.tray == tray_before and manual.grid == grid_before)
+	# Fragmento certo conta no feedback; equivalente intercambiável
+	# também vence (conteúdo igual, id diferente).
+	var home_slot: int = manual.tray.find(
+		manual._home.find(0))
+	manual.apply_action("place", {"slot": home_slot, "cell": 0})
+	check("grimório rasgado: fragmento certo conta e feedback nomeia o total",
+		manual.correct == 1 and manual.feedback.contains("1 de 6"))
+	var twin := TornGrimoireSession.new(definition, 11)
+	# Força dois fragmentos idênticos: o da célula 1 vira cópia do 0.
+	var piece_zero: int = twin._home.find(0)
+	var piece_one: int = twin._home.find(1)
+	twin.pieces[piece_one] = twin.pieces[piece_zero].duplicate(true)
+	twin.preview[1] = twin.preview[0].duplicate(true)
+	for action: Dictionary in solution_actions(twin):
+		twin.apply_action(action["action"], action["payload"])
+	check("grimório rasgado: fragmentos equivalentes são intercambiáveis",
+		twin.solved and twin.correct == twin.total())
+	# Difícil: fragmento girado no lugar certo não conta; girar até
+	# endireitar resolve. Girar cicla 0→1→2→3→0.
+	var hard := TornGrimoireSession.new(_grimoire_definition(
+		{"columns": 4, "rows": 4, "rotation": 1}), 5)
+	for action: Dictionary in solution_actions(hard):
+		hard.apply_action(action["action"], action["payload"])
+	var some_piece: int = hard.grid[0]
+	check("grimório rasgado difícil: girado não conta, endireitar resolve",
+		hard.solved
+		and not hard.apply_action("rotate", {"piece": some_piece}))
+	hard.solved = false
+	hard.apply_action("rotate", {"piece": some_piece})
+	var turned_ok: bool = not hard.solved and hard.correct == hard.total() - 1 \
+		and hard.rotations[some_piece] == 1
+	hard.apply_action("rotate", {"piece": some_piece})
+	hard.apply_action("rotate", {"piece": some_piece})
+	hard.apply_action("rotate", {"piece": some_piece})
+	check("grimório rasgado difícil: giro cicla e volta a resolver",
+		turned_ok and hard.solved and hard.rotations[some_piece] == 0
+		and not hard.apply_action("rotate", {"piece": 16}))
+	# Parâmetros extremos limitados, ainda solucionáveis.
+	var extreme := TornGrimoireSession.new(_grimoire_definition(
+		{"columns": 99, "rows": 1, "rotation": 7}), 0)
+	var extreme_ok: bool = extreme.columns == 4 and extreme.rows == 2 \
+		and not extreme.rotation_enabled and not extreme.solved
+	for action: Dictionary in solution_actions(extreme):
+		extreme.apply_action(action["action"], action["payload"])
+	check("grimório rasgado: parâmetros limitados e solucionável",
+		extreme_ok and extreme.solved)
+	# Vista: prévia, grade e bandeja desenhadas; toque seleciona e
+	# encaixa só por intenções; botão de girar só no difícil.
+	var view := TornGrimoireView.new()
+	add_child(view)
+	var view_session := TornGrimoireSession.new(definition, 42)
+	view.set_board(view_session.board_state())
+	var emitted: Array[Dictionary] = []
+	view.action_requested.connect(func(action: String, payload: Dictionary) -> void:
+		emitted.append({"action": action, "payload": payload}))
+	var view_ok: bool = view._preview_tiles.size() == 6 \
+		and view._grid_tiles.size() == 6 and view._tray_tiles.size() == 6 \
+		and view._status.text.contains("0 de 6") \
+		and view._legend.text.contains("Marcas") \
+		and not view._rotate_button.visible \
+		and view._tray_tiles[0].fragment_motif >= 0 \
+		and view._grid_tiles[0].fragment_motif == -1
+	view._tray_tiles[0].pressed.emit()
+	view_ok = view_ok and view._tray_tiles[0].preview == 2 \
+		and emitted.is_empty()
+	view._grid_tiles[2].pressed.emit()
+	view_ok = view_ok and emitted.size() == 1 \
+		and emitted[0]["action"] == "place" \
+		and int(emitted[0]["payload"]["slot"]) == 0 \
+		and int(emitted[0]["payload"]["cell"]) == 2
+	var hard_view_session := TornGrimoireSession.new(_grimoire_definition(
+		{"columns": 4, "rows": 4, "rotation": 1}), 42)
+	view.set_board(hard_view_session.board_state())
+	view._tray_tiles[0].pressed.emit()
+	view._rotate_button.pressed.emit()
+	view_ok = view_ok and view._grid_tiles.size() == 16 \
+		and view._rotate_button.visible and emitted.size() == 2 \
+		and emitted[1]["action"] == "rotate" \
+		and int(emitted[1]["payload"]["piece"]) == hard_view_session.tray[0]
+	remove_child(view)
+	view.free()
+	check("grimório rasgado: vista prévia/grade/bandeja, selecionar-encaixar e girar",
+		view_ok)
+	# Lifecycle em rede: seed/casa fora do JSON público (a prévia é
+	# pública por desenho), concorrência serializada, reset, prazo
+	# e recompensa única.
+	var run := PuzzleRun.new(definition, "grimoire-net", 42, true)
+	var grimoire_session: TornGrimoireSession = run.session
+	var public_state: Dictionary = run.public_state(Time.get_ticks_msec())
+	var public_json: String = JSON.stringify(public_state)
+	var board_keys: Array = public_state["board"].keys()
+	board_keys.sort()
+	check("grimório rasgado: seed, solução e casa ausentes do estado público",
+		not public_json.contains("\"seed\"")
+		and not public_json.contains("\"solution\"")
+		and not public_json.contains("\"home\"")
+		and not public_json.contains("\"target\"")
+		and board_keys == ["columns", "correct", "feedback", "grid",
+			"moves", "pieces", "preview", "rotation", "rotations",
+			"rows", "total", "tray"])
+	# Dois atores encaixam o mesmo lugar da bandeja com a mesma
+	# revisão: o primeiro encaixa, o segundo encontra o lugar vazio
+	# e é recusado sem duplicar o movimento.
+	var actor_a: Dictionary = envelope(run, "place", {"slot": 0, "cell": 0})
+	var actor_b: Dictionary = envelope(run, "place", {"slot": 0, "cell": 1})
+	actor_b["revision"] = actor_a["revision"]
+	check("grimório rasgado: concorrência serializada sem duplicar encaixe",
+		run.dispatch(actor_a, 1, Time.get_ticks_msec()).is_empty()
+		and not run.dispatch(actor_b, 2, Time.get_ticks_msec()).is_empty()
+		and grimoire_session.moves == 1
+		and grimoire_session.grid[0] >= 0 and grimoire_session.grid[1] == -1)
+	check("grimório rasgado: reset restaura bandeja inicial",
+		run.dispatch(envelope(run, "reset", {}), 1,
+			Time.get_ticks_msec()).is_empty()
+		and grimoire_session.grid.count(-1) == grimoire_session.total()
+		and grimoire_session.moves == 0 and not grimoire_session.solved)
+	var deadline_run := PuzzleRun.new(definition, "grimoire-deadline", 42, true)
+	deadline_run.expire(deadline_run.deadline_msec)
+	check("grimório rasgado: prazo do servidor encerra sem prêmio",
+		deadline_run.status == "FAILED"
+		and not deadline_run.dispatch(envelope(deadline_run, "place",
+			{"slot": 0, "cell": 0}), 1, Time.get_ticks_msec()).is_empty()
+		and not deadline_run.take_reward())
+	var reward_run := PuzzleRun.new(definition, "grimoire-reward", 5, true)
+	for action: Dictionary in solution_actions(reward_run.session):
+		reward_run.dispatch(envelope(reward_run, action["action"], action["payload"]),
+			1, Time.get_ticks_msec())
+	check("grimório rasgado: recompensa uma única vez",
+		reward_run.status == "SOLVED" and reward_run.take_reward()
+		and not reward_run.take_reward())
+
+
 func _balance_solution(target: int) -> Array:
 	for a: int in 4:
 		for b: int in 3:
@@ -2267,6 +2531,44 @@ func solution_actions(session: PuzzleSession) -> Array[Dictionary]:
 	elif session is LostGravitySession:
 		for direction: int in (session as LostGravitySession)._solution:
 			actions.append({"action": "gravity", "payload": {"direction": direction}})
+	elif session is TornGrimoireSession:
+		# Gira tudo para 0 e encaixa célula a célula simulando o
+		# estado: fragmento equivalente serve (conteúdo, não id).
+		var grimoire: TornGrimoireSession = session
+		var sim_grid: Array[int] = grimoire.grid.duplicate()
+		var sim_tray: Array[int] = grimoire.tray.duplicate()
+		if grimoire.rotation_enabled:
+			for piece: int in grimoire.total():
+				for turn: int in (4 - grimoire.rotations[piece]) % 4:
+					actions.append({"action": "rotate",
+						"payload": {"piece": piece}})
+		for cell: int in grimoire.total():
+			if sim_grid[cell] >= 0 and TornGrimoireSession.same_content(
+					grimoire.pieces[sim_grid[cell]], grimoire.preview[cell]):
+				continue
+			var chosen: int = -1
+			for piece: int in grimoire.total():
+				if not TornGrimoireSession.same_content(
+						grimoire.pieces[piece], grimoire.preview[cell]):
+					continue
+				var placed_at: int = sim_grid.find(piece)
+				if placed_at >= 0 and TornGrimoireSession.same_content(
+						grimoire.pieces[piece], grimoire.preview[placed_at]):
+					continue
+				chosen = piece
+				break
+			var slot: int = sim_tray.find(chosen)
+			if slot >= 0:
+				actions.append({"action": "place",
+					"payload": {"slot": slot, "cell": cell}})
+				sim_tray[slot] = sim_grid[cell]
+				sim_grid[cell] = chosen
+			else:
+				var from_cell: int = sim_grid.find(chosen)
+				actions.append({"action": "move",
+					"payload": {"from": from_cell, "to": cell}})
+				sim_grid[from_cell] = sim_grid[cell]
+				sim_grid[cell] = chosen
 	elif session is OddPieceSession:
 		# Sessão nova: acertar as primeiras rodadas em sequência.
 		var odd: OddPieceSession = session
