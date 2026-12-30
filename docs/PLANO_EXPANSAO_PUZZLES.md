@@ -167,6 +167,30 @@ Média (duas trajetórias ortogonais, estoque de 2) e difícil (duas
 trajetórias diagonais com ricochete nas paredes, estoque de 3) são
 só parâmetros testados, ainda não selecionados em jogo. Seleção
 anti-repetição com **18 tipos**. Restam MP18–MP19 neste lote.
+**MP18 Caminho do Cavaleiro entregue** (2026-12-30, terceira etapa
+do lote MP16–MP19; sem bump de versão nem fechamento do lote):
+grade 3×3 em que todas as casas livres ◆ são obrigatórias —
+passar por cada uma exatamente uma vez, só para vizinhas
+ortogonais (o nome não impõe regra de xadrez), terminando na
+chegada ★ como última casa (pisar cedo é recusado com
+explicação); tocar na próxima casa, arrastar o caminho (arrastar
+de volta desfaz), setas/WASD e botão/tecla de desfazer sem
+penalidade; casa visitada mostra o número da ordem, próximo passo
+possível tem contorno e passo que corta casas restantes ou entra
+em beco avisa para desfazer sem falhar. Geração constrói um
+percurso simples válido cobrindo todas as casas livres (busca com
+Warnsdorff, poda de conexão e orçamento de nós; fallback em
+serpentina) e apresenta as casas correspondentes, com início e
+chegada nas pontas do percurso; solução/seed fora do estado
+público. Decisão (ambiguidade da especificação "próxima peça/
+pontos"): prêmio é **escolha da próxima peça** (`choose_next`,
+como MP03/MP12 — o mecanismo já existe no jogo), sem pontos
+extras; prazo de rede 90 s. Médio (4×4), difícil (5×4 com 4
+pedras ▣ e desvios) e a variante de salto em L (5×5,
+`knight_jump`, ensinada na legenda e por contorno das casas
+alcançáveis; sem arraste/setas) são só parâmetros testados, ainda
+não selecionados em jogo. Seleção anti-repetição com **19
+tipos**. Resta MP19 neste lote.
 
 Validação final no ambiente do agente (headless/Xvfb — não é
 aparelho real): import 2 passadas limpas, `--check-only` nos 76

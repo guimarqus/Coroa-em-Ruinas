@@ -277,7 +277,15 @@ perpendicular bloqueia, paralela passa, diagonal ricocheteia;
 falhar mantém a montagem e repetir não custa nada; fácil com uma
 trajetória e estoque de 2, duas trajetórias e ricochetes diagonais
 são parâmetros médio/difícil ainda não selecionados; +300 — sem
-sistema de escudo no jogo). São 18 tipos na seleção
+sistema de escudo no jogo) e MP18 Caminho do Cavaleiro (grade
+3×3: passar por todas as casas ◆ uma única vez, só para vizinhas
+ortogonais — o nome não impõe regra de xadrez —, terminando na
+chegada ★ como última casa; tocar na próxima casa ou arrastar o
+caminho, desfazer passo sem penalidade, aviso de beco/corte sem
+falhar; médio 4×4, difícil 5×4 com pedras ▣ e desvios e a
+variante de salto em L 5×5 ensinada na legenda são parâmetros
+ainda não selecionados; recompensa escolher a próxima peça entre
+até 3 da fila). São 19 tipos na seleção
 anti-repetição.
 Solo pausa a
 construção com o painel aberto e sem limite de tempo; em rede o painel

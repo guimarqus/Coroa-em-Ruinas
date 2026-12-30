@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://puzzles/puzzle_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"knight_path"
+kind = "knight_path"
+title = "Caminho do Cavaleiro"
+instruction = "Passe por todas as casas (◆) uma única vez, só para vizinhas ortogonais, e termine na chegada (★). Desfazer não custa nada."
+reward_points = 0
+reward_kind = "choose_next"
+reward_label = "Escolha a próxima peça entre até 3 da sua fila"
+expected_seconds = 20
+network_seconds = 90
+parameters = {
+"columns": 3,
+"rows": 3,
+"obstacles": 0,
+"knight_jump": 0
+}

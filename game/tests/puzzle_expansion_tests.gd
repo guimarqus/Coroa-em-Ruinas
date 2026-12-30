@@ -106,6 +106,7 @@ func _test_generators() -> void:
 	_test_torn_grimoire()
 	_test_ancestral_forge()
 	_test_protect_mushroom()
+	_test_knight_path()
 
 
 func _test_alchemy() -> void:
@@ -635,8 +636,8 @@ func _test_maze() -> void:
 	check("labirinto: recompensa é a Visão do futuro (revelar próximas peças)",
 		definition.reward_kind == "reveal_next" and definition.reward_points == 0
 		and definition.reward_label.contains("3 próximas peças"))
-	check("labirinto: seleção anti-repetição tem 18 tipos",
-		PuzzleRegistry.ORDER.size() == 18 and "arcane_maze" in PuzzleRegistry.ORDER)
+	check("labirinto: seleção anti-repetição tem 19 tipos",
+		PuzzleRegistry.ORDER.size() == 19 and "arcane_maze" in PuzzleRegistry.ORDER)
 	# Fácil/médio/difícil por parâmetros: seeds 0–99 reproduzíveis,
 	# diversas, conectadas, solucionáveis por BFS (posição+inventário
 	# no difícil), iniciais não resolvidas e limite compatível.
@@ -860,8 +861,8 @@ func _test_cursed_runes() -> void:
 		and definition.reward_label == "+300 pontos compartilhados"
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("size", 0)) == 3)
-	check("runas amaldiçoadas: seleção anti-repetição tem 18 tipos",
-		PuzzleRegistry.ORDER.size() == 18 and "cursed_runes" in PuzzleRegistry.ORDER)
+	check("runas amaldiçoadas: seleção anti-repetição tem 19 tipos",
+		PuzzleRegistry.ORDER.size() == 19 and "cursed_runes" in PuzzleRegistry.ORDER)
 	# Fácil 3×3 em jogo; médio 4×4 e difícil 5×5 só por parâmetros.
 	# Seeds 0–99: reproduzíveis, diversas, iniciais não resolvidas e
 	# não triviais, solucionáveis pela solução (paridade) e pela
@@ -1145,9 +1146,9 @@ func _test_odd_piece() -> void:
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("rounds", 0)) == 3
 		and int(definition.parameters.get("items", 0)) == 6)
-	check("peça intrusa: seleção anti-repetição tem 18 tipos",
-		PuzzleRegistry.ORDER.size() == 18 and "odd_piece" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 17)
+	check("peça intrusa: seleção anti-repetição tem 19 tipos",
+		PuzzleRegistry.ORDER.size() == 19 and "odd_piece" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 18)
 	# Fácil 3 rodadas × 6 peças em jogo; média/difícil só por
 	# parâmetros (7–8 peças) e variante curta (2 rodadas × 5).
 	# Seeds 0–99: reproduzíveis, diversas, intrusa única em todas
@@ -1394,9 +1395,9 @@ func _test_symmetric_crown() -> void:
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("columns", 0)) == 4
 		and int(definition.parameters.get("rows", 0)) == 4)
-	check("coroa simétrica: seleção anti-repetição tem 18 tipos",
-		PuzzleRegistry.ORDER.size() == 18 and "symmetric_crown" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 17)
+	check("coroa simétrica: seleção anti-repetição tem 19 tipos",
+		PuzzleRegistry.ORDER.size() == 19 and "symmetric_crown" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 18)
 	# Fácil 4×4 (eixo sorteado) em jogo; médio irregular, difícil
 	# dois eixos com setas orientadas e eixo central ímpar só por
 	# parâmetros. Seeds 0–99: reproduzíveis, diversas, início não
@@ -1644,9 +1645,9 @@ func _test_shadow_portals() -> void:
 		and int(definition.parameters.get("columns", 0)) == 5
 		and int(definition.parameters.get("rows", 0)) == 5
 		and int(definition.parameters.get("pairs", 0)) == 3)
-	check("portal das sombras: seleção anti-repetição tem 18 tipos",
-		PuzzleRegistry.ORDER.size() == 18 and "shadow_portals" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 17)
+	check("portal das sombras: seleção anti-repetição tem 19 tipos",
+		PuzzleRegistry.ORDER.size() == 19 and "shadow_portals" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 18)
 	# Fácil 5×5/3 pares em jogo; médio 6×6/5 pares e difícil 7×6/5
 	# pares com obstáculos só por parâmetros. Seeds 0–99:
 	# reproduzíveis, diversas, extremos distintos e distantes,
@@ -1933,9 +1934,9 @@ func _test_lost_gravity() -> void:
 		and int(definition.parameters.get("columns", 0)) == 6
 		and int(definition.parameters.get("rows", 0)) == 5
 		and int(definition.parameters.get("move_limit_percent", -1)) == 0)
-	check("gravidade perdida: seleção anti-repetição tem 18 tipos",
-		PuzzleRegistry.ORDER.size() == 18 and "lost_gravity" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 17)
+	check("gravidade perdida: seleção anti-repetição tem 19 tipos",
+		PuzzleRegistry.ORDER.size() == 19 and "lost_gravity" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 18)
 	# Fácil 6×5 sem limite em jogo; médio 7×6 e difícil 7×6 com
 	# limite de mudanças só por parâmetros. Seeds 0–99: reproduzíveis,
 	# diversas, solução BFS dentro da faixa (nem trivial nem longa),
@@ -2178,9 +2179,9 @@ func _test_torn_grimoire() -> void:
 		and int(definition.parameters.get("columns", 0)) == 3
 		and int(definition.parameters.get("rows", 0)) == 2
 		and int(definition.parameters.get("rotation", -1)) == 0)
-	check("grimório rasgado: seleção anti-repetição tem 18 tipos",
-		PuzzleRegistry.ORDER.size() == 18 and "torn_grimoire" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 17)
+	check("grimório rasgado: seleção anti-repetição tem 19 tipos",
+		PuzzleRegistry.ORDER.size() == 19 and "torn_grimoire" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 18)
 	# Fácil 3×2 sem rotação em jogo; médio 3×3 e difícil 4×4 com
 	# rotação só por parâmetros. Seeds 0–99: reproduzíveis, diversas,
 	# bandeja é permutação fora da ordem da ilustração, marcas de
@@ -2476,9 +2477,9 @@ func _test_ancestral_forge() -> void:
 		and int(definition.parameters.get("coupling", -1)) == 0
 		and int(definition.parameters.get("band_width", 0)) == 20
 		and int(definition.parameters.get("stability_ms", -1)) == 0)
-	check("forja ancestral: seleção anti-repetição tem 18 tipos",
-		PuzzleRegistry.ORDER.size() == 18 and "ancestral_forge" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 17)
+	check("forja ancestral: seleção anti-repetição tem 19 tipos",
+		PuzzleRegistry.ORDER.size() == 19 and "ancestral_forge" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 18)
 	# Fácil independente em jogo; médio com acoplamento e difícil com
 	# faixa estreita, limite de ajustes e estabilidade de 1 s só por
 	# parâmetros. Seeds 0–99: reproduzíveis, diversas, nascem com
@@ -2878,9 +2879,9 @@ func _test_protect_mushroom() -> void:
 		and int(definition.parameters.get("projectiles", 0)) == 1
 		and int(definition.parameters.get("diagonal", -1)) == 0
 		and int(definition.parameters.get("barriers", 0)) == 2)
-	check("proteja o cogumelo: seleção anti-repetição tem 18 tipos",
-		PuzzleRegistry.ORDER.size() == 18 and "protect_mushroom" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 17)
+	check("proteja o cogumelo: seleção anti-repetição tem 19 tipos",
+		PuzzleRegistry.ORDER.size() == 19 and "protect_mushroom" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 18)
 	# Fácil em jogo (1 trajetória ortogonal, estoque 2); médio (2
 	# ortogonais, estoque 2) e difícil (2 diagonais com ricochete,
 	# estoque 3) só por parâmetros. Seeds 0–99: reproduzíveis,
@@ -3201,6 +3202,358 @@ func _test_protect_mushroom() -> void:
 		and not reward_run.take_reward())
 
 
+func _knight_definition(parameters: Dictionary) -> PuzzleDefinition:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["knight_path"].duplicate(true)
+	if not parameters.is_empty():
+		definition.parameters = parameters
+	return definition
+
+
+## Busca independente (backtracking com Warnsdorff próprio, sem usar
+## a solução do gerador): prova que existe caminho simples do
+## início à chegada cobrindo todas as casas livres, com a chegada
+## como última casa.
+func _knight_solver_ok(session: KnightPathSession) -> bool:
+	var visited: Dictionary = {session.start_cell: true}
+	var path: Array[int] = [session.start_cell]
+	var nodes: Array[int] = [0]
+	return _knight_search(session, path, visited, nodes)
+
+
+func _knight_search(session: KnightPathSession, path: Array[int],
+		visited: Dictionary, nodes: Array[int]) -> bool:
+	if path.size() == session.total():
+		return path[-1] == session.finish_cell
+	nodes[0] += 1
+	if nodes[0] > 200000:
+		return false
+	var head: int = path[-1]
+	var head_pos := Vector2i(head % session.columns, head / session.columns)
+	var deltas: Array[Vector2i] = KnightPathSession.KNIGHT_STEPS \
+		if session.knight_jump else KnightPathSession.ORTHOGONAL_STEPS
+	var scored: Array = []
+	for delta: Vector2i in deltas:
+		var pos: Vector2i = head_pos + delta
+		if pos.x < 0 or pos.y < 0 or pos.x >= session.columns \
+				or pos.y >= session.rows:
+			continue
+		var next: int = pos.y * session.columns + pos.x
+		if session.obstacles[next] == 1 or visited.has(next):
+			continue
+		if next == session.finish_cell and path.size() < session.total() - 1:
+			continue
+		var onward: int = 0
+		for delta2: Vector2i in deltas:
+			var pos2: Vector2i = pos + delta2
+			if pos2.x < 0 or pos2.y < 0 or pos2.x >= session.columns \
+					or pos2.y >= session.rows:
+				continue
+			var beyond: int = pos2.y * session.columns + pos2.x
+			if session.obstacles[beyond] == 0 and not visited.has(beyond) \
+					and beyond != next:
+				onward += 1
+		scored.append([onward, next])
+	scored.sort_custom(func(a: Array, b: Array) -> bool:
+		return int(a[0]) < int(b[0]))
+	for entry: Array in scored:
+		var next: int = int(entry[1])
+		visited[next] = true
+		path.append(next)
+		if _knight_search(session, path, visited, nodes):
+			return true
+		path.pop_back()
+		visited.erase(next)
+		if nodes[0] > 200000:
+			return false
+	return false
+
+
+func _test_knight_path() -> void:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["knight_path"]
+	check("caminho do cavaleiro: prêmio escolha da próxima peça e prazo de rede 90 s",
+		definition.reward_kind == "choose_next" and definition.reward_points == 0
+		and definition.reward_label == "Escolha a próxima peça entre até 3 da sua fila"
+		and definition.network_seconds == 90
+		and int(definition.parameters.get("columns", 0)) == 3
+		and int(definition.parameters.get("rows", 0)) == 3
+		and int(definition.parameters.get("obstacles", -1)) == 0
+		and int(definition.parameters.get("knight_jump", -1)) == 0)
+	check("caminho do cavaleiro: seleção anti-repetição tem 19 tipos",
+		PuzzleRegistry.ORDER.size() == 19 and "knight_path" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 18)
+	# Fácil em jogo (3×3 sem pedras); médio (4×4), difícil (5×4 com
+	# pedras e desvios) e variante de salto em L (5×5) só por
+	# parâmetros. Seeds 0–99: reproduzíveis, diversas, percurso
+	# gerado vence passo a passo e reset volta ao início. No 3×3 os
+	# tabuleiros possíveis são poucos por construção (pontas do
+	# percurso), por isso o limiar de diversidade é menor.
+	var difficulties: Array[Dictionary] = [
+		{"name": "fácil 3×3", "parameters": {}, "total": 9, "stones": 0,
+			"knight": false, "min_boards": 12, "min_solutions": 18,
+			"solver_seeds": 10},
+		{"name": "médio 4×4", "parameters": {"columns": 4, "rows": 4,
+			"obstacles": 0, "knight_jump": 0}, "total": 16, "stones": 0,
+			"knight": false, "min_boards": 50, "min_solutions": 60,
+			"solver_seeds": 10},
+		{"name": "difícil pedras e desvios", "parameters": {"columns": 5,
+			"rows": 4, "obstacles": 4, "knight_jump": 0}, "total": 16,
+			"stones": 4, "knight": false, "min_boards": 90,
+			"min_solutions": 90, "solver_seeds": 10},
+		{"name": "variante salto em L", "parameters": {"columns": 5,
+			"rows": 5, "obstacles": 0, "knight_jump": 1}, "total": 25,
+			"stones": 0, "knight": true, "min_boards": 40,
+			"min_solutions": 70, "solver_seeds": 5},
+	]
+	for difficulty: Dictionary in difficulties:
+		var tuned: PuzzleDefinition = _knight_definition(difficulty["parameters"])
+		var ok: bool = true
+		var boards: Dictionary = {}
+		var solutions: Dictionary = {}
+		for seed_value: int in 100:
+			var session := KnightPathSession.new(tuned, seed_value)
+			var repeated := KnightPathSession.new(tuned, seed_value)
+			boards[str(session.obstacles) + str(session.start_cell)
+				+ "/" + str(session.finish_cell)] = true
+			solutions[str(session._solution)] = true
+			ok = ok and session.obstacles == repeated.obstacles \
+				and session.start_cell == repeated.start_cell \
+				and session.finish_cell == repeated.finish_cell \
+				and session._solution == repeated._solution \
+				and not session.solved and not session.failed \
+				and session.path == [session.start_cell] \
+				and session.total() == int(difficulty["total"]) \
+				and session.obstacles.count(1) == int(difficulty["stones"]) \
+				and session.knight_jump == bool(difficulty["knight"]) \
+				and session._solution.size() == session.total() \
+				and session._solution[0] == session.start_cell \
+				and session._solution[-1] == session.finish_cell \
+				and not session.next_cells().is_empty() \
+				and session.finish_cell not in session.next_cells()
+			for action: Dictionary in solution_actions(session):
+				ok = ok and session.apply_action(action["action"], action["payload"])
+			ok = ok and session.solved and session.path == session._solution \
+				and session.feedback.contains("Caminho completo")
+			session.reset()
+			ok = ok and not session.solved \
+				and session.path == [session.start_cell] and session.progress == 0
+		check("caminho do cavaleiro %s: seeds 0–99 reproduzíveis, diversas, solucionáveis e reset" % difficulty["name"],
+			ok and boards.size() >= int(difficulty["min_boards"])
+			and solutions.size() >= int(difficulty["min_solutions"]))
+		var solver_ok: bool = true
+		for seed_value: int in int(difficulty["solver_seeds"]):
+			solver_ok = solver_ok and _knight_solver_ok(
+				KnightPathSession.new(tuned, seed_value))
+		check("caminho do cavaleiro %s: busca independente confirma caminho completo" % difficulty["name"],
+			solver_ok)
+	# Regras caso a caso em tabuleiro manual 3×3 (início 0, chegada 1).
+	var manual := KnightPathSession.new(definition, 42)
+	manual.columns = 3
+	manual.rows = 3
+	manual.obstacles = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+	manual.start_cell = 0
+	manual.finish_cell = 1
+	manual.knight_jump = false
+	manual.reset()
+	var rules_ok: bool = manual.apply_action("undo", {}) \
+		and manual.feedback.contains("Nada para desfazer") \
+		and manual.path == [0] \
+		and manual.apply_action("step", {"cell": 1}) \
+		and manual.feedback.contains("última casa") and manual.path == [0] \
+		and manual.apply_action("step", {"cell": 4}) \
+		and manual.feedback.contains("Passo ilegal") and manual.path == [0] \
+		and manual.apply_action("step", {"cell": 3}) and manual.path == [0, 3] \
+		and manual.apply_action("step", {"cell": 0}) \
+		and manual.feedback.contains("já visitada") and manual.path == [0, 3] \
+		and not manual.solved \
+		and manual.apply_action("undo", {}) and manual.path == [0]
+	manual.finish_cell = 8
+	manual.reset()
+	rules_ok = rules_ok and manual.apply_action("step", {"cell": 3}) \
+		and manual.apply_action("step", {"cell": 4}) \
+		and manual.apply_action("step", {"cell": 7}) \
+		and manual.apply_action("step", {"cell": 6}) \
+		and manual.feedback.contains("Beco sem saída") and not manual.solved \
+		and manual.apply_action("undo", {}) and manual.path[-1] == 7
+	check("caminho do cavaleiro: chegada cedo, diagonal, revisita, desfazer e beco",
+		rules_ok)
+	# Passo que corta casas restantes avisa sem falhar (4×4 manual).
+	var cut := KnightPathSession.new(definition, 42)
+	cut.columns = 4
+	cut.rows = 4
+	cut.obstacles = []
+	cut.obstacles.resize(16)
+	cut.start_cell = 0
+	cut.finish_cell = 3
+	cut.knight_jump = false
+	cut.reset()
+	var cut_ok: bool = true
+	for cell: int in [1, 2, 6, 10, 14, 13, 12, 8, 4]:
+		cut_ok = cut_ok and cut.apply_action("step", {"cell": cell})
+	check("caminho do cavaleiro: passo que corta casas avisa para desfazer",
+		cut_ok and cut.feedback.contains("cortou casas") and not cut.solved
+		and not cut.failed and cut.apply_action("undo", {}))
+	# Pedra e salto ilegal na variante em L: feedback, caminho intacto.
+	var hard := KnightPathSession.new(_knight_definition(
+		{"columns": 5, "rows": 4, "obstacles": 4, "knight_jump": 0}), 42)
+	var stone_cell: int = hard.obstacles.find(1)
+	var jumper := KnightPathSession.new(_knight_definition(
+		{"columns": 5, "rows": 5, "obstacles": 0, "knight_jump": 1}), 42)
+	var orthogonal_cell: int = -1
+	for next: int in KnightPathSession.neighbors_of(jumper.start_cell, 5, 5, false):
+		if next != jumper.finish_cell:
+			orthogonal_cell = next
+			break
+	check("caminho do cavaleiro: pedra bloqueia e ortogonal é salto ilegal no L",
+		hard.apply_action("step", {"cell": stone_cell})
+		and hard.feedback.contains("Pedra") and hard.path.size() == 1
+		and jumper.apply_action("step", {"cell": orthogonal_cell})
+		and jumper.feedback.contains("Salto ilegal") and jumper.path.size() == 1
+		and jumper.apply_action("step", {"cell": jumper.next_cells()[0]})
+		and jumper.path.size() == 2)
+	# Entrada inválida recusada sem alterar; após vencer, tudo recusado.
+	var invalid := KnightPathSession.new(definition, 42)
+	var invalid_ok: bool = not invalid.apply_action("step", {"cell": -1}) \
+		and not invalid.apply_action("step", {"cell": 9}) \
+		and not invalid.apply_action("step", {"cell": []}) \
+		and not invalid.apply_action("step", {"cell": "3"}) \
+		and not invalid.apply_action("step", {"cell": 1.5}) \
+		and not invalid.apply_action("step", {}) \
+		and not invalid.apply_action("jump", {"cell": 1}) \
+		and invalid.path.size() == 1
+	for action: Dictionary in solution_actions(invalid):
+		invalid_ok = invalid_ok and invalid.apply_action(
+			action["action"], action["payload"])
+	check("caminho do cavaleiro: entrada inválida recusada e vitória é terminal",
+		invalid_ok and invalid.solved
+		and not invalid.apply_action("undo", {})
+		and not invalid.apply_action("step", {"cell": invalid.start_cell}))
+	# Isolamento entre sessões e parâmetros extremos limitados.
+	var isolated_a := KnightPathSession.new(definition, 42)
+	var isolated_b := KnightPathSession.new(definition, 42)
+	isolated_a.apply_action("step", {"cell": isolated_a._solution[1]})
+	var extreme := KnightPathSession.new(_knight_definition(
+		{"columns": 99, "rows": 99, "obstacles": 99, "knight_jump": 1}), 0)
+	var extreme_ok: bool = extreme.columns == 6 and extreme.rows == 6 \
+		and extreme.obstacles.count(1) <= 12 and not extreme.solved
+	for action: Dictionary in solution_actions(extreme):
+		extreme_ok = extreme_ok and extreme.apply_action(
+			action["action"], action["payload"])
+	check("caminho do cavaleiro: sessões isoladas e parâmetros limitados solucionáveis",
+		isolated_a.path.size() == 2 and isolated_b.path.size() == 1
+		and extreme_ok and extreme.solved)
+	# Vista: glifos, contorno do próximo passo, toque, arraste,
+	# desfazer e teclado emitem intenções; variante em L ensina o salto.
+	var view := KnightPathView.new()
+	add_child(view)
+	var view_session := KnightPathSession.new(definition, 42)
+	view.set_board(view_session.board_state())
+	var emitted: Array[Dictionary] = []
+	view.action_requested.connect(func(action: String, payload: Dictionary) -> void:
+		emitted.append({"action": action, "payload": payload}))
+	var next_cell: int = view_session.next_cells()[0]
+	var view_ok: bool = view._tiles.size() == 9 \
+		and view._tiles[view_session.start_cell].text == "♞" \
+		and view._tiles[view_session.finish_cell].text == "★" \
+		and view._tiles[next_cell].preview == 1 \
+		and view._tiles[view_session.start_cell].preview == 2 \
+		and view._status.text.contains("Casas visitadas: 1 de 9") \
+		and view._legend.text.contains("cavaleiro") \
+		and view._legend.text.contains("chegada") \
+		and view._undo_button.disabled
+	view._press_cell(next_cell)
+	view_session.apply_action("step", {"cell": next_cell})
+	view.set_board(view_session.board_state())
+	view_ok = view_ok and emitted.size() == 1 \
+		and emitted[0]["action"] == "step" \
+		and int(emitted[0]["payload"]["cell"]) == next_cell \
+		and view._tiles[next_cell].text == "♞" \
+		and view._tiles[view_session.start_cell].text == "1" \
+		and not view._undo_button.disabled
+	view._press_cell(view_session.start_cell)
+	view._undo_button.pressed.emit()
+	var key_event := InputEventKey.new()
+	key_event.keycode = KEY_Z
+	key_event.pressed = true
+	view._input(key_event)
+	view_ok = view_ok and emitted.size() == 4 \
+		and emitted[1]["action"] == "undo" \
+		and emitted[2]["action"] == "undo" \
+		and emitted[3]["action"] == "undo" \
+		and KnightPathView.direction_for_key(KEY_UP) == 0 \
+		and KnightPathView.direction_for_key(KEY_D) == 1 \
+		and KnightPathView.direction_for_key(KEY_X) == -1
+	# Arraste a partir do cavaleiro emite o passo e voltar desfaz.
+	view_session.reset()
+	view.set_board(view_session.board_state())
+	view._dragging = true
+	view._drag_cell = view_session.start_cell
+	view._drag_path = [view_session.start_cell]
+	view._drag_to(next_cell)
+	view._drag_to(view_session.start_cell)
+	view._dragging = false
+	view_ok = view_ok and emitted.size() == 6 \
+		and emitted[4]["action"] == "step" \
+		and int(emitted[4]["payload"]["cell"]) == next_cell \
+		and emitted[5]["action"] == "undo"
+	var jumper_view_session := KnightPathSession.new(_knight_definition(
+		{"columns": 5, "rows": 5, "obstacles": 0, "knight_jump": 1}), 42)
+	view.set_board(jumper_view_session.board_state())
+	var emitted_before: int = emitted.size()
+	key_event.keycode = KEY_RIGHT
+	view._input(key_event)
+	view_ok = view_ok and view._tiles.size() == 25 \
+		and view._legend.text.contains("salto em L") \
+		and emitted.size() == emitted_before
+	remove_child(view)
+	view.free()
+	check("caminho do cavaleiro: vista glifos/toque/arraste/desfazer/teclado/L",
+		view_ok)
+	# Lifecycle em rede: seed/solução fora do JSON público,
+	# concorrência serializada, replay, reset, prazo e recompensa única.
+	var run := PuzzleRun.new(definition, "knight-net", 42, true)
+	var knight_session: KnightPathSession = run.session
+	var public_state: Dictionary = run.public_state(Time.get_ticks_msec())
+	var public_json: String = JSON.stringify(public_state)
+	var board_keys: Array = public_state["board"].keys()
+	board_keys.sort()
+	check("caminho do cavaleiro: seed e solução ausentes do estado público",
+		not public_json.contains("\"seed\"")
+		and not public_json.contains("\"solution\"")
+		and board_keys == ["columns", "feedback", "finish", "knight_jump",
+			"next_cells", "obstacles", "path", "rows", "start", "total",
+			"visited_count"])
+	var actor_a: Dictionary = envelope(run, "step",
+		{"cell": knight_session._solution[1]})
+	var actor_b: Dictionary = envelope(run, "step",
+		{"cell": knight_session._solution[1]})
+	actor_b["revision"] = actor_a["revision"]
+	check("caminho do cavaleiro: concorrência serializada e replay recusado",
+		run.dispatch(actor_a, 1, Time.get_ticks_msec()).is_empty()
+		and run.dispatch(actor_b, 2, Time.get_ticks_msec()).is_empty()
+		and knight_session.path.size() == 2
+		and knight_session.feedback.contains("já está aqui")
+		and not run.dispatch(actor_a, 1, Time.get_ticks_msec()).is_empty()
+		and knight_session.path.size() == 2)
+	check("caminho do cavaleiro: reset volta ao início",
+		run.dispatch(envelope(run, "reset", {}), 1,
+			Time.get_ticks_msec()).is_empty()
+		and knight_session.path == [knight_session.start_cell])
+	var deadline_run := PuzzleRun.new(definition, "knight-deadline", 42, true)
+	deadline_run.expire(deadline_run.deadline_msec)
+	check("caminho do cavaleiro: prazo do servidor encerra sem prêmio",
+		deadline_run.status == "FAILED"
+		and not deadline_run.dispatch(envelope(deadline_run, "undo", {}), 1,
+			Time.get_ticks_msec()).is_empty()
+		and not deadline_run.take_reward())
+	var reward_run := PuzzleRun.new(definition, "knight-reward", 5, true)
+	for action: Dictionary in solution_actions(reward_run.session):
+		reward_run.dispatch(envelope(reward_run, action["action"],
+			action["payload"]), 1, Time.get_ticks_msec())
+	check("caminho do cavaleiro: recompensa uma única vez",
+		reward_run.status == "SOLVED" and reward_run.take_reward()
+		and not reward_run.take_reward())
+
+
 func _balance_solution(target: int) -> Array:
 	for a: int in 4:
 		for b: int in 3:
@@ -3365,6 +3718,12 @@ func solution_actions(session: PuzzleSession) -> Array[Dictionary]:
 				"cell": int(barrier[0]),
 				"orientation": int(barrier[1])}})
 		actions.append({"action": "confirm", "payload": {}})
+	elif session is KnightPathSession:
+		# Percurso gerado casa a casa (a chegada é a última).
+		var knight: KnightPathSession = session
+		for i: int in range(1, knight._solution.size()):
+			actions.append({"action": "step",
+				"payload": {"cell": knight._solution[i]}})
 	elif session is OddPieceSession:
 		# Sessão nova: acertar as primeiras rodadas em sequência.
 		var odd: OddPieceSession = session
