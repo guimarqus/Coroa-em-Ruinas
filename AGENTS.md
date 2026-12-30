@@ -36,10 +36,10 @@ está aposentado em `docs/historico/AGENTS-handoff-codex-2026-12-29.md` e
   abertos listados na auditoria). Relatórios: `docs/RELATORIO_FASE_3.md`,
   `docs/RELATORIO_REVISAO_VISUAL_FASE_1.md`; auditoria de código e achados
   abertos: `docs/AUDITORIA_CODIGO_2026-12-29.md`.
-- **Expansão de puzzles `0.6.4-puzzles-mp12-mp15`** (2026-12-30, pedido
+- **Expansão de puzzles `0.6.5-puzzles-mp16-mp19`** (2026-12-30, pedido
   explícito do proprietário; especificação mestre
   `COROA_EM_RUINAS_ESPECIFICACAO_PUZZLES.md`): base modular autoritativa
-  (`PuzzleRegistry`/`PuzzleRun`), seleção anti-repetição com **16 tipos**
+  (`PuzzleRegistry`/`PuzzleRun`), seleção anti-repetição com **20 tipos**
   (memória de runas + MP01 Circuito, MP02 Balança, MP03 Encaixe, MP04
   Alquimia, MP05 Fechadura — segredo só na simulação/servidor —, MP06
   Reflexo — julgamento temporal do servidor com tolerância limitada,
@@ -51,17 +51,27 @@ está aposentado em `docs/historico/AGENTS-handoff-codex-2026-12-29.md` e
   Intrusa — 5 famílias de regras, erro explica e avança a rodada —,
   MP12 Coroa Simétrica — espelho 4×4, escolha da próxima peça —,
   MP13 Portal das Sombras — pares sem cruzar —, MP14 Gravidade
-  Perdida — deslize até pedra/borda, saída é parada — e MP15
-  Grimório Rasgado — bandeja+grade+prévia, marcas de borda)
+  Perdida — deslize até pedra/borda, saída é parada —, MP15
+  Grimório Rasgado — bandeja+grade+prévia, marcas de borda —, MP16
+  Forja Ancestral — 3 indicadores na faixa; +300 no lugar de reforço
+  inexistente; estabilidade de 1 s do difícil pelo relógio do
+  servidor —, MP17 Proteja o Cogumelo — barreiras com rotação,
+  montar+confirmar simulação; +300 no lugar de escudo inexistente —,
+  MP18 Caminho do Cavaleiro — todas as casas uma vez, chegada por
+  último; escolha da próxima peça — e MP19 Ordenação Elemental —
+  topo sobre topo igual ou vazio, embaralhamento reversível)
   integrados ao marco de 40% (solo pausa; rede não modal com
   prazo do servidor; recompensa idempotente; +300/+500 intactos).
-  Matriz especificação × implementação e próximos pacotes (MP16–MP19
-  é a próxima entrega, depois dificuldade/catálogo elegível):
+  Fecha os 19 minipuzzles da especificação (MP01–MP19) mais a
+  memória de runas. Matriz especificação × implementação e próxima
+  entrega detalhada (dificuldade por fase/catálogo elegível: filtro
+  bioma/dificuldade/modo/jogadores e bolsa embaralhada):
   `docs/PLANO_EXPANSAO_PUZZLES.md` §0; evidência
   `docs/evidencias/40-puzzles-expansao-p1-p2.md`,
   `41-puzzle-mp05-fechadura.md`, `42-puzzle-mp06-reflexo.md`,
-  `43-puzzles-mp08-mp11.md` e `44-puzzles-mp12-mp15.md`
-  (fechamento do lote: puzzles 333/333, solo 95/95, draw calls
+  `43-puzzles-mp08-mp11.md`, `44-puzzles-mp12-mp15.md` e
+  `45-puzzles-mp16-mp19.md`
+  (fechamento do lote: puzzles 453/453, solo 95/95, draw calls
   79,0/110,0, export Web + HTTP local — headless/Xvfb, sem aparelho
   real). Isso **não** abre a
   Fase 4: puzzles físicos PF, bioma completo e Rei Cogumelo aguardam o

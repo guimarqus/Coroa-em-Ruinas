@@ -4,7 +4,7 @@ Data: 2026-12-30
 Base auditada: branch `main`, HEAD `2ba6461` (`Etapa E: validacao final, fechamento da auditoria e versao 0.5.2-pos-auditoria`)  
 Especificação: `COROA_EM_RUINAS_ESPECIFICACAO_PUZZLES.md`, versão 1.0, 2026-12-30
 
-## 0. Estado em 2026-12-30 — lote MP12–MP15 entregue (`0.6.4-puzzles-mp12-mp15`)
+## 0. Estado em 2026-12-30 — lote MP16–MP19 entregue (`0.6.5-puzzles-mp16-mp19`), fecha MP01–MP19
 
 Lote de variedade MP08–MP11 fechado em 2026-12-30 (commits `534df51`
 Jardim, `88ad2cc` Labirinto, `955c103` Runas Amaldiçoadas, `48c05a0`
@@ -116,6 +116,20 @@ selecionados em jogo. Seleção anti-repetição com **16 tipos**.
 integrados ao marco de 40% (solo pausa sem limite; rede não modal
 com prazo do servidor de 90 s, ações idempotentes, recompensa
 única; protocolo inalterado, só ações novas no mesmo envelope).
+**Fechamento do lote MP16–MP19** (2026-12-30, versão
+`0.6.5-puzzles-mp16-mp19`, evidência
+`docs/evidencias/45-puzzles-mp16-mp19.md`): os quatro tipos
+integrados ao marco de 40% nos mesmos termos (prazo de rede de
+90 s, ações idempotentes, recompensa única; protocolo inalterado,
+só ações novas no mesmo envelope — a única mudança de núcleo é a
+resolução por passagem de tempo do MP16 difícil: `PuzzleRun.expire`
+transiciona SOLVED pelo relógio da simulação/servidor e a recompensa
+idempotente é concedida no tick ou na ação seguinte). Seleção
+anti-repetição com **20 tipos**: os 19 minipuzzles da especificação
+(MP01–MP19) mais a memória de runas. Decisões do lote: +300 no
+lugar de reforço temporário (MP16) e escudo (MP17) inexistentes no
+jogo; escolha da próxima peça no MP18; estabilidade de 1 s do MP16
+julgada só pelo relógio do servidor (ADR-0009).
 **MP16 Forja Ancestral entregue** (2026-12-30, primeira etapa do
 lote MP16–MP19 aprovado; sem bump de versão nem fechamento do
 lote): três indicadores 0–100 (Calor ▲, Pressão ●, Fluxo mágico
@@ -216,22 +230,62 @@ em jogo. Seleção anti-repetição com **20 tipos** — fecha os 19
 minipuzzles da especificação (MP01–MP19) mais a memória de runas.
 
 Validação final no ambiente do agente (headless/Xvfb — não é
-aparelho real): import 2 passadas limpas, `--check-only` nos 76
-scripts sem erro de parse, suíte de puzzles **333/333**, harness
+aparelho real): import 2 passadas limpas, `--check-only` nos 84
+scripts sem erro de parse, suíte de puzzles **453/453**, harness
 solo **95/95**, draw calls 79,0/110,0 sem regressão vs. baseline
 79/110,6, export Web + HTTP local 200, screenshots desktop/rede
-dos quatro tipos conferidas. Próxima entrega: **MP16–MP19**,
-depois dificuldade por fase/catálogo elegível (bolsa embaralhada,
-filtro bioma/modo/jogadores). Gate da Fase 4 inalterado.
+dos quatro tipos geradas nas etapas do lote. Próxima entrega:
+**dificuldade por fase/catálogo elegível** (detalhe abaixo). Gate
+da Fase 4 inalterado.
 
-Sigilos fora do estado público testados nos tipos MP08–MP15
+Sigilos fora do estado público testados nos tipos MP08–MP19
 (seed, solução, regra/alvo da rodada atual, mapa fragmento→casa).
 Suíte de puzzles **227/227** e harness solo **95/95** no fechamento
-do lote MP08–MP11 (evidência 43) e **333/333** + **95/95** no
-fechamento do lote MP12–MP15 (evidência 44; limitações:
-headless/Xvfb, sem aparelho real nem playtest). Próxima entrega:
-**MP16–MP19**, depois dificuldade/catálogo elegível. Gate da
-Fase 4 inalterado.
+do lote MP08–MP11 (evidência 43), **333/333** + **95/95** no
+fechamento do lote MP12–MP15 (evidência 44) e **453/453** + **95/95**
+no fechamento do lote MP16–MP19 (evidência 45; limitações:
+headless/Xvfb, sem aparelho real nem playtest).
+
+### Próxima entrega detalhada — dificuldade por fase/catálogo elegível
+
+Conforme spec §3 ("selecionar desafio elegível para bioma,
+dificuldade, modo e quantidade de jogadores; bolsa embaralhada ou
+histórico recente, não sorteio independente puro") e o Pacote 6
+deste plano. Escopo da entrega, sem mudar o marco de 40%, +300/+500
+nem a fórmula de pontuação:
+
+1. **Metadados de elegibilidade na definição** de cada um dos 20
+   tipos: biomas elegíveis, modos (solo/rede), mínimo/máximo de
+   jogadores e dificuldades suportadas (fácil/média/difícil — os
+   parâmetros médio/difícil já testados por tipo passam a ser
+   selecionáveis). Registro explícito em tempo de edição, sem listar
+   pastas em runtime.
+2. **Filtro de seleção**: dado (bioma da fase, modo, nº de
+   jogadores, dificuldade-alvo), o catálogo elegível é o subconjunto
+   que satisfaz todos os filtros; tipo sem suporte a rede ou a uma
+   dificuldade nunca é sorteado fora do seu suporte. Fallback
+   declarado se o filtro esvaziar o catálogo (relaxar dificuldade
+   antes de bioma/modo; nunca sortear tipo incompatível com o modo).
+3. **Dificuldade por fase**: fase 1 → fácil; fases 2–3 sobem para
+   média (e difícil só onde os parâmetros já estão testados),
+   escalando também circuito/balança/encaixe; em rede, considerar o
+   nº de jogadores (mais jogadores não encurta prazo sem teste de
+   justiça). Duração esperada da spec §3 não vira deadline solo.
+4. **Bolsa embaralhada anti-repetição**: substituir o ciclo
+   determinístico por histórico por uma bolsa embaralhada dos tipos
+   elegíveis (semente da partida/servidor, reproduzível em teste):
+   cada tipo elegível aparece uma vez antes de repetir; ao
+   reembaralhar, o primeiro da bolsa nova não repete o último da
+   anterior. Histórico recente continua registrado para auditoria.
+5. **Testes**: elegibilidade por filtro (nenhum tipo fora do
+   suporte), bolsa sem repetição até esgotar e sem repetição na
+   virada, fallback de filtro vazio, dificuldade aplicada por fase
+   (parâmetros médios/difíceis gerando níveis solucionáveis nas
+   seeds), regressão solo/rede dos 20 tipos e recompensa idempotente
+   inalterada. Screenshot/evidência do fechamento como nos lotes.
+6. **Fora do escopo**: PF01–PF10, eventos, materiais, combos e
+   qualquer conteúdo de fase nova (gate da Fase 4); recompensas
+   novas (escudo/reforço/bênção) só com aprovação/balanceamento.
 
 ### Histórico do §0 — auditoria do commit 7db20ba e entrega MP04/MP07
 
@@ -267,7 +321,7 @@ roteiro party-3 (7/8 na suíte fase3, sessão isolada verde).
 | Requisito (spec) | Estado | Observação |
 |---|---|---|
 | Base modular, lifecycle, recompensa idempotente (§8–§9) | Feito | Sem LOCKED/AVAILABLE formais; estados ACTIVE→SOLVED→REWARDED/FAILED/SKIPPED/CANCELLED |
-| Seleção anti-repetição (§3) | Parcial | Ciclo determinístico por histórico (não bolsa embaralhada); sem filtro por bioma/dificuldade/modo |
+| Seleção anti-repetição (§3) | Parcial | 20 tipos (MP01–MP19 + memória); ciclo determinístico por histórico (não bolsa embaralhada); sem filtro por bioma/dificuldade/modo — próxima entrega |
 | MP01 Circuito P1 | Feito (fácil) | Gerador validado 3×3/4×4/5×5 em teste; em jogo só 3×3, sem obstáculos |
 | MP02 Balança P1 | Feito (fácil) | Estoque/pesos fixos, alvo solucionável por construção; sem balança dupla/braços, sem gráfico de inclinação |
 | MP03 Encaixe P1 | Feito (fácil) | Nível fixo 3 fragmentos; sem variantes 4–6 peças/espelho |
@@ -285,8 +339,9 @@ roteiro party-3 (7/8 na suíte fase3, sessão isolada verde).
 | MP15 Grimório Rasgado | Feito (fácil) | 3×2 bandeja+grade+prévia, marcas de borda, equivalentes intercambiáveis, +300; 3×3 e 4×4 com rotação por parâmetros |
 | MP16 Forja Ancestral | Feito (fácil) | 3 indicadores independentes, passo 10, faixa 20, +300; acoplamento/limite/estabilidade 1 s (relógio do servidor) por parâmetros |
 | MP17 Proteja o Cogumelo | Feito (fácil) | Arena lógica 7×5, 1 trajetória ortogonal, estoque de 2 barreiras com rotação, montar+confirmar simulação, repetir sem custo, +300; 2 trajetórias e ricochetes diagonais por parâmetros |
-| MP18–MP19 variedade | Falta | Restante do lote MP16–MP19, um lote por entrega |
-| Dificuldade por fase/jogadores (§3) | Parcial | Definição tem difficulty/expected/network_seconds; seleção ainda não escala |
+| MP18 Caminho do Cavaleiro | Feito (fácil) | 3×3 todas as casas uma vez, chegada por último, desfazer livre, escolha da próxima peça; 4×4, 5×4 com pedras e salto em L 5×5 por parâmetros |
+| MP19 Ordenação Elemental | Feito (fácil) | 3 elementos, capacidade 4, 2 auxiliares, topo sobre topo igual ou vazio, embaralhamento reversível, +300; 4/5 elementos e capacidade 3 por parâmetros |
+| Dificuldade por fase/jogadores (§3) | Parcial | Definição tem difficulty/expected/network_seconds e parâmetros médio/difícil testados por tipo; seleção ainda não escala — próxima entrega |
 | Recompensas novas (§10) | Parcial | Recarga/reserva/escolha da próxima/+300/Tempo Arcano (MP06)/Visão do futuro (MP09); sem escudo, bênção de equilíbrio etc. |
 | Multiplayer autoritativo 1–4 (§9) | Feito p/ tipos atuais | 4 peers testados por tipo; reconexão no meio do puzzle testada; latência artificial de puzzle não medida isolada |
 | PF01–PF10 físicos, eventos, materiais, combos, coop exclusivo, chefes (§5–§7) | Falta | Conteúdo de fase nova: aguarda gate da Fase 4 / aprovação de escopo |
@@ -310,13 +365,17 @@ roteiro party-3 (7/8 na suíte fase3, sessão isolada verde).
    ~~**Variedade MP12–MP15**~~ — feito em 2026-12-30
    (`0.6.4-puzzles-mp12-mp15`, evidência 44): Coroa Simétrica,
    Portal das Sombras, Gravidade Perdida e Grimório Rasgado;
-   seleção anti-repetição com 16 tipos. **Próxima entrega:
-   MP16–MP19** em lote: sessão pura + vista + definição + testes
-   de gerador/níveis + screenshot + evidência, um lote por
-   entrega.
-4. **Dificuldade e catálogo**: escalar circuito/balança/encaixe por
-   fase, filtro de elegibilidade (bioma/modo/jogadores) e bolsa
-   embaralhada com histórico, sem mudar o marco de 40% nem +300/+500.
+   seleção anti-repetição com 16 tipos.
+   ~~**Variedade MP16–MP19**~~ — feito em 2026-12-30
+   (`0.6.5-puzzles-mp16-mp19`, evidência 45): Forja Ancestral,
+   Proteja o Cogumelo, Caminho do Cavaleiro e Ordenação Elemental;
+   seleção anti-repetição com 20 tipos (fecha MP01–MP19).
+4. **Dificuldade e catálogo** (próxima entrega, detalhe no §0):
+   metadados de elegibilidade por tipo, filtro bioma/dificuldade/
+   modo/jogadores com fallback declarado, dificuldade por fase
+   escalando os parâmetros já testados e bolsa embaralhada
+   anti-repetição com histórico, sem mudar o marco de 40% nem
+   +300/+500.
 5. **Validação real** (gate): iPhone XR (FPS/toque/legibilidade dos
    painéis), LAN com pessoas resolvendo puzzle cooperativo, playtest
    de compreensão/diversão; ajustar recompensas/durações com dados.
