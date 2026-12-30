@@ -23,8 +23,10 @@ const INTENT_MENU: int = 6
 const INTENT_ABILITY: int = 7
 const INTENT_PUZZLE: int = 8
 
+var _left_panel: PanelContainer
 var _next_label: Label
 var _following_label: Label
+var _reveal_label: Label
 var _objective_label: Label
 var _stability_label: Label
 var _stability_bar: ProgressBar
@@ -51,14 +53,20 @@ var _net_puzzle_state: Dictionary = {}
 
 func _ready() -> void:
 	# Painel esquerdo: próxima peça + contagem.
-	var left_panel := _make_panel(Vector2(14, 12), Vector2(326, 100))
+	_left_panel = _make_panel(Vector2(14, 12), Vector2(326, 100))
 	var left_box := VBoxContainer.new()
 	left_box.add_theme_constant_override("separation", 2)
-	left_panel.add_child(left_box)
+	_left_panel.add_child(left_box)
 	_next_label = _make_label(20, MedievalUI.PARCHMENT)
 	left_box.add_child(_next_label)
 	_following_label = _make_label(18, MedievalUI.PARCHMENT_DARK)
 	left_box.add_child(_following_label)
+	# Visão do futuro (MP09): linha extra só com a recompensa ativa;
+	# o painel cresce para cabê-la e volta ao tamanho normal depois.
+	_reveal_label = _make_label(16, MedievalUI.GOLD)
+	_reveal_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_reveal_label.visible = false
+	left_box.add_child(_reveal_label)
 	_pieces_label = _make_label(17, MedievalUI.PARCHMENT_DARK)
 	left_box.add_child(_pieces_label)
 
@@ -344,6 +352,12 @@ func update_state(state: Dictionary) -> void:
 		state.get("next_piece", "—"), "—"))
 	_set_label(_following_label, "following", "A seguir: %s" % SafeConvert.as_string(
 		state.get("following_piece", "—"), "—"))
+	var reveal_text: String = SafeConvert.as_string(state.get("reveal_text", ""), "")
+	if _cache.get("reveal", null) != reveal_text:
+		_cache["reveal"] = reveal_text
+		_reveal_label.text = reveal_text
+		_reveal_label.visible = not reveal_text.is_empty()
+		_left_panel.size = Vector2(326, 148 if _reveal_label.visible else 100)
 	_set_label(_pieces_label, "pieces", "%d restantes  ·  %d/%d perdidas" % [
 		SafeConvert.as_int(state.get("pieces_left", 0), 0),
 		SafeConvert.as_int(state.get("lost", 0), 0),

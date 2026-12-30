@@ -90,6 +90,13 @@ var puzzle_notified: bool = false
 var slow_fall_timer: float = 0.0
 const SLOW_FALL_SECONDS: float = 20.0
 const SLOW_FALL_GRAVITY_SCALE: float = 0.45
+## Visão do futuro (recompensa do MP09): índice exclusivo na fila
+## até onde as próximas peças ficam reveladas no HUD. A janela é
+## absoluta: conforme as peças nascem (queue_index avança), ela
+## encolhe até ser consumida; a fila em si nunca muda. Limpa no
+## reinício e no fim da partida.
+var reveal_end_index: int = 0
+const REVEAL_COUNT: int = 3
 var pending_bonus_snapshot: int = 0
 var score: Dictionary = {}
 var center_x: float = 640.0
@@ -143,6 +150,7 @@ func restart(pending_bonus: int) -> void:
 	puzzle_bonus = 0
 	puzzle_notified = false
 	slow_fall_timer = 0.0
+	reveal_end_index = 0
 	score = {}
 	pending_bonus_snapshot = pending_bonus
 	_spawn_ghost()
@@ -682,6 +690,7 @@ func finish(won: bool, reason: String = "") -> void:
 		return
 	if puzzle_run != null:
 		puzzle_run.cancel()
+	reveal_end_index = 0
 	phase = Phase.WON if won else Phase.LOST
 	var pieces_left: int = stage.piece_queue.size() - queue_index \
 		+ (1 if has_ghost else 0)
@@ -790,6 +799,11 @@ func _grant_puzzle_reward() -> void:
 					if is_instance_valid(piece) and not piece.is_lost:
 						piece.gravity_scale = SLOW_FALL_GRAVITY_SCALE
 			"reserve": stage.piece_queue.append("bloco:madeira")
+			"reveal_next":
+				# Revela as próximas peças sem mudar a fila; o HUD
+				# (solo e snapshot) lê a janela da simulação.
+				reveal_end_index = mini(queue_index + REVEAL_COUNT,
+					stage.piece_queue.size())
 			"choose_next":
 				for i: int in range(queue_index, mini(queue_index + 3, stage.piece_queue.size())):
 					puzzle_run.choice_options.append(stage.piece_queue[i])
@@ -813,6 +827,18 @@ func press_net_puzzle_rune(rune_id: String, _slot: int) -> String:
 	var wrong: bool = puzzle_run.session.attempts > attempts_before
 	_record_event("puzzle_wrong" if wrong else "puzzle_ok", _slot, "", Vector2(center_x, 200))
 	return "wrong" if wrong else "correct"
+
+
+## Peças reveladas pela Visão do futuro além da "A seguir" (que o
+## HUD já mostra sempre): entradas da fila entre queue_index + 1 e
+## reveal_end_index, sem alterar a fila. Vazio sem recompensa ativa
+## ou depois que a janela foi consumida pelos nascimentos.
+func revealed_queue_entries() -> Array[String]:
+	var entries: Array[String] = []
+	for i: int in range(queue_index + 1,
+			mini(reveal_end_index, stage.piece_queue.size())):
+		entries.append(stage.piece_queue[i])
+	return entries
 
 
 func net_puzzle_state() -> Dictionary:
@@ -878,6 +904,7 @@ func snapshot_state(hud_min: Dictionary, message: String,
 		"events": cast_events.duplicate(),
 		"roots": roots, "puzzle": net_puzzle_state(),
 		"slow_fall": snappedf(slow_fall_timer, 0.1),
+		"reveal_end_index": reveal_end_index,
 		"result": result, "score_total": int(score.get("total", 0)),
 		"puzzle_bonus": puzzle_bonus,
 		"pending_bonus": room_pending_bonus,

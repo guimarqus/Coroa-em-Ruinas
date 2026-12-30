@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://puzzles/puzzle_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"arcane_maze"
+kind = "arcane_maze"
+title = "Labirinto Arcano"
+instruction = "Conduza a esfera (●) à saída (★): botões de direção, setas ou deslize na grade. Parede não gasta movimento."
+reward_points = 0
+reward_kind = "reveal_next"
+reward_label = "Visão do futuro: revela as 3 próximas peças da fila no HUD até serem usadas"
+expected_seconds = 30
+network_seconds = 90
+parameters = {
+"columns": 7,
+"rows": 5,
+"keys": 0,
+"braid_percent": 20,
+"move_limit_percent": 0,
+"move_limit_bonus": 4
+}

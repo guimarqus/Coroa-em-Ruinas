@@ -72,10 +72,21 @@ func hud_state(message: String, result: Dictionary) -> Dictionary:
 		following_text = "%s de %s" % [
 			(_sim.definitions[parts[0]] as PieceDefinition).display_name,
 			(_sim.materials[parts[1]] as MaterialDefinition).display_name.to_lower()]
+	# Visão do futuro (MP09): peças reveladas além da "A seguir",
+	# lidas da janela da simulação; vazio sem recompensa ativa.
+	var reveal_names: Array[String] = []
+	for entry: String in _sim.revealed_queue_entries():
+		var parts: PackedStringArray = entry.split(":")
+		reveal_names.append("%s de %s" % [
+			(_sim.definitions[parts[0]] as PieceDefinition).display_name,
+			(_sim.materials[parts[1]] as MaterialDefinition).display_name.to_lower()])
+	var reveal_text: String = "✦ Depois: " + " · ".join(reveal_names) \
+		if not reveal_names.is_empty() else ""
 	var ratio: float = _sim.height_ratio()
 	return {
 		"next_piece": next_text,
 		"following_piece": following_text,
+		"reveal_text": reveal_text,
 		"pieces_left": _sim.stage.piece_queue.size() - _sim.queue_index + (1 if _sim.has_ghost else 0),
 		"lost": _sim.lost_count,
 		"lost_limit": _sim.stage.lost_piece_limit,

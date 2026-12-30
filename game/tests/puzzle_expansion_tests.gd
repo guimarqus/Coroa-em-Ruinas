@@ -97,6 +97,7 @@ func _test_generators() -> void:
 	_test_reflex()
 	_test_mirrors()
 	_test_garden()
+	_test_maze()
 
 
 func _test_alchemy() -> void:
@@ -614,6 +615,229 @@ func _test_garden() -> void:
 		reward_run.status == "SOLVED" and reward_run.take_reward()
 		and not reward_run.take_reward())
 
+func _maze_definition(parameters: Dictionary) -> PuzzleDefinition:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["arcane_maze"].duplicate(true)
+	if not parameters.is_empty():
+		definition.parameters = parameters
+	return definition
+
+
+func _test_maze() -> void:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["arcane_maze"]
+	check("labirinto: recompensa é a Visão do futuro (revelar próximas peças)",
+		definition.reward_kind == "reveal_next" and definition.reward_points == 0
+		and definition.reward_label.contains("3 próximas peças"))
+	check("labirinto: seleção anti-repetição tem 10 tipos",
+		PuzzleRegistry.ORDER.size() == 10 and "arcane_maze" in PuzzleRegistry.ORDER)
+	# Fácil/médio/difícil por parâmetros: seeds 0–99 reproduzíveis,
+	# diversas, conectadas, solucionáveis por BFS (posição+inventário
+	# no difícil), iniciais não resolvidas e limite compatível.
+	var difficulties: Array[Dictionary] = [
+		{"name": "fácil", "parameters": {}, "keys": 0, "limit_percent": 0},
+		{"name": "médio", "parameters": {"columns": 7, "rows": 5, "keys": 0,
+			"braid_percent": 15, "move_limit_percent": 160,
+			"move_limit_bonus": 4}, "keys": 0, "limit_percent": 160},
+		{"name": "difícil", "parameters": {"columns": 8, "rows": 6, "keys": 1,
+			"braid_percent": 35, "move_limit_percent": 200,
+			"move_limit_bonus": 6}, "keys": 1, "limit_percent": 200},
+	]
+	for difficulty: Dictionary in difficulties:
+		var tuned: PuzzleDefinition = _maze_definition(difficulty["parameters"])
+		var ok: bool = true
+		var layouts: Dictionary = {}
+		for seed_value: int in 100:
+			var session := MazeSession.new(tuned, seed_value)
+			var repeated := MazeSession.new(tuned, seed_value)
+			layouts[str([session.walls, session.key_cell, session.door_cell])] = true
+			ok = ok and session.walls == repeated.walls \
+				and session.key_cell == repeated.key_cell \
+				and session.door_cell == repeated.door_cell \
+				and session.move_limit == repeated.move_limit
+			ok = ok and not session.solved and not session.failed \
+				and session.player_cell == session.start_cell \
+				and session.moves_used == 0 and not session.has_key
+			ok = ok and MazeSession.flood_cells(session.columns, session.rows,
+				session.walls, session.start_cell).size() \
+				== session.columns * session.rows
+			var bfs: Array[int] = MazeSession.solve_path(session.columns,
+				session.rows, session.walls, session.start_cell,
+				session.exit_cell, session.key_cell, session.door_cell)
+			ok = ok and bfs.size() == session._solution.size() \
+				and bfs.size() >= session.columns + session.rows
+			if int(difficulty["keys"]) > 0:
+				ok = ok and session.key_cell >= 0 and session.door_cell >= 0 \
+					and session.key_cell != session.door_cell \
+					and session.key_cell != session.start_cell \
+					and session.door_cell != session.exit_cell
+				# Sem a chave a porta fecha de verdade a saída.
+				ok = ok and MazeSession.solve_path(session.columns,
+					session.rows, session.walls, session.start_cell,
+					session.exit_cell, -1, session.door_cell).is_empty()
+			else:
+				ok = ok and session.key_cell == -1 and session.door_cell == -1
+			if int(difficulty["limit_percent"]) > 0:
+				ok = ok and session.move_limit >= bfs.size() + 4 \
+					and session.move_limit == maxi(
+						ceili(bfs.size() * int(difficulty["limit_percent"]) / 100.0)
+						+ int(tuned.parameters.get("move_limit_bonus", 4)),
+						bfs.size() + 4)
+			else:
+				ok = ok and session.move_limit == 0
+			for direction: int in session._solution:
+				session.apply_action("move", {"direction": direction})
+			ok = ok and session.solved and session.player_cell == session.exit_cell \
+				and session.moves_used == bfs.size()
+			session.reset()
+			ok = ok and not session.solved and session.moves_used == 0 \
+				and session.player_cell == session.start_cell \
+				and not session.has_key and session.visited == [session.start_cell]
+		check("labirinto %s: seeds 0–99 reproduzíveis, diversas, conectadas, solucionáveis por BFS e reset" % difficulty["name"],
+			ok and layouts.size() > 90)
+	# Colisão: parede/borda não avança nem consome movimento.
+	var session := MazeSession.new(definition, 3)
+	var wall_ok: bool = session.apply_action("move", {"direction": 3}) \
+		and session.player_cell == session.start_cell \
+		and session.moves_used == 0 and session.feedback.contains("Parede")
+	wall_ok = wall_ok and session.apply_action("move", {"direction": 2}) \
+		and session.moves_used == 0
+	# Parede interna: teleporta (white-box) para uma célula com parede.
+	for cell: int in session.columns * session.rows:
+		for direction: int in 4:
+			if session.walls[cell] & (1 << direction) \
+					and MazeSession.neighbor_of(cell, direction,
+						session.columns, session.rows) >= 0:
+				session.player_cell = cell
+				wall_ok = wall_ok and session.apply_action("move",
+					{"direction": direction}) \
+					and session.player_cell == cell and session.moves_used == 0
+				break
+		if session.player_cell != session.start_cell:
+			break
+	check("labirinto: parede e borda impedem sem consumir movimento", wall_ok)
+	# Entrada inválida por tipo/faixa/ação.
+	session.reset()
+	check("labirinto: direção inválida recusada sem mover",
+		not session.apply_action("move", {"direction": -1})
+		and not session.apply_action("move", {"direction": 4})
+		and not session.apply_action("move", {"direction": []})
+		and not session.apply_action("move", {"direction": "1"})
+		and not session.apply_action("move", {"direction": 1.5})
+		and not session.apply_action("teleportar", {"direction": 0})
+		and session.player_cell == session.start_cell
+		and session.moves_used == 0)
+	# Limite esgotado falha sem bloquear; vencer no limite exato vale.
+	var medium := MazeSession.new(_maze_definition(difficulties[1]["parameters"]), 11)
+	var first_step: int = medium._solution[0]
+	var back_step: int = (first_step + 2) % 4
+	var toggle: bool = false
+	while not medium.failed and not medium.solved:
+		medium.apply_action("move",
+			{"direction": back_step if toggle else first_step})
+		toggle = not toggle
+	check("labirinto médio: esgotar o limite falha e não aceita mais movimentos",
+		medium.failed and not medium.solved
+		and medium.moves_used == medium.move_limit
+		and not medium.apply_action("move", {"direction": first_step}))
+	medium.reset()
+	medium.move_limit = medium._solution.size()
+	for direction: int in medium._solution:
+		medium.apply_action("move", {"direction": direction})
+	check("labirinto médio: alcançar a saída no último movimento vence",
+		medium.solved and not medium.failed)
+	# Chave/porta: sem chave não passa (sem consumir), com chave passa;
+	# coletar a chave andando sobre ela.
+	var hard := MazeSession.new(_maze_definition(difficulties[2]["parameters"]), 7)
+	var door_entry: Array[int] = _maze_entry(hard, hard.door_cell)
+	hard.player_cell = door_entry[0]
+	var blocked: bool = hard.apply_action("move", {"direction": door_entry[1]}) \
+		and hard.player_cell == door_entry[0] and hard.moves_used == 0 \
+		and hard.feedback.contains("Porta trancada")
+	hard.has_key = true
+	var entered: bool = hard.apply_action("move", {"direction": door_entry[1]}) \
+		and hard.player_cell == hard.door_cell and hard.moves_used == 1
+	hard.reset()
+	var key_entry: Array[int] = _maze_entry(hard, hard.key_cell)
+	hard.player_cell = key_entry[0]
+	var collected: bool = hard.apply_action("move", {"direction": key_entry[1]}) \
+		and hard.has_key and hard.player_cell == hard.key_cell
+	hard.reset()
+	check("labirinto difícil: porta sem chave bloqueia sem consumir, com chave passa e chave é coletada",
+		blocked and entered and collected and not hard.has_key
+		and hard.player_cell == hard.start_cell and hard.moves_used == 0)
+	# Fallback determinístico válido nos três parâmetros.
+	var fallback_ok: bool = true
+	for difficulty: Dictionary in difficulties:
+		var rescued := MazeSession.new(_maze_definition(difficulty["parameters"]), 0)
+		fallback_ok = fallback_ok and rescued._adopt(rescued._fallback())
+		if int(difficulty["keys"]) > 0:
+			fallback_ok = fallback_ok and rescued.key_cell >= 0 \
+				and rescued.door_cell >= 0 \
+				and MazeSession.solve_path(rescued.columns, rescued.rows,
+					rescued.walls, rescued.start_cell, rescued.exit_cell,
+					-1, rescued.door_cell).is_empty()
+		for direction: int in rescued._solution:
+			rescued.apply_action("move", {"direction": direction})
+		fallback_ok = fallback_ok and rescued.solved
+	check("labirinto: fallback fixo é solucionável (com chave/porta no difícil)",
+		fallback_ok)
+	# Controles da vista: teclado e deslize viram a mesma direção.
+	check("labirinto: setas/WASD e deslize mapeiam direções, toque curto não move",
+		MazeView.direction_for_key(KEY_UP) == 0
+		and MazeView.direction_for_key(KEY_D) == 1
+		and MazeView.direction_for_key(KEY_S) == 2
+		and MazeView.direction_for_key(KEY_LEFT) == 3
+		and MazeView.direction_for_key(KEY_SPACE) == -1
+		and MazeView.direction_for_swipe(Vector2(40, 5)) == 1
+		and MazeView.direction_for_swipe(Vector2(-5, -40)) == 0
+		and MazeView.direction_for_swipe(Vector2(3, 3)) == -1)
+	# Lifecycle em rede: seed/solução fora do JSON público,
+	# concorrência serializada, prazo e recompensa única.
+	var run := PuzzleRun.new(definition, "maze-net", 42, true)
+	var maze: MazeSession = run.session
+	var public_state: Dictionary = run.public_state(Time.get_ticks_msec())
+	var public_json: String = JSON.stringify(public_state)
+	check("labirinto: seed, solução e caminho ausentes do estado público",
+		not public_json.contains("\"seed\":")
+		and not public_json.contains("\"solution\"")
+		and not public_state["board"].has("solution")
+		and not public_state["board"].has("path")
+		and public_state["board"].has("walls"))
+	var actor_a: Dictionary = envelope(run, "move",
+		{"direction": maze._solution[0]})
+	var actor_b: Dictionary = envelope(run, "move",
+		{"direction": maze._solution[1]})
+	actor_b["revision"] = actor_a["revision"]
+	check("labirinto: movimentos concorrentes de dois jogadores são serializados",
+		run.dispatch(actor_a, 1, Time.get_ticks_msec()).is_empty()
+		and run.dispatch(actor_b, 2, Time.get_ticks_msec()).is_empty()
+		and maze.moves_used == 2)
+	var deadline_run := PuzzleRun.new(definition, "maze-deadline", 42, true)
+	deadline_run.expire(deadline_run.deadline_msec)
+	check("labirinto: prazo do servidor encerra sem prêmio",
+		deadline_run.status == "FAILED"
+		and not deadline_run.dispatch(envelope(deadline_run, "move",
+			{"direction": (deadline_run.session as MazeSession)._solution[0]}),
+			1, Time.get_ticks_msec()).is_empty()
+		and not deadline_run.take_reward())
+	var reward_run := PuzzleRun.new(definition, "maze-reward", 5, true)
+	for action: Dictionary in solution_actions(reward_run.session):
+		reward_run.dispatch(envelope(reward_run, action["action"], action["payload"]),
+			1, Time.get_ticks_msec())
+	check("labirinto: recompensa uma única vez",
+		reward_run.status == "SOLVED" and reward_run.take_reward()
+		and not reward_run.take_reward())
+
+
+## Célula vizinha alcançável de `target` e direção para entrar nela.
+func _maze_entry(session: MazeSession, target: int) -> Array[int]:
+	for direction: int in 4:
+		var from_cell: int = MazeSession.neighbor_of(target,
+			(direction + 2) % 4, session.columns, session.rows)
+		if from_cell >= 0 and not session.walls[from_cell] & (1 << direction):
+			return [from_cell, direction]
+	return [-1, -1]
+
+
 func _balance_solution(target: int) -> Array:
 	for a: int in 4:
 		for b: int in 3:
@@ -696,6 +920,9 @@ func solution_actions(session: PuzzleSession) -> Array[Dictionary]:
 	elif session is MirrorsSession:
 		for cell: int in (session as MirrorsSession).mirrors.keys():
 			actions.append({"action": "toggle", "payload": {"cell": cell}})
+	elif session is MazeSession:
+		for direction: int in (session as MazeSession)._solution:
+			actions.append({"action": "move", "payload": {"direction": direction}})
 	elif session is GardenSession:
 		var garden: GardenSession = session
 		var remaining: Array[int] = garden._solution.duplicate()
@@ -774,10 +1001,27 @@ func _test_solo() -> void:
 			var expected: String = run.choice_options[-1]
 			arena._construction_panel.action_requested.emit("choose_next", {"option": run.choice_options.size() - 1})
 			check("solo: escolha conserva fila", arena.stage.piece_queue.size() == count and arena.stage.piece_queue[arena._queue_index] == expected)
+		if kind == "arcane_maze":
+			# Visão do futuro: janela de 3 próximas peças a partir da
+			# "A seguir", fila intacta, HUD mostra as extras e a
+			# janela encolhe conforme as peças nascem.
+			var sim: ArenaSimulation = arena._sim
+			var revealed_before: int = sim.revealed_queue_entries().size()
+			var queue_before: Array[String] = arena.stage.piece_queue.duplicate()
+			check("solo arcane_maze: Visão do futuro revela próximas peças sem mudar a fila",
+				sim.reveal_end_index == mini(sim.queue_index + 3,
+					arena.stage.piece_queue.size())
+				and revealed_before == sim.reveal_end_index - sim.queue_index - 1
+				and arena.stage.piece_queue == queue_before
+				and arena._hud_state()["reveal_text"].begins_with("✦ Depois:"))
+			arena.drop_ghost()
+			arena.force_spawn_next()
+			check("solo arcane_maze: janela revelada encolhe ao nascer peça",
+				sim.revealed_queue_entries().size() == revealed_before - 1)
 		arena._construction_panel.close_panel()
 		check("solo %s: fechar retoma construção" % kind, not get_tree().paused)
 		arena.restart_match()
-		check("solo %s: reinício limpa efeito e sessão" % kind, arena._sim.puzzle_run == null and arena.stage.piece_queue == arena._sim.original_queue)
+		check("solo %s: reinício limpa efeito e sessão" % kind, arena._sim.puzzle_run == null and arena.stage.piece_queue == arena._sim.original_queue and arena._sim.reveal_end_index == 0)
 		arena.queue_free()
 		await get_tree().process_frame
 
@@ -877,6 +1121,14 @@ func _test_network() -> void:
 			index += 1
 			await _poll(peers, 0.15)
 		check("rede %s: quatro jogadores contribuem fora da vez" % kind, run.status == "REWARDED")
+		if kind == "arcane_maze":
+			# Visão do futuro no servidor: janela ativa e texto no
+			# snapshot do HUD, sem mudar a fila da sala.
+			var snapshot: Dictionary = arena.snapshot_state()
+			check("rede arcane_maze: Visão do futuro vai no snapshot do HUD",
+				arena._sim.reveal_end_index > arena._sim.queue_index
+				and int(snapshot["reveal_end_index"]) == arena._sim.reveal_end_index
+				and str(snapshot["hud"]["reveal_text"]).begins_with("✦ Depois:"))
 		var revision: int = run.revision
 		_send(peers[(index - 1) % 4], replay)
 		await _poll(peers)

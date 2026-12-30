@@ -6,6 +6,9 @@ var mask: int = -1
 var powered: bool = false
 ## MP08: máscara desenhada como água (azul) em vez de luz (dourado).
 var water: bool = false
+## MP09: bitmask de paredes da célula (bit d = traço grosso na
+## borda da direção d, mesma ordem de MazeSession.STEPS).
+var walls: int = 0
 var source: bool = false
 var target: bool = false
 var shape: Array[Vector2i] = []
@@ -49,6 +52,18 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([center + Vector2(0, -14), center + Vector2(12, 0), center + Vector2(0, 14), center + Vector2(-12, 0)]), color)
 		else:
 			draw_circle(center, 5, color)
+	if walls != 0:
+		var inset: float = 2.0
+		var corners: Array[Vector2] = [Vector2(inset, inset),
+			Vector2(size.x - inset, inset),
+			Vector2(size.x - inset, size.y - inset),
+			Vector2(inset, size.y - inset)]
+		for direction: int in 4:
+			if walls & (1 << direction):
+				draw_line(corners[direction], corners[(direction + 1) % 4],
+					MedievalUI.OUTLINE, 7.0)
+				draw_line(corners[direction], corners[(direction + 1) % 4],
+					MedievalUI.PARCHMENT_DARK, 3.0)
 	if not shape.is_empty():
 		var bounds := Vector2i(1, 1)
 		for point: Vector2i in shape:

@@ -910,6 +910,7 @@ func snapshot_state() -> Dictionary:
 	var hud_min: Dictionary = {
 		"next_piece": hud["next_piece"],
 		"following_piece": hud["following_piece"],
+		"reveal_text": hud["reveal_text"],
 		"stability_text": hud["stability_text"],
 		"pieces_left": hud["pieces_left"],
 		"lost": hud["lost"], "lost_limit": hud["lost_limit"],
