@@ -573,6 +573,9 @@ func update_timers(delta: float) -> void:
 			hud_changed.emit()
 	if puzzle_run != null:
 		puzzle_run.expire(Time.get_ticks_msec())
+		# Resolução por passagem de tempo (estabilidade do MP16):
+		# concede aqui, uma única vez (take_reward é idempotente).
+		_grant_puzzle_reward()
 		if puzzle_run.choice_pending and puzzle_run.choice_deadline_msec > 0 and Time.get_ticks_msec() >= puzzle_run.choice_deadline_msec:
 			local_puzzle_action("choose_next", {"option": 0})
 	if pending_spawn_timer > 0.0:
@@ -775,7 +778,11 @@ func apply_puzzle_action(message: Dictionary, actor: int) -> String:
 	var result: String = puzzle_run.dispatch(message, actor, Time.get_ticks_msec())
 	if result.is_empty():
 		_record_event("puzzle_wrong" if puzzle_run.session.attempts > previous_attempts else "puzzle_ok", -1, "", Vector2(center_x, 200))
-		_grant_puzzle_reward()
+	# Mesmo se a ação chegou depois da resolução temporal (MP16
+	# estável) e foi recusada, a recompensa devida é concedida uma
+	# única vez; take_reward protege contra duplicação.
+	_grant_puzzle_reward()
+	if result.is_empty():
 		hud_changed.emit()
 	return result
 

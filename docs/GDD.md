@@ -262,8 +262,14 @@ aprovação do proprietário) e MP15 Grimório Rasgado (reconstruir
 ilustração original 3×2 de fragmentos da bandeja na grade, com
 prévia reduzida sempre visível e marcas ▲◆■ nas bordas que
 combinam entre vizinhos; fragmentos de conteúdo idêntico são
-intercambiáveis; +300 — sem baú/cosmético no jogo). São 16 tipos
-na seleção anti-repetição.
+intercambiáveis; +300 — sem baú/cosmético no jogo) e MP16 Forja
+Ancestral (regular Calor ▲, Pressão ● e Fluxo mágico ✦, escala
+0–100, com botões −/+ até os três ficarem na faixa dourada ao mesmo
+tempo; fácil independente com passo 10 e faixa de largura 20;
+acoplamento conhecido, limite de ajustes e estabilidade de 1 s
+julgada pelo relógio do servidor são parâmetros médio/difícil ainda
+não selecionados; +300 — sem sistema de reforço temporário no
+jogo). São 17 tipos na seleção anti-repetição.
 Solo pausa a
 construção com o painel aberto e sem limite de tempo; em rede o painel
 é não modal, a construção continua, o prazo é do servidor (60–120 s

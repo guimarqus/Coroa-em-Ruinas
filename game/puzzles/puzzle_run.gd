@@ -42,9 +42,14 @@ static func valid_integer(value: Variant, minimum: int, maximum: int) -> bool:
 func expire(now: int) -> void:
 	# Relógio da simulação/servidor injetado na sessão (MP06 julga por
 	# ele; rodada expirada muda o estado público e sobe a revisão).
+	# MP16 difícil resolve por estabilidade temporal: a transição
+	# para SOLVED também acontece aqui, e quem concede a recompensa
+	# (uma única vez) é a simulação, no tick ou na próxima ação.
 	if status == "ACTIVE" and session.advance_time(now):
 		revision += 1
-		if session.failed:
+		if session.solved:
+			status = "SOLVED"
+		elif session.failed:
 			status = "FAILED"
 	if status == "ACTIVE" and deadline_msec >= 0 and now >= deadline_msec:
 		status = "FAILED"

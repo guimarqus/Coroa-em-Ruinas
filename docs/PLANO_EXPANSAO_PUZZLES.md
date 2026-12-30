@@ -116,6 +116,33 @@ selecionados em jogo. Seleção anti-repetição com **16 tipos**.
 integrados ao marco de 40% (solo pausa sem limite; rede não modal
 com prazo do servidor de 90 s, ações idempotentes, recompensa
 única; protocolo inalterado, só ações novas no mesmo envelope).
+**MP16 Forja Ancestral entregue** (2026-12-30, primeira etapa do
+lote MP16–MP19 aprovado; sem bump de versão nem fechamento do
+lote): três indicadores 0–100 (Calor ▲, Pressão ●, Fluxo mágico
+✦) com botões grandes −/+ (teclas Q/A, W/S, E/D), faixa-alvo
+dourada hachurada e estado nomeado abaixo ↓/na faixa ✓/acima ↑ —
+nunca só cor. Fácil independente (passo 10, faixa de largura 20,
+4–8 ajustes líquidos, pelo menos dois fora da faixa ao nascer);
+geração a partir de estado alcançável (centros menos a solução
+líquida, conferida por simulação discreta sem clamp e por BFS nos
+testes), seed/solução fora do estado público. Decisão
+(ambiguidade da especificação "reforço temporário"): prêmio é
+**+300 pontos** (`points`, como MP13/MP14/MP15) — não há sistema
+de reforço de estabilidade no jogo e criar um mexeria na
+simulação sem aprovação/balanceamento; prazo de rede 90 s. Média
+(acoplamento conhecido de 5: Calor empurra a Pressão, Pressão
+estrangula o Fluxo, Fluxo esfria o Calor; inverter o ajuste
+inverte o efeito) e difícil (passo 5, faixa de largura 10,
+acoplamento de 5, limite de ajustes de 150% da solução + folga e
+estabilidade de 1 s com os três na faixa, julgada só pelo relógio
+da simulação/servidor via `advance_time` — ADR-0009; o cliente só
+reenvia a intenção `hold`) são só parâmetros testados, ainda não
+selecionados em jogo. Para a estabilidade fechar o ciclo, o
+`PuzzleRun.expire` passou a transicionar SOLVED por passagem de
+tempo e a simulação concede a recompensa (idempotente) no tick ou
+na ação seguinte. Seleção anti-repetição com **17 tipos**. Restam
+MP17–MP19 neste lote.
+
 Validação final no ambiente do agente (headless/Xvfb — não é
 aparelho real): import 2 passadas limpas, `--check-only` nos 76
 scripts sem erro de parse, suíte de puzzles **333/333**, harness
@@ -184,7 +211,8 @@ roteiro party-3 (7/8 na suíte fase3, sessão isolada verde).
 | MP13 Portal das Sombras | Feito (fácil) | 5×5, 3 pares, toque/arraste/teclado, desfazer/limpar, +300; 6×6/5 pares e 7×6 com obstáculos por parâmetros |
 | MP14 Gravidade Perdida | Feito (fácil) | 6×5, deslize até pedra/borda, saída é parada, poço volta ao início, +300; 7×6 e limite de mudanças por parâmetros |
 | MP15 Grimório Rasgado | Feito (fácil) | 3×2 bandeja+grade+prévia, marcas de borda, equivalentes intercambiáveis, +300; 3×3 e 4×4 com rotação por parâmetros |
-| MP16–MP19 variedade | Falta | Próximo lote MP16–MP19, um lote por entrega |
+| MP16 Forja Ancestral | Feito (fácil) | 3 indicadores independentes, passo 10, faixa 20, +300; acoplamento/limite/estabilidade 1 s (relógio do servidor) por parâmetros |
+| MP17–MP19 variedade | Falta | Restante do lote MP16–MP19, um lote por entrega |
 | Dificuldade por fase/jogadores (§3) | Parcial | Definição tem difficulty/expected/network_seconds; seleção ainda não escala |
 | Recompensas novas (§10) | Parcial | Recarga/reserva/escolha da próxima/+300/Tempo Arcano (MP06)/Visão do futuro (MP09); sem escudo, bênção de equilíbrio etc. |
 | Multiplayer autoritativo 1–4 (§9) | Feito p/ tipos atuais | 4 peers testados por tipo; reconexão no meio do puzzle testada; latência artificial de puzzle não medida isolada |

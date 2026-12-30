@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://puzzles/puzzle_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"ancestral_forge"
+kind = "ancestral_forge"
+title = "Forja Ancestral"
+instruction = "Regule Calor ▲, Pressão ● e Fluxo mágico ✦ com os botões − e + até os três indicadores ficarem dentro da faixa dourada ao mesmo tempo."
+reward_points = 300
+reward_kind = "points"
+reward_label = "+300 pontos compartilhados"
+expected_seconds = 20
+network_seconds = 90
+parameters = {
+"step": 10,
+"coupling": 0,
+"band_width": 20,
+"min_solution": 4,
+"max_solution": 8,
+"action_limit_percent": 0,
+"stability_ms": 0
+}

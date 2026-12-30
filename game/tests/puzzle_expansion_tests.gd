@@ -104,6 +104,7 @@ func _test_generators() -> void:
 	_test_shadow_portals()
 	_test_lost_gravity()
 	_test_torn_grimoire()
+	_test_ancestral_forge()
 
 
 func _test_alchemy() -> void:
@@ -633,8 +634,8 @@ func _test_maze() -> void:
 	check("labirinto: recompensa é a Visão do futuro (revelar próximas peças)",
 		definition.reward_kind == "reveal_next" and definition.reward_points == 0
 		and definition.reward_label.contains("3 próximas peças"))
-	check("labirinto: seleção anti-repetição tem 16 tipos",
-		PuzzleRegistry.ORDER.size() == 16 and "arcane_maze" in PuzzleRegistry.ORDER)
+	check("labirinto: seleção anti-repetição tem 17 tipos",
+		PuzzleRegistry.ORDER.size() == 17 and "arcane_maze" in PuzzleRegistry.ORDER)
 	# Fácil/médio/difícil por parâmetros: seeds 0–99 reproduzíveis,
 	# diversas, conectadas, solucionáveis por BFS (posição+inventário
 	# no difícil), iniciais não resolvidas e limite compatível.
@@ -858,8 +859,8 @@ func _test_cursed_runes() -> void:
 		and definition.reward_label == "+300 pontos compartilhados"
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("size", 0)) == 3)
-	check("runas amaldiçoadas: seleção anti-repetição tem 16 tipos",
-		PuzzleRegistry.ORDER.size() == 16 and "cursed_runes" in PuzzleRegistry.ORDER)
+	check("runas amaldiçoadas: seleção anti-repetição tem 17 tipos",
+		PuzzleRegistry.ORDER.size() == 17 and "cursed_runes" in PuzzleRegistry.ORDER)
 	# Fácil 3×3 em jogo; médio 4×4 e difícil 5×5 só por parâmetros.
 	# Seeds 0–99: reproduzíveis, diversas, iniciais não resolvidas e
 	# não triviais, solucionáveis pela solução (paridade) e pela
@@ -1143,9 +1144,9 @@ func _test_odd_piece() -> void:
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("rounds", 0)) == 3
 		and int(definition.parameters.get("items", 0)) == 6)
-	check("peça intrusa: seleção anti-repetição tem 16 tipos",
-		PuzzleRegistry.ORDER.size() == 16 and "odd_piece" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 15)
+	check("peça intrusa: seleção anti-repetição tem 17 tipos",
+		PuzzleRegistry.ORDER.size() == 17 and "odd_piece" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 16)
 	# Fácil 3 rodadas × 6 peças em jogo; média/difícil só por
 	# parâmetros (7–8 peças) e variante curta (2 rodadas × 5).
 	# Seeds 0–99: reproduzíveis, diversas, intrusa única em todas
@@ -1392,9 +1393,9 @@ func _test_symmetric_crown() -> void:
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("columns", 0)) == 4
 		and int(definition.parameters.get("rows", 0)) == 4)
-	check("coroa simétrica: seleção anti-repetição tem 16 tipos",
-		PuzzleRegistry.ORDER.size() == 16 and "symmetric_crown" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 15)
+	check("coroa simétrica: seleção anti-repetição tem 17 tipos",
+		PuzzleRegistry.ORDER.size() == 17 and "symmetric_crown" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 16)
 	# Fácil 4×4 (eixo sorteado) em jogo; médio irregular, difícil
 	# dois eixos com setas orientadas e eixo central ímpar só por
 	# parâmetros. Seeds 0–99: reproduzíveis, diversas, início não
@@ -1642,9 +1643,9 @@ func _test_shadow_portals() -> void:
 		and int(definition.parameters.get("columns", 0)) == 5
 		and int(definition.parameters.get("rows", 0)) == 5
 		and int(definition.parameters.get("pairs", 0)) == 3)
-	check("portal das sombras: seleção anti-repetição tem 16 tipos",
-		PuzzleRegistry.ORDER.size() == 16 and "shadow_portals" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 15)
+	check("portal das sombras: seleção anti-repetição tem 17 tipos",
+		PuzzleRegistry.ORDER.size() == 17 and "shadow_portals" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 16)
 	# Fácil 5×5/3 pares em jogo; médio 6×6/5 pares e difícil 7×6/5
 	# pares com obstáculos só por parâmetros. Seeds 0–99:
 	# reproduzíveis, diversas, extremos distintos e distantes,
@@ -1931,9 +1932,9 @@ func _test_lost_gravity() -> void:
 		and int(definition.parameters.get("columns", 0)) == 6
 		and int(definition.parameters.get("rows", 0)) == 5
 		and int(definition.parameters.get("move_limit_percent", -1)) == 0)
-	check("gravidade perdida: seleção anti-repetição tem 16 tipos",
-		PuzzleRegistry.ORDER.size() == 16 and "lost_gravity" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 15)
+	check("gravidade perdida: seleção anti-repetição tem 17 tipos",
+		PuzzleRegistry.ORDER.size() == 17 and "lost_gravity" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 16)
 	# Fácil 6×5 sem limite em jogo; médio 7×6 e difícil 7×6 com
 	# limite de mudanças só por parâmetros. Seeds 0–99: reproduzíveis,
 	# diversas, solução BFS dentro da faixa (nem trivial nem longa),
@@ -2176,9 +2177,9 @@ func _test_torn_grimoire() -> void:
 		and int(definition.parameters.get("columns", 0)) == 3
 		and int(definition.parameters.get("rows", 0)) == 2
 		and int(definition.parameters.get("rotation", -1)) == 0)
-	check("grimório rasgado: seleção anti-repetição tem 16 tipos",
-		PuzzleRegistry.ORDER.size() == 16 and "torn_grimoire" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 15)
+	check("grimório rasgado: seleção anti-repetição tem 17 tipos",
+		PuzzleRegistry.ORDER.size() == 17 and "torn_grimoire" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 16)
 	# Fácil 3×2 sem rotação em jogo; médio 3×3 e difícil 4×4 com
 	# rotação só por parâmetros. Seeds 0–99: reproduzíveis, diversas,
 	# bandeja é permutação fora da ordem da ilustração, marcas de
@@ -2423,6 +2424,394 @@ func _test_torn_grimoire() -> void:
 		and not reward_run.take_reward())
 
 
+func _forge_definition(parameters: Dictionary) -> PuzzleDefinition:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["ancestral_forge"].duplicate(true)
+	if not parameters.is_empty():
+		definition.parameters = parameters
+	return definition
+
+
+## Busca discreta (BFS) sobre os valores: prova independente de que
+## existe caminho até os três na faixa, sem usar a solução guardada.
+func _forge_bfs_depth(session: AncestralForgeSession) -> int:
+	var start: Array[int] = session.values.duplicate()
+	if AncestralForgeSession._count_in_band(start, session.band_low,
+			session.band_high) == AncestralForgeSession.GAUGE_COUNT:
+		return 0
+	var visited: Dictionary = {str(start): 0}
+	var queue: Array[Array] = [start]
+	var head: int = 0
+	while head < queue.size():
+		var current: Array[int] = queue[head]
+		head += 1
+		var depth: int = int(visited[str(current)])
+		if session.action_limit > 0 and depth >= session.action_limit:
+			continue
+		for gauge: int in AncestralForgeSession.GAUGE_COUNT:
+			for direction: int in [-1, 1]:
+				if (direction < 0 and current[gauge] <= 0) \
+						or (direction > 0 and current[gauge] >= 100):
+					continue
+				var next: Array[int] = AncestralForgeSession.adjusted(
+					current, gauge, direction, session.step, session.coupling)
+				if visited.has(str(next)):
+					continue
+				if AncestralForgeSession._count_in_band(next,
+						session.band_low, session.band_high) \
+						== AncestralForgeSession.GAUGE_COUNT:
+					return depth + 1
+				visited[str(next)] = depth + 1
+				queue.append(next)
+	return -1
+
+
+func _test_ancestral_forge() -> void:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["ancestral_forge"]
+	check("forja ancestral: prêmio +300 e prazo de rede 90 s",
+		definition.reward_kind == "points" and definition.reward_points == 300
+		and definition.reward_label == "+300 pontos compartilhados"
+		and definition.network_seconds == 90
+		and int(definition.parameters.get("step", 0)) == 10
+		and int(definition.parameters.get("coupling", -1)) == 0
+		and int(definition.parameters.get("band_width", 0)) == 20
+		and int(definition.parameters.get("stability_ms", -1)) == 0)
+	check("forja ancestral: seleção anti-repetição tem 17 tipos",
+		PuzzleRegistry.ORDER.size() == 17 and "ancestral_forge" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 16)
+	# Fácil independente em jogo; médio com acoplamento e difícil com
+	# faixa estreita, limite de ajustes e estabilidade de 1 s só por
+	# parâmetros. Seeds 0–99: reproduzíveis, diversas, nascem com
+	# pelo menos dois fora da faixa, solução conhecida resolve sem
+	# clamp e reset restaura.
+	var difficulties: Array[Dictionary] = [
+		{"name": "fácil independente", "parameters": {},
+			"step": 10, "coupling": 0, "band_width": 20,
+			"min_solution": 4, "max_solution": 8, "stability_ms": 0},
+		{"name": "médio acoplado", "parameters": {"step": 10,
+			"coupling": 5, "band_width": 20, "min_solution": 6,
+			"max_solution": 10, "action_limit_percent": 0,
+			"stability_ms": 0},
+			"step": 10, "coupling": 5, "band_width": 20,
+			"min_solution": 6, "max_solution": 10, "stability_ms": 0},
+		{"name": "difícil acoplado com limite e estabilidade",
+			"parameters": {"step": 5, "coupling": 5, "band_width": 10,
+			"min_solution": 8, "max_solution": 14,
+			"action_limit_percent": 150, "stability_ms": 1000},
+			"step": 5, "coupling": 5, "band_width": 10,
+			"min_solution": 8, "max_solution": 14, "stability_ms": 1000},
+	]
+	for difficulty: Dictionary in difficulties:
+		var tuned: PuzzleDefinition = _forge_definition(difficulty["parameters"])
+		var ok: bool = true
+		var layouts: Dictionary = {}
+		for seed_value: int in 100:
+			var session := AncestralForgeSession.new(tuned, seed_value)
+			var repeated := AncestralForgeSession.new(tuned, seed_value)
+			layouts[str(session.values) + str(session.band_low)] = true
+			var presses: int = 0
+			for count: int in session._solution_presses:
+				presses += absi(count)
+			ok = ok and session.values == repeated.values \
+				and session.band_low == repeated.band_low \
+				and session.band_high == repeated.band_high \
+				and session._solution_presses == repeated._solution_presses \
+				and not session.solved and not session.failed \
+				and session.in_band <= 1 and session.actions_used == 0 \
+				and session.step == int(difficulty["step"]) \
+				and session.coupling == int(difficulty["coupling"]) \
+				and session.stability_ms == int(difficulty["stability_ms"]) \
+				and presses >= int(difficulty["min_solution"]) \
+				and presses <= int(difficulty["max_solution"])
+			for gauge: int in AncestralForgeSession.GAUGE_COUNT:
+				ok = ok and session.values[gauge] >= 5 \
+					and session.values[gauge] <= 95 \
+					and session.band_low[gauge] >= 0 \
+					and session.band_high[gauge] <= 100 \
+					and session.band_high[gauge] - session.band_low[gauge] \
+						== int(difficulty["band_width"])
+			if session.action_limit > 0:
+				ok = ok and session.action_limit >= presses
+			for action: Dictionary in solution_actions(session):
+				# A faixa tem largura: pode entrar antes do último
+				# ajuste líquido; quem joga para e segura a forja.
+				if session.solved or (session.stability_ms > 0 \
+						and session.in_band == 3):
+					break
+				ok = ok and session.apply_action(action["action"], action["payload"])
+			ok = ok and session.in_band == 3 \
+				and session.actions_used <= presses and not session.failed
+			if session.stability_ms > 0:
+				# Na faixa não basta: só resolve após 1 s estável no
+				# relógio injetado.
+				ok = ok and not session.solved \
+					and session.advance_time(session.stability_ms) \
+					and session.solved
+			else:
+				ok = ok and session.solved
+			session.reset()
+			ok = ok and not session.solved and not session.failed \
+				and session.actions_used == 0 \
+				and session.values == repeated.values
+		check("forja ancestral %s: seeds 0–99 reproduzíveis, diversas, solucionáveis e reset" % difficulty["name"],
+			ok and layouts.size() > 90)
+		# Busca discreta independente nas primeiras seeds: caminho
+		# existe, não passa do limite e não é maior que a solução
+		# conhecida do gerador.
+		var bfs_ok: bool = true
+		for seed_value: int in 10:
+			var session := AncestralForgeSession.new(tuned, seed_value)
+			var presses: int = 0
+			for count: int in session._solution_presses:
+				presses += absi(count)
+			var depth: int = _forge_bfs_depth(session)
+			bfs_ok = bfs_ok and depth > 0 and depth <= presses \
+				and (session.action_limit == 0 or depth <= session.action_limit)
+		check("forja ancestral %s: BFS confirma solução dentro do limite" % difficulty["name"],
+			bfs_ok)
+	# Acoplamento conhecido, efeito a efeito, e o inverso desfaz.
+	var coupled := AncestralForgeSession.new(_forge_definition(
+		{"step": 10, "coupling": 5, "band_width": 20,
+		"min_solution": 6, "max_solution": 10}), 3)
+	coupled.values = [50, 50, 50]
+	coupled.band_low = [0, 0, 0]
+	coupled.band_high = [10, 10, 10]
+	check("forja ancestral: acoplamento Calor→Pressão→Fluxo→Calor e inverso",
+		coupled.apply_action("adjust", {"gauge": 0, "direction": 1})
+		and coupled.values == [60, 55, 50]
+		and coupled.apply_action("adjust", {"gauge": 1, "direction": 1})
+		and coupled.values == [60, 65, 45]
+		and coupled.apply_action("adjust", {"gauge": 2, "direction": 1})
+		and coupled.values == [55, 65, 55]
+		and coupled.apply_action("adjust", {"gauge": 2, "direction": -1})
+		and coupled.values == [60, 65, 45]
+		and coupled.apply_action("adjust", {"gauge": 1, "direction": -1})
+		and coupled.values == [60, 55, 50]
+		and coupled.apply_action("adjust", {"gauge": 0, "direction": -1})
+		and coupled.values == [50, 50, 50] and coupled.actions_used == 6
+		and coupled.feedback.contains("de 3 na faixa"))
+	var independent := AncestralForgeSession.new(definition, 3)
+	independent.values = [50, 50, 50]
+	independent.band_low = [0, 0, 0]
+	independent.band_high = [10, 10, 10]
+	check("forja ancestral fácil: indicadores independentes",
+		independent.apply_action("adjust", {"gauge": 0, "direction": 1})
+		and independent.values == [60, 50, 50]
+		and independent.apply_action("adjust", {"gauge": 2, "direction": -1})
+		and independent.values == [60, 50, 40])
+	# Clamps 0–100 e controle no limite recusado sem gastar ajuste.
+	var clamped := AncestralForgeSession.new(_forge_definition(
+		{"step": 10, "coupling": 5, "band_width": 20,
+		"min_solution": 6, "max_solution": 10}), 3)
+	clamped.values = [98, 98, 2]
+	clamped.band_low = [0, 0, 0]
+	clamped.band_high = [10, 10, 10]
+	check("forja ancestral: clamp 0–100 e limite recusa sem gastar ajuste",
+		clamped.apply_action("adjust", {"gauge": 0, "direction": 1})
+		and clamped.values == [100, 100, 2]
+		and not clamped.apply_action("adjust", {"gauge": 0, "direction": 1})
+		and clamped.apply_action("adjust", {"gauge": 2, "direction": -1})
+		and clamped.values == [100, 100, 0]
+		and not clamped.apply_action("adjust", {"gauge": 2, "direction": -1})
+		and clamped.actions_used == 2)
+	var invalid := AncestralForgeSession.new(definition, 3)
+	var values_before: Array[int] = invalid.values.duplicate()
+	check("forja ancestral: entrada inválida recusada sem alterar",
+		not invalid.apply_action("adjust", {"gauge": -1, "direction": 1})
+		and not invalid.apply_action("adjust", {"gauge": 3, "direction": 1})
+		and not invalid.apply_action("adjust", {"gauge": [], "direction": 1})
+		and not invalid.apply_action("adjust", {"gauge": "0", "direction": 1})
+		and not invalid.apply_action("adjust", {"gauge": 0.5, "direction": 1})
+		and not invalid.apply_action("adjust", {"gauge": 0, "direction": 0})
+		and not invalid.apply_action("adjust", {"gauge": 0, "direction": 2})
+		and not invalid.apply_action("adjust", {"gauge": 0, "direction": "1"})
+		and not invalid.apply_action("adjust", {"gauge": 0})
+		and not invalid.apply_action("set", {"gauge": 0, "value": 50})
+		and not invalid.apply_action("hold", {})
+		and invalid.values == values_before and invalid.actions_used == 0)
+	# Difícil: limite de ajustes falha fora da faixa; entrar na faixa
+	# no último ajuste não falha e a estabilidade resolve.
+	var hard_params: Dictionary = {"step": 5, "coupling": 5,
+		"band_width": 10, "min_solution": 8, "max_solution": 14,
+		"action_limit_percent": 150, "stability_ms": 1000}
+	var limited := AncestralForgeSession.new(
+		_forge_definition(hard_params), 5)
+	limited.band_low = [45, 45, 45]
+	limited.band_high = [55, 55, 55]
+	limited.values = [10, 50, 50]
+	limited.actions_used = limited.action_limit - 1
+	var limit_failed: bool = limited.apply_action("adjust",
+		{"gauge": 0, "direction": 1}) and limited.failed \
+		and not limited.apply_action("adjust", {"gauge": 0, "direction": 1})
+	limited.reset()
+	check("forja ancestral difícil: limite esgotado fora da faixa falha e reset restaura",
+		limit_failed and not limited.failed and limited.actions_used == 0)
+	var steady := AncestralForgeSession.new(
+		_forge_definition(hard_params), 5)
+	steady.band_low = [45, 45, 45]
+	steady.band_high = [55, 55, 55]
+	steady.values = [40, 50, 50]
+	steady.actions_used = steady.action_limit - 1
+	steady.advance_time(1000)
+	var entered: bool = steady.apply_action("adjust",
+		{"gauge": 0, "direction": 1}) and steady.values == [45, 55, 50] \
+		and steady.in_band == 3 and not steady.failed \
+		and not steady.solved
+	check("forja ancestral difícil: entrar na faixa no limite não falha; 1 s estável resolve",
+		entered and not steady.advance_time(1999) and not steady.solved
+		and steady.advance_time(2000) and steady.solved)
+	# Mexer na forja reinicia a contagem de estabilidade; "hold" só
+	# cabe com os três na faixa e não julga tempo pelo cliente.
+	var restarted := AncestralForgeSession.new(
+		_forge_definition(hard_params), 5)
+	restarted.band_low = [45, 45, 45]
+	restarted.band_high = [55, 55, 55]
+	restarted.values = [40, 50, 50]
+	var hold_outside: bool = not restarted.apply_action("hold", {})
+	restarted.apply_action("adjust", {"gauge": 0, "direction": 1})
+	restarted.advance_time(500)
+	restarted.apply_action("adjust", {"gauge": 0, "direction": -1})
+	restarted.apply_action("adjust", {"gauge": 0, "direction": 1})
+	check("forja ancestral difícil: ajustar reinicia a estabilidade e hold não antecipa",
+		hold_outside and restarted.apply_action("hold", {})
+		and not restarted.advance_time(1499) and not restarted.solved
+		and restarted.advance_time(1500) and restarted.solved)
+	# Parâmetros extremos limitados, ainda solucionáveis.
+	var extreme := AncestralForgeSession.new(_forge_definition(
+		{"step": 99, "coupling": 99, "band_width": 99,
+		"min_solution": 0, "max_solution": 99,
+		"action_limit_percent": 999, "stability_ms": 99999}), 0)
+	var extreme_ok: bool = extreme.step == 20 and extreme.coupling == 10 \
+		and extreme.band_high[0] - extreme.band_low[0] == 30 \
+		and extreme.stability_ms == 5000 and not extreme.solved
+	for action: Dictionary in solution_actions(extreme):
+		extreme_ok = extreme_ok and extreme.apply_action(
+			action["action"], action["payload"])
+	extreme.advance_time(extreme.stability_ms)
+	check("forja ancestral: parâmetros limitados e solucionável",
+		extreme_ok and extreme.solved)
+	# Vista: nomes/glifos/estado nomeado, botões emitem intenções,
+	# limites desabilitam, teclas mapeadas e hold periódico.
+	var view := AncestralForgeView.new()
+	add_child(view)
+	var view_session := AncestralForgeSession.new(definition, 42)
+	view.set_board(view_session.board_state())
+	var emitted: Array[Dictionary] = []
+	view.action_requested.connect(func(action: String, payload: Dictionary) -> void:
+		emitted.append({"action": action, "payload": payload}))
+	var view_ok: bool = view._name_labels[0].text.contains("▲ Calor") \
+		and view._name_labels[1].text.contains("● Pressão") \
+		and view._name_labels[2].text.contains("✦ Fluxo mágico") \
+		and view._state_labels[0].text.contains("faixa") \
+		and view._legend.text.contains("Sem acoplamento") \
+		and view._status.text.contains("de 3")
+	view._plus_buttons[0].pressed.emit()
+	view._minus_buttons[2].pressed.emit()
+	view_ok = view_ok and emitted.size() == 2 \
+		and emitted[0]["action"] == "adjust" \
+		and int(emitted[0]["payload"]["gauge"]) == 0 \
+		and int(emitted[0]["payload"]["direction"]) == 1 \
+		and int(emitted[1]["payload"]["gauge"]) == 2 \
+		and int(emitted[1]["payload"]["direction"]) == -1 \
+		and AncestralForgeView.adjust_for_key(KEY_Q) == [0, -1] \
+		and AncestralForgeView.adjust_for_key(KEY_A) == [0, 1] \
+		and AncestralForgeView.adjust_for_key(KEY_W) == [1, -1] \
+		and AncestralForgeView.adjust_for_key(KEY_S) == [1, 1] \
+		and AncestralForgeView.adjust_for_key(KEY_E) == [2, -1] \
+		and AncestralForgeView.adjust_for_key(KEY_D) == [2, 1] \
+		and AncestralForgeView.adjust_for_key(KEY_X).is_empty()
+	view.set_board({"values": [0, 50, 100], "band_low": [40, 40, 40],
+		"band_high": [60, 60, 60], "step": 5, "coupling": 5,
+		"actions_used": 3, "action_limit": 12, "stability_ms": 1000,
+		"stabilizing": 0, "in_band": 1, "feedback": "teste"})
+	view_ok = view_ok and view._minus_buttons[0].disabled \
+		and view._plus_buttons[2].disabled \
+		and not view._plus_buttons[0].disabled \
+		and not view._minus_buttons[2].disabled \
+		and view._state_labels[0].text.contains("abaixo") \
+		and view._state_labels[1].text.contains("na faixa") \
+		and view._state_labels[2].text.contains("acima") \
+		and view._legend.text.contains("Acoplamento de 5") \
+		and view._status.text.contains("3/12")
+	emitted.clear()
+	view.set_board({"values": [50, 50, 50], "band_low": [45, 45, 45],
+		"band_high": [55, 55, 55], "step": 5, "coupling": 5,
+		"actions_used": 9, "action_limit": 12, "stability_ms": 1000,
+		"stabilizing": 1, "in_band": 3, "feedback": "segurando"})
+	view._process(0.31)
+	view._process(0.1)
+	view_ok = view_ok and emitted.size() == 1 \
+		and emitted[0]["action"] == "hold" \
+		and view._status.text.contains("segurando estável")
+	remove_child(view)
+	view.free()
+	check("forja ancestral: vista indicadores/botões/teclas/limites/hold",
+		view_ok)
+	# Lifecycle em rede: seed/solução fora do JSON público (faixas
+	# são públicas por desenho), concorrência serializada, replay,
+	# reset, prazo e recompensa única.
+	var run := PuzzleRun.new(definition, "forge-net", 42, true)
+	var forge_session: AncestralForgeSession = run.session
+	var public_state: Dictionary = run.public_state(Time.get_ticks_msec())
+	var public_json: String = JSON.stringify(public_state)
+	var board_keys: Array = public_state["board"].keys()
+	board_keys.sort()
+	check("forja ancestral: seed e solução ausentes do estado público",
+		not public_json.contains("\"seed\"")
+		and not public_json.contains("\"solution\"")
+		and not public_json.contains("\"presses\"")
+		and not public_json.contains("\"target\"")
+		and board_keys == ["action_limit", "actions_used", "band_high",
+			"band_low", "coupling", "feedback", "in_band",
+			"stability_ms", "stabilizing", "step", "values"])
+	var actor_a: Dictionary = envelope(run, "adjust",
+		{"gauge": 0, "direction": 1})
+	var actor_b: Dictionary = envelope(run, "adjust",
+		{"gauge": 1, "direction": 1})
+	actor_b["revision"] = actor_a["revision"]
+	check("forja ancestral: concorrência serializada e replay recusado",
+		run.dispatch(actor_a, 1, Time.get_ticks_msec()).is_empty()
+		and run.dispatch(actor_b, 2, Time.get_ticks_msec()).is_empty()
+		and forge_session.actions_used == 2
+		and not run.dispatch(actor_a, 1, Time.get_ticks_msec()).is_empty()
+		and forge_session.actions_used == 2)
+	check("forja ancestral: reset restaura indicadores iniciais",
+		run.dispatch(envelope(run, "reset", {}), 1,
+			Time.get_ticks_msec()).is_empty()
+		and forge_session.actions_used == 0
+		and forge_session.values == AncestralForgeSession.new(
+			definition, 42).values)
+	var deadline_run := PuzzleRun.new(definition, "forge-deadline", 42, true)
+	deadline_run.expire(deadline_run.deadline_msec)
+	check("forja ancestral: prazo do servidor encerra sem prêmio",
+		deadline_run.status == "FAILED"
+		and not deadline_run.dispatch(envelope(deadline_run, "adjust",
+			{"gauge": 0, "direction": 1}), 1,
+			Time.get_ticks_msec()).is_empty()
+		and not deadline_run.take_reward())
+	var reward_run := PuzzleRun.new(definition, "forge-reward", 5, true)
+	for action: Dictionary in solution_actions(reward_run.session):
+		reward_run.dispatch(envelope(reward_run, action["action"],
+			action["payload"]), 1, Time.get_ticks_msec())
+	check("forja ancestral: recompensa uma única vez",
+		reward_run.status == "SOLVED" and reward_run.take_reward()
+		and not reward_run.take_reward())
+	# Estabilidade difícil julgada pelo relógio do servidor no
+	# PuzzleRun: ações deixam ACTIVE, o tempo resolve e o prêmio
+	# continua único.
+	var steady_run := PuzzleRun.new(_forge_definition(hard_params),
+		"forge-steady", 5, true)
+	for action: Dictionary in solution_actions(steady_run.session):
+		if (steady_run.session as AncestralForgeSession).in_band == 3:
+			break
+		steady_run.dispatch(envelope(steady_run, action["action"],
+			action["payload"]), 1, Time.get_ticks_msec())
+	var steady_before: bool = steady_run.status == "ACTIVE"
+	steady_run.expire(Time.get_ticks_msec() + 1001)
+	check("forja ancestral difícil: estabilidade resolve pelo relógio do servidor",
+		steady_before and steady_run.status == "SOLVED"
+		and steady_run.take_reward() and not steady_run.take_reward())
+
+
 func _balance_solution(target: int) -> Array:
 	for a: int in 4:
 		for b: int in 3:
@@ -2569,6 +2958,15 @@ func solution_actions(session: PuzzleSession) -> Array[Dictionary]:
 					"payload": {"from": from_cell, "to": cell}})
 				sim_grid[from_cell] = sim_grid[cell]
 				sim_grid[cell] = chosen
+	elif session is AncestralForgeSession:
+		# Solução líquida por controle, na ordem dos indicadores
+		# (a mesma conferida pelo gerador, sem clamp no caminho).
+		var forge: AncestralForgeSession = session
+		for gauge: int in AncestralForgeSession.GAUGE_COUNT:
+			var presses: int = forge._solution_presses[gauge]
+			for press: int in absi(presses):
+				actions.append({"action": "adjust", "payload": {
+					"gauge": gauge, "direction": signi(presses)}})
 	elif session is OddPieceSession:
 		# Sessão nova: acertar as primeiras rodadas em sequência.
 		var odd: OddPieceSession = session
