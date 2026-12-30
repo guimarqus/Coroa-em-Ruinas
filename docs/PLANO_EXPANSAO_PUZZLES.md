@@ -4,7 +4,45 @@ Data: 2026-12-30
 Base auditada: branch `main`, HEAD `2ba6461` (`Etapa E: validacao final, fechamento da auditoria e versao 0.5.2-pos-auditoria`)  
 Especificação: `COROA_EM_RUINAS_ESPECIFICACAO_PUZZLES.md`, versão 1.0, 2026-12-30
 
-## 0. Estado em 2026-12-30 — auditoria do commit 7db20ba e entrega MP04/MP07
+## 0. Estado em 2026-12-30 — lote MP08–MP11 entregue (`0.6.3-puzzles-mp08-mp11`)
+
+Lote de variedade MP08–MP11 fechado em 2026-12-30 (commits `534df51`
+Jardim, `88ad2cc` Labirinto, `955c103` Runas Amaldiçoadas, `48c05a0`
+Peça Intrusa; evidência `docs/evidencias/43-puzzles-mp08-mp11.md`).
+A seleção anti-repetição tem agora **12 tipos** (memória de runas +
+MP01–MP11 exceto numeração da especificação). Decisões do lote:
+
+- **MP08 Jardim Encantado** (`enchanted_garden`, recarga elemental):
+  grade de canais/comportas com estoque limitado; o consumo é
+  **demandas das plantas regadas (uma vez cada) + canais abertos com
+  água** — abrir tudo estoura o estoque, tronco compartilhado
+  economiza. Gerador validado por solver (rede mínima conferida com
+  força bruta em teste).
+- **MP09 Labirinto Arcano** (`arcane_maze`): BFS sobre
+  posição+inventário (chave/porta nos parâmetros difíceis); parede
+  **não consome** movimento. Recompensa nova **Visão do futuro**
+  (`reveal_next`): revela as 3 próximas peças da fila no HUD até
+  serem usadas, sem alterar a fila; em rede vai no snapshot do HUD
+  (ver `docs/MULTIPLAYER.md`).
+- **MP10 Runas Amaldiçoadas** (`cursed_runes`, +300): lights-out
+  3×3 (médio/difícil por parâmetros), toque alterna a cruz;
+  **selecionar-confirmar** — o primeiro toque mostra a prévia da
+  cruz e o segundo na mesma runa confirma, evitando toque acidental
+  em rede.
+- **MP11 Peça Intrusa** (`odd_piece`, +300): 3 rodadas, 5 famílias
+  de regras (lados, preenchimento, alternado ABAB, contagem, curvas
+  × retos), intrusa única por construção; **erro explica a regra e
+  avança a rodada** sem tirar acertos nem travar (primeira resposta
+  válida decide a rodada em rede).
+
+Sigilos fora do estado público testados nos quatro tipos (seed,
+solução, regra/alvo da rodada atual). Suíte de puzzles **227/227** e
+harness solo **95/95** no fechamento (evidência 43, com limitações:
+headless/Xvfb, sem aparelho real nem playtest). Próxima entrega:
+**MP12–MP15**, depois MP16–MP19 e dificuldade/catálogo elegível.
+Gate da Fase 4 inalterado.
+
+### Histórico do §0 — auditoria do commit 7db20ba e entrega MP04/MP07
 
 O proprietário pediu explicitamente continuar a expansão de puzzles
 ("Analise o estado atual do novo commit e veja o que já foi feito e o
@@ -46,9 +84,13 @@ roteiro party-3 (7/8 na suíte fase3, sessão isolada verde).
 | MP07 Espelhos P2 | Feito (fácil) | 3 níveis curados 4×4; sem divisores/canais múltiplos |
 | MP05 Fechadura P2 | Feito (fácil) | 3 posições/4 símbolos sem repetição, 8 tentativas, segredo só na simulação/servidor (teste varre o JSON público); média/difícil só por parâmetros |
 | MP06 Reflexo P2 | Feito (fácil) | Julgamento do servidor com tolerância de 75 ms (ADR-0009); justo com 0/150/300 ms em teste, entra na seleção online; acessível solo sem limite de tentativas |
-| MP08–MP19 variedade | Falta | Lotes de 3–4 por entrega, na ordem de impacto do plano |
+| MP08 Jardim Encantado | Feito (fácil) | Grade 5×4, 1 fonte/3 plantas, consumo = demandas + canais com água, estoque com folga 2; médio/difícil por parâmetros (2 fontes testadas) |
+| MP09 Labirinto Arcano | Feito (fácil) | 7×5 sem limite de movimentos no fácil; chave/porta e limite só nos parâmetros médio/difícil, BFS posição+inventário |
+| MP10 Runas Amaldiçoadas | Feito (fácil) | Lights-out 3×3 selecionar-confirmar com prévia; 4×4/5×5 por parâmetros |
+| MP11 Peça Intrusa | Feito (fácil) | 3 rodadas × 6 peças, 5 famílias curadas, erro explica e avança; 7–8 peças por parâmetros |
+| MP12–MP19 variedade | Falta | Lotes MP12–MP15 e MP16–MP19, um lote por entrega |
 | Dificuldade por fase/jogadores (§3) | Parcial | Definição tem difficulty/expected/network_seconds; seleção ainda não escala |
-| Recompensas novas (§10) | Parcial | Recarga/reserva/escolha da próxima/+300; sem escudo, visão futura, bênção de equilíbrio etc. |
+| Recompensas novas (§10) | Parcial | Recarga/reserva/escolha da próxima/+300/Tempo Arcano (MP06)/Visão do futuro (MP09); sem escudo, bênção de equilíbrio etc. |
 | Multiplayer autoritativo 1–4 (§9) | Feito p/ tipos atuais | 4 peers testados por tipo; reconexão no meio do puzzle testada; latência artificial de puzzle não medida isolada |
 | PF01–PF10 físicos, eventos, materiais, combos, coop exclusivo, chefes (§5–§7) | Falta | Conteúdo de fase nova: aguarda gate da Fase 4 / aprovação de escopo |
 | Performance mobile (§8/§11) | Parcial | Draw calls sem regressão em Xvfb; painel aberto/fechado e iPhone XR real pendentes |
@@ -64,9 +106,13 @@ roteiro party-3 (7/8 na suíte fase3, sessão isolada verde).
    pelo relógio do servidor com tolerância fixa de 75 ms, justo com
    0/150/300 ms de atraso artificial em teste (entra na seleção
    online), modo acessível solo sem limite de tentativas.
-3. **Variedade MP08–MP11** e depois MP12–MP15, MP16–MP19 em lotes:
-   sessão pura + vista + definição + testes de gerador/níveis +
-   screenshot + evidência, um lote por entrega.
+3. ~~**Variedade MP08–MP11**~~ — feito em 2026-12-30
+   (`0.6.3-puzzles-mp08-mp11`, evidência 43): Jardim, Labirinto
+   (+ Visão do futuro), Runas Amaldiçoadas e Peça Intrusa; seleção
+   anti-repetição com 12 tipos. **Próxima entrega: MP12–MP15**,
+   depois MP16–MP19 em lotes: sessão pura + vista + definição +
+   testes de gerador/níveis + screenshot + evidência, um lote por
+   entrega.
 4. **Dificuldade e catálogo**: escalar circuito/balança/encaixe por
    fase, filtro de elegibilidade (bioma/modo/jogadores) e bolsa
    embaralhada com histórico, sem mudar o marco de 40% nem +300/+500.

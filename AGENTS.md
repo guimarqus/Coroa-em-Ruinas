@@ -36,20 +36,28 @@ está aposentado em `docs/historico/AGENTS-handoff-codex-2026-12-29.md` e
   abertos listados na auditoria). Relatórios: `docs/RELATORIO_FASE_3.md`,
   `docs/RELATORIO_REVISAO_VISUAL_FASE_1.md`; auditoria de código e achados
   abertos: `docs/AUDITORIA_CODIGO_2026-12-29.md`.
-- **Expansão de puzzles `0.6.2-puzzles-mp06`** (2026-12-30, pedido
+- **Expansão de puzzles `0.6.3-puzzles-mp08-mp11`** (2026-12-30, pedido
   explícito do proprietário; especificação mestre
   `COROA_EM_RUINAS_ESPECIFICACAO_PUZZLES.md`): base modular autoritativa
-  (`PuzzleRegistry`/`PuzzleRun`), seleção anti-repetição e minipuzzles
-  MP01 Circuito, MP02 Balança, MP03 Encaixe, MP04 Alquimia, MP07
-  Espelhos, MP05 Fechadura (segredo só na simulação/servidor) e MP06
-  Reflexo (julgamento temporal do servidor com tolerância limitada,
-  ADR-0009; acessível solo com "reduzir efeitos")
+  (`PuzzleRegistry`/`PuzzleRun`), seleção anti-repetição com **12 tipos**
+  (memória de runas + MP01 Circuito, MP02 Balança, MP03 Encaixe, MP04
+  Alquimia, MP05 Fechadura — segredo só na simulação/servidor —, MP06
+  Reflexo — julgamento temporal do servidor com tolerância limitada,
+  ADR-0009; acessível solo com "reduzir efeitos" —, MP07 Espelhos,
+  MP08 Jardim Encantado — consumo = demandas + canais com água —,
+  MP09 Labirinto Arcano — BFS posição+inventário, parede não consome;
+  recompensa Visão do futuro `reveal_next` no HUD/snapshot —, MP10
+  Runas Amaldiçoadas — lights-out selecionar-confirmar — e MP11 Peça
+  Intrusa — 5 famílias de regras, erro explica e avança a rodada)
   integrados ao marco de 40% (solo pausa; rede não modal com
   prazo do servidor; recompensa idempotente; +300/+500 intactos).
-  Matriz especificação × implementação e próximos pacotes:
-  `docs/PLANO_EXPANSAO_PUZZLES.md` §0; evidência
+  Matriz especificação × implementação e próximos pacotes (MP12–MP15
+  é a próxima entrega): `docs/PLANO_EXPANSAO_PUZZLES.md` §0; evidência
   `docs/evidencias/40-puzzles-expansao-p1-p2.md`,
-  `41-puzzle-mp05-fechadura.md` e `42-puzzle-mp06-reflexo.md`. Isso **não** abre a
+  `41-puzzle-mp05-fechadura.md`, `42-puzzle-mp06-reflexo.md` e
+  `43-puzzles-mp08-mp11.md` (fechamento: puzzles 227/227, solo 95/95,
+  draw calls 79,0/110,6, export Web + HTTP local — headless/Xvfb, sem
+  aparelho real). Isso **não** abre a
   Fase 4: puzzles físicos PF, bioma completo e Rei Cogumelo aguardam o
   gate.
 - **Multiplayer até 4 jogadores**, servidor autoritativo headless

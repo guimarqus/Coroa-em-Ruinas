@@ -32,8 +32,8 @@ ADR-0006); este documento descreve o estado atual.
   lobby. Pontuação/estrelas são compartilhadas; multiplayer não grava no
   save solo.
 - **Puzzles em rede sem pausa injusta**: a 40% da altura abre um puzzle
-  sorteado sem repetição (memória de runas ou minipuzzles MP01/MP02/
-  MP03/MP04/MP05/MP06/MP07 — ver GDD §14.4), painel não modal, construção **não
+  sorteado sem repetição (memória de runas ou minipuzzles MP01–MP11
+  — 12 tipos, ver GDD §14.4), painel não modal, construção **não
   pausa**, qualquer jogador pode agir, prazo sincronizado do servidor
   (60–120 s por tipo) e recompensa compartilhada uma vez por partida.
   Segredos de puzzle (MP05) vivem só no servidor: o estado público
@@ -42,6 +42,13 @@ ADR-0006); este documento descreve o estado atual.
   tolerância fixa limitada de 75 ms (ADR-0009): o cliente envia só a
   intenção de conjurar, nenhum timestamp/posição do payload é lido,
   e mirar o centro continua acerto com até 300 ms de atraso em teste.
+  Sigilos dos tipos MP08–MP11 (seed, solução do jardim/labirinto/
+  runas, regra e alvo da rodada atual da intrusa) também ficam só na
+  simulação/servidor — teste varre o estado público. Recompensa nova
+  do MP09, **Visão do futuro** (`reveal_next`): o servidor marca as 3
+  próximas peças da fila como reveladas e o snapshot do HUD carrega
+  essa janela para todos os clientes até as peças serem usadas, sem
+  alterar a fila nem revelar além da janela.
   O cliente envia só a intenção `puzzle_action` (versão, instance_id,
   revision, action_id monotônico, ação e payload limitado); o servidor
   valida envelope/tipos/regras, serializa ações concorrentes, nunca

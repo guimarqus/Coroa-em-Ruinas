@@ -233,8 +233,21 @@ e conjurar na zona ◇/◆, 3 acertos em até 9 tentativas; julgamento
 só pelo relógio da simulação/servidor com tolerância limitada de
 75 ms em rede — ADR-0009; solo mais lento e modo acessível com
 "reduzir efeitos" sem limite de tentativas; recompensa Tempo
-Arcano: queda lenta por 20 s +300) e MP07 Espelhos da Lua (+300
-pontos compartilhados). Solo pausa a
+Arcano: queda lenta por 20 s +300), MP07 Espelhos da Lua (+300
+pontos compartilhados), MP08 Jardim Encantado (abrir comportas numa
+grade de canais e regar todas as plantas sem passar do estoque de
+água: o consumo é a demanda de cada planta regada, contada uma vez,
+mais 1 por canal aberto com água — abrir tudo estoura; recompensa
+recarga elemental), MP09 Labirinto Arcano (conduzir a esfera à
+saída; parede não gasta movimento; recompensa **Visão do futuro**:
+revela as 3 próximas peças da fila no HUD até serem usadas, sem
+alterar a fila), MP10 Runas Amaldiçoadas (lights-out: o toque
+alterna a runa e as vizinhas em cruz até acender todas; selecionar
+mostra a prévia da cruz e tocar de novo confirma; +300) e MP11 Peça
+Intrusa (achar a peça que quebra a regra do conjunto em 3 rodadas,
+5 famílias de regras; errar explica a regra e traz rodada nova sem
+perder acertos; +300). São 12 tipos na seleção anti-repetição.
+Solo pausa a
 construção com o painel aberto e sem limite de tempo; em rede o painel
 é não modal, a construção continua, o prazo é do servidor (60–120 s
 por tipo) e qualquer jogador pode agir — o servidor valida cada ação
