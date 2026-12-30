@@ -20,13 +20,14 @@ var _last_actions: Dictionary = {}
 
 
 func _init(p_definition: PuzzleDefinition, p_match_id: String,
-		p_seed: int, is_network: bool, is_between: bool = false) -> void:
+		p_seed: int, is_network: bool, is_between: bool = false,
+		accessible: bool = false) -> void:
 	definition = p_definition
 	match_id = p_match_id
 	between = is_between
 	instance_id = "%s/%s/%s" % [match_id, definition.id, "between" if between else "during"]
 	seed_value = p_seed
-	session = PuzzleRegistry.create_session(definition, p_seed)
+	session = PuzzleRegistry.create_session(definition, p_seed, is_network, accessible)
 	if is_network and not between and definition.network_seconds > 0:
 		deadline_msec = Time.get_ticks_msec() + definition.network_seconds * 1000
 
@@ -39,6 +40,12 @@ static func valid_integer(value: Variant, minimum: int, maximum: int) -> bool:
 
 
 func expire(now: int) -> void:
+	# Relógio da simulação/servidor injetado na sessão (MP06 julga por
+	# ele; rodada expirada muda o estado público e sobe a revisão).
+	if status == "ACTIVE" and session.advance_time(now):
+		revision += 1
+		if session.failed:
+			status = "FAILED"
 	if status == "ACTIVE" and deadline_msec >= 0 and now >= deadline_msec:
 		status = "FAILED"
 		revision += 1
@@ -80,6 +87,7 @@ func dispatch(message: Dictionary, actor: int, now: int) -> String:
 		return error
 	if status != "ACTIVE":
 		return "Este puzzle já terminou."
+	session.advance_time(now)
 	var action: String = message["action"]
 	if action == "reset":
 		session.reset()
@@ -104,6 +112,7 @@ func take_reward() -> bool:
 
 
 func public_state(now: int) -> Dictionary:
+	expire(now)
 	var state: Dictionary = {"version": PROTOCOL_VERSION, "instance_id": instance_id,
 		"match_id": match_id, "definition_id": str(definition.id), "revision": revision,
 		"kind": definition.kind, "title": definition.title, "instruction": definition.instruction,

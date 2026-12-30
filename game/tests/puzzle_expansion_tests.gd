@@ -94,6 +94,7 @@ func _test_generators() -> void:
 	check("seleção: todos os tipos antes de repetir", kinds == PuzzleRegistry.ORDER + PuzzleRegistry.ORDER)
 	_test_alchemy()
 	_test_crystal_lock()
+	_test_reflex()
 	_test_mirrors()
 
 
@@ -241,6 +242,160 @@ func _test_crystal_lock() -> void:
 		and not reward_run.take_reward())
 
 
+## Instante (relógio da sessão) em que o marcador cruza o centro da
+## zona subindo, para uma rodada armada em arm_msec.
+func _reflex_center_msec(session: ReflexSession, arm_msec: int) -> int:
+	return arm_msec + ReflexSession.LEAD_MS \
+		+ int(session.zone_center() * float(session.period_ms()) * 0.5)
+
+
+func _reflex_strike_at(session: ReflexSession, arm_msec: int, at_msec: int,
+		payload: Dictionary = {}) -> bool:
+	session.advance_time(arm_msec)
+	session.apply_action("arm", {})
+	session.advance_time(at_msec)
+	return session.apply_action("strike", payload)
+
+
+func _test_reflex() -> void:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["arcane_reflex"]
+	# Seeds: centros reproduzíveis, diversos, dentro da faixa jogável;
+	# mirar o centro vence nas 100 seeds (solo, sem tolerância).
+	var ok: bool = true
+	var layouts: Dictionary = {}
+	for seed_value: int in 100:
+		var session := ReflexSession.new(definition, seed_value)
+		var repeated := ReflexSession.new(definition, seed_value)
+		ok = ok and session._centers == repeated._centers
+		layouts[str(session._centers)] = true
+		var t: int = 100000
+		for hit: int in session.hits_needed:
+			ok = ok and session.zone_center() >= 0.32 and session.zone_center() <= 0.68
+			_reflex_strike_at(session, t, _reflex_center_msec(session, t))
+			ok = ok and session.last_result == "perfect"
+			t += 10000
+		ok = ok and session.solved and session.attempts_used == 3
+	check("reflexo: seeds 0–99 reproduzíveis, diversas e solucionáveis mirando o centro",
+		ok and layouts.size() > 90)
+	# Limites de zona: borda perfeita, borda aceitável e fora.
+	var edge := ReflexSession.new(definition, 7)
+	var t0: int = 200000
+	var center_at: int = _reflex_center_msec(edge, t0)
+	# Deslocamento em ms equivalente a uma distância na barra (subida).
+	var ms_per_unit: float = float(edge.period_ms()) * 0.5
+	_reflex_strike_at(edge, t0, center_at + int(0.07 * ms_per_unit))
+	check("reflexo: borda da zona perfeita conta como perfeito",
+		edge.last_result == "perfect")
+	_reflex_strike_at(edge, t0 + 10000,
+		_reflex_center_msec(edge, t0 + 10000)
+		+ int(0.16 * float(edge.period_ms()) * 0.5))
+	check("reflexo: dentro da zona aceitável conta como acerto",
+		edge.last_result == "acceptable" and edge.hits == 2)
+	_reflex_strike_at(edge, t0 + 20000,
+		_reflex_center_msec(edge, t0 + 20000)
+		+ int(0.25 * float(edge.period_ms()) * 0.5))
+	check("reflexo: fora das zonas é erro com feedback de direção",
+		edge.last_result == "miss" and edge.hits == 2
+		and edge.feedback.contains("já tinha passado"))
+	# Antecipada não consome tentativa; rodada expirada consome.
+	var early := ReflexSession.new(definition, 3)
+	early.advance_time(300000)
+	early.apply_action("arm", {})
+	early.advance_time(300100)
+	early.apply_action("strike", {})
+	check("reflexo: conjuração antecipada não consome tentativa",
+		early.last_result == "early" and early.attempts_used == 0
+		and early.phase == "ready")
+	early.advance_time(310000)
+	early.apply_action("arm", {})
+	early.advance_time(310000 + ReflexSession.LEAD_MS + early.period_ms() * 2 + 1)
+	check("reflexo: rodada sem conjuração expira e consome tentativa",
+		early.last_result == "expired" and early.attempts_used == 1
+		and early.phase == "ready")
+	check("reflexo: conjurar sem preparar é recusado",
+		not early.apply_action("strike", {}))
+	# Fraude: payload com timestamp/posição/resultado é ignorado —
+	# o julgamento é só pela chegada no relógio da sessão/servidor.
+	var fraud := ReflexSession.new(definition, 9)
+	var fraud_center: int = _reflex_center_msec(fraud, 400000)
+	_reflex_strike_at(fraud, 400000, fraud_center + 900,
+		{"timestamp": fraud_center, "position": fraud.zone_center(),
+		"result": "perfect", "client_now": 0})
+	check("reflexo: timestamp/posição forjados no payload são ignorados",
+		fraud.last_result == "miss" and fraud.hits == 0)
+	_reflex_strike_at(fraud, 410000, _reflex_center_msec(fraud, 410000),
+		{"timestamp": 0, "position": 0.0, "result": "miss"})
+	check("reflexo: payload forjado não derruba acerto legítimo",
+		fraud.last_result == "perfect" and fraud.hits == 1)
+	# Justiça em rede (ADR-0009): chegada atrasada de 0/150/300 ms
+	# mirando o centro continua acerto; a tolerância centra o erro.
+	var fair: bool = true
+	for delay: int in [0, 150, 300]:
+		var net := ReflexSession.new(definition, 11, true)
+		_reflex_strike_at(net, 500000, _reflex_center_msec(net, 500000) + delay)
+		fair = fair and net.hits == 1 and net.last_result != "miss"
+	check("reflexo rede: atraso de 0/150/300 ms mirando o centro ainda acerta", fair)
+	var net150 := ReflexSession.new(definition, 11, true)
+	_reflex_strike_at(net150, 500000, _reflex_center_msec(net150, 500000) + 150)
+	check("reflexo rede: 150 ms (referência) fica no máximo a meia tolerância do centro",
+		net150.last_result == "perfect")
+	# Tentativas esgotadas falham sem bloquear; reset não as restaura.
+	var tired := ReflexSession.new(definition, 5)
+	var tt: int = 600000
+	for i: int in tired.max_attempts:
+		_reflex_strike_at(tired, tt, _reflex_center_msec(tired, tt) + 1200)
+		tt += 10000
+	check("reflexo: esgotar tentativas falha e recusa novas ações",
+		tired.failed and not tired.apply_action("arm", {}))
+	var keeper := ReflexSession.new(definition, 5)
+	_reflex_strike_at(keeper, 700000, _reflex_center_msec(keeper, 700000))
+	keeper.advance_time(710000)
+	keeper.apply_action("arm", {})
+	keeper.reset()
+	check("reflexo: recomeçar cancela a rodada e preserva acertos/tentativas",
+		keeper.phase == "ready" and keeper.hits == 1 and keeper.attempts_used == 1)
+	# Acessível solo: mais lento, zonas maiores, sem limite de tentativas.
+	var access := ReflexSession.new(definition, 5, false, true)
+	var at: int = 800000
+	for i: int in 12:
+		_reflex_strike_at(access, at, _reflex_center_msec(access, at) + 1500)
+		at += 12000
+	check("reflexo acessível: período maior, zonas maiores e tentativas sem limite",
+		access.accessible and access.period_ms() > 4200
+		and access._acceptable_half > 0.17 and not access.failed
+		and access.attempts_used == 12)
+	# Lifecycle em rede: concorrência serializada, recompensa única,
+	# prazo do servidor e seed fora do estado público.
+	var run := PuzzleRun.new(definition, "reflex-net", 21, true)
+	var session_net: ReflexSession = run.session
+	var arm_a: Dictionary = envelope(run, "arm", {})
+	var arm_b: Dictionary = envelope(run, "arm", {})
+	arm_b["revision"] = arm_a["revision"]
+	var now: int = Time.get_ticks_msec()
+	check("reflexo rede: armar concorrente é serializado (um prepara, outro é recusado sem erro de estado)",
+		run.dispatch(arm_a, 1, now).is_empty()
+		and not run.dispatch(arm_b, 2, now).is_empty()
+		and session_net.phase == "running")
+	check("reflexo: seed ausente do estado público",
+		not JSON.stringify(run.public_state(now)).contains("\"seed\":"))
+	for hit: int in session_net.hits_needed:
+		if session_net.phase != "running":
+			run.dispatch(envelope(run, "arm", {}), 1, Time.get_ticks_msec())
+		# Alinha a rodada no servidor para o centro chegar agora
+		# (white-box, como o segredo do MP05): o strike real viaja
+		# pela rede de teste nas sessões solo/rede abaixo.
+		session_net._round_start_msec = Time.get_ticks_msec() \
+			- int(session_net.zone_center() * float(session_net.period_ms()) * 0.5) \
+			+ session_net.allowance_ms
+		run.dispatch(envelope(run, "strike", {"timestamp": 0}), 2, Time.get_ticks_msec())
+	check("reflexo rede: três acertos resolvem e recompensa é única",
+		run.status == "SOLVED" and run.take_reward() and not run.take_reward())
+	var deadline_run := PuzzleRun.new(definition, "reflex-deadline", 21, true)
+	deadline_run.expire(deadline_run.deadline_msec)
+	check("reflexo rede: prazo do servidor encerra o puzzle",
+		deadline_run.status == "FAILED")
+
+
 func _test_mirrors() -> void:
 	var ok: bool = true
 	for seed_value: int in 100:
@@ -367,6 +522,34 @@ func _test_solo() -> void:
 		arena._sim._open_net_puzzle(PuzzleRegistry.DEFINITIONS[kind], -1)
 		var run: PuzzleRun = arena._sim.puzzle_run
 		check("solo %s: abre e pausa" % kind, arena.open_during_puzzle() and get_tree().paused)
+		if kind == "arcane_reflex":
+			# MP06 é temporal: arma, fecha (pausa a rodada sem consumir
+			# tentativa), reabre e acerta 3× alinhando a rodada no
+			# relógio da simulação (white-box, como o segredo do MP05).
+			var reflex: ReflexSession = run.session
+			arena._construction_panel.action_requested.emit("arm", {})
+			arena._construction_panel.close_panel()
+			check("solo arcane_reflex: fechar pausa a rodada sem consumir tentativa",
+				reflex.phase == "ready" and reflex.attempts_used == 0
+				and not get_tree().paused)
+			arena.open_during_puzzle()
+			for hit: int in reflex.hits_needed:
+				arena._construction_panel.action_requested.emit("arm", {})
+				reflex._round_start_msec = Time.get_ticks_msec() \
+					- int(reflex.zone_center() * float(reflex.period_ms()) * 0.5)
+				arena._construction_panel.action_requested.emit("strike", {})
+			check("solo arcane_reflex: recompensa autoritativa (Tempo Arcano)",
+				run.status == "REWARDED" and arena._puzzle_done
+				and arena._sim.slow_fall_timer > 0.0)
+			arena._construction_panel.close_panel()
+			check("solo arcane_reflex: fechar retoma construção", not get_tree().paused)
+			arena.restart_match()
+			check("solo arcane_reflex: reinício limpa efeito e sessão",
+				arena._sim.puzzle_run == null and arena._sim.slow_fall_timer == 0.0
+				and arena.stage.piece_queue == arena._sim.original_queue)
+			arena.queue_free()
+			await get_tree().process_frame
+			continue
 		var actions: Array[Dictionary] = solution_actions(run.session)
 		var first: Dictionary = actions.pop_front()
 		arena._construction_panel.action_requested.emit(first["action"], first["payload"])
@@ -432,6 +615,48 @@ func _test_network() -> void:
 	for kind: String in PuzzleRegistry.DEFINITIONS:
 		arena._sim._open_net_puzzle(PuzzleRegistry.DEFINITIONS[kind], 90)
 		var run: PuzzleRun = arena._sim.puzzle_run
+		if kind == "arcane_reflex":
+			# MP06 em rede: jogadores alternam armar/conjurar; a rodada
+			# é alinhada no servidor (white-box) para o centro chegar
+			# com o strike — o julgamento continua sendo do servidor.
+			var reflex: ReflexSession = run.session
+			var replay_reflex: Dictionary = {}
+			for hit: int in reflex.hits_needed:
+				var arm_msg: Dictionary = envelope(run, "arm", {})
+				arm_msg["type"] = "intent"
+				arm_msg["intent"] = "puzzle_action"
+				_send(peers[hit % 4], arm_msg)
+				await _poll(peers, 0.15)
+				reflex._round_start_msec = Time.get_ticks_msec() \
+					- int(reflex.zone_center() * float(reflex.period_ms()) * 0.5) \
+					+ reflex.allowance_ms
+				var strike_msg: Dictionary = envelope(run, "strike",
+					{"timestamp": 0, "position": 0.0})
+				strike_msg["type"] = "intent"
+				strike_msg["intent"] = "puzzle_action"
+				_send(peers[(hit + 1) % 4], strike_msg)
+				replay_reflex = strike_msg
+				await _poll(peers, 0.15)
+			check("rede arcane_reflex: quatro jogadores contribuem fora da vez",
+				run.status == "REWARDED" and arena._sim.slow_fall_timer > 0.0)
+			var reflex_revision: int = run.revision
+			_send(peers[0], replay_reflex)
+			await _poll(peers)
+			check("rede arcane_reflex: replay não concede prêmio novamente",
+				run.revision == reflex_revision)
+			peers[3].close()
+			await _poll(peers)
+			peers[3] = WebSocketPeer.new()
+			peers[3].connect_to_url("ws://127.0.0.1:18921")
+			await _poll(peers)
+			_send(peers[3], {"type": "join_room", "code": room["code"],
+				"name": "P3", "mage_id": "gelo"})
+			await _poll(peers)
+			check("rede arcane_reflex: reconexão mantém slot e recompensa",
+				server._connected_count(room) == 4
+				and arena._sim.puzzle_run == run
+				and run.revision == reflex_revision)
+			continue
 		var actions: Array[Dictionary] = solution_actions(run.session)
 		var index: int = 0
 		var replay: Dictionary

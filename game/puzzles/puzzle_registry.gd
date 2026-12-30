@@ -8,10 +8,12 @@ const DEFINITIONS: Dictionary = {
 	"crown_fit": preload("res://puzzles/data/crown_fit.tres"),
 	"elemental_alchemy": preload("res://puzzles/data/elemental_alchemy.tres"),
 	"crystal_lock": preload("res://puzzles/data/crystal_lock.tres"),
+	"arcane_reflex": preload("res://puzzles/data/arcane_reflex.tres"),
 	"moon_mirrors": preload("res://puzzles/data/moon_mirrors.tres"),
 }
 const ORDER: Array[String] = ["memoria", "rune_circuit", "ancestral_balance",
-	"crown_fit", "elemental_alchemy", "crystal_lock", "moon_mirrors"]
+	"crown_fit", "elemental_alchemy", "crystal_lock", "arcane_reflex",
+	"moon_mirrors"]
 
 
 static func select_definition(legacy: PuzzleDefinition, history: Array[String]) -> PuzzleDefinition:
@@ -25,12 +27,14 @@ static func select_definition(legacy: PuzzleDefinition, history: Array[String]) 
 	return legacy
 
 
-static func create_session(definition: PuzzleDefinition, puzzle_seed: int) -> PuzzleSession:
+static func create_session(definition: PuzzleDefinition, puzzle_seed: int,
+		network: bool = false, accessible: bool = false) -> PuzzleSession:
 	match definition.kind:
 		"rune_circuit": return CircuitSession.new(definition, puzzle_seed)
 		"ancestral_balance": return BalanceSession.new(definition, puzzle_seed)
 		"crown_fit": return CrownFitSession.new(definition, puzzle_seed)
 		"elemental_alchemy": return AlchemySession.new(definition, puzzle_seed)
 		"crystal_lock": return CrystalLockSession.new(definition, puzzle_seed)
+		"arcane_reflex": return ReflexSession.new(definition, puzzle_seed, network, accessible)
 		"moon_mirrors": return MirrorsSession.new(definition, puzzle_seed)
 		_: return PuzzleSession.new(definition)

@@ -608,6 +608,11 @@ func _on_puzzle_closed() -> void:
 	if mode == Mode.SOLO:
 		if _sim.puzzle_run != null and _sim.puzzle_run.choice_pending:
 			_sim.local_puzzle_action("choose_next", {"option": 0})
+		# MP06: fechar o painel pausa a rodada do marcador sem consumir
+		# tentativa (acertos/tentativas preservados ao reabrir).
+		if _sim.puzzle_run != null and _sim.puzzle_run.definition.kind == "arcane_reflex" \
+				and _sim.puzzle_run.status == "ACTIVE":
+			_sim.local_puzzle_action("reset", {})
 		get_tree().paused = false
 
 

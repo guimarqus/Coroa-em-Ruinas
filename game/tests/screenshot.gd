@@ -115,6 +115,11 @@ func _setup_arena(scene: String, stage_index: int, mage_id: String) -> void:
 			_arena._sim.puzzle_run.deadline_msec = Time.get_ticks_msec()
 			_arena._sim.puzzle_run.expire(Time.get_ticks_msec())
 		_arena._construction_panel.open(_arena._sim.net_puzzle_state(), _network_layout)
+		if _puzzle_kind == "arcane_reflex" and _puzzle_status != "failed":
+			# Captura com o marcador em movimento dentro da zona.
+			_arena._on_construction_action("arm", {})
+			await get_tree().create_timer(1.15).timeout
+			_arena._construction_panel.update_state(_arena._sim.net_puzzle_state())
 		await get_tree().create_timer(0.3).timeout
 		return
 	match scene:

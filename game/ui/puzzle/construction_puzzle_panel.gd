@@ -115,6 +115,7 @@ func update_state(p_state: Dictionary) -> void:
 			"crown_fit": _view = CrownFitView.new()
 			"elemental_alchemy": _view = AlchemyView.new()
 			"crystal_lock": _view = CrystalLockView.new()
+			"arcane_reflex": _view = ReflexView.new()
 			"moon_mirrors": _view = MirrorsView.new()
 			_: _view = null
 		if _view != null:

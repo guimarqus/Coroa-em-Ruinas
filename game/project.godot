@@ -15,7 +15,7 @@ config/description="Puzzle de construção com física, magia e puzzles. Quatro 
 run/main_scene="res://ui/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
-config/version="0.6.1-puzzles-mp05"
+config/version="0.6.2-puzzles-mp06"
 
 [autoload]
 

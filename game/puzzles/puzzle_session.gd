@@ -13,6 +13,10 @@ var solved: bool = false
 ## Falha por regra do próprio puzzle (ex.: tentativas esgotadas no
 ## MP05), distinta do prazo do servidor. PuzzleRun vira FAILED.
 var failed: bool = false
+## Relógio monotônico da simulação/servidor, injetado pelo PuzzleRun
+## (dispatch/public_state). Sessões temporais (MP06) julgam por ele —
+## nunca por timestamp vindo do cliente (ADR-0009).
+var now_msec: int = 0
 
 
 func _init(p_definition: PuzzleDefinition) -> void:
@@ -31,6 +35,13 @@ func press(rune_id: String) -> int:
 	progress = 0
 	attempts += 1
 	return PressResult.WRONG
+
+
+## Avança o relógio injetado (nunca retrocede). Retorna true se o
+## estado público mudou por passagem de tempo (ex.: rodada expirada).
+func advance_time(at_msec: int) -> bool:
+	now_msec = maxi(now_msec, at_msec)
+	return false
 
 
 func sequence_length() -> int:

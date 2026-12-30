@@ -85,6 +85,11 @@ var max_height_ratio: float = 0.0
 var puzzle_done: bool = false
 var puzzle_bonus: int = 0
 var puzzle_notified: bool = false
+## Tempo Arcano (recompensa do MP06): queda lenta temporária,
+## controlada pela simulação/servidor e replicada no snapshot.
+var slow_fall_timer: float = 0.0
+const SLOW_FALL_SECONDS: float = 20.0
+const SLOW_FALL_GRAVITY_SCALE: float = 0.45
 var pending_bonus_snapshot: int = 0
 var score: Dictionary = {}
 var center_x: float = 640.0
@@ -137,6 +142,7 @@ func restart(pending_bonus: int) -> void:
 	puzzle_done = false
 	puzzle_bonus = 0
 	puzzle_notified = false
+	slow_fall_timer = 0.0
 	score = {}
 	pending_bonus_snapshot = pending_bonus
 	_spawn_ghost()
@@ -168,6 +174,8 @@ func drop_ghost() -> Piece:
 	piece.net_id = next_piece_id
 	next_piece_id += 1
 	piece.setup(ghost_def, ghost_material)
+	if slow_fall_timer > 0.0:
+		piece.gravity_scale = SLOW_FALL_GRAVITY_SCALE
 	piece.position = ghost_pos
 	piece.rotation = ghost_rotation
 	add_child(piece)
@@ -546,6 +554,15 @@ func update_timers(delta: float) -> void:
 			_release_root_set(root_set)
 	if not roots_sets.is_empty():
 		roots_timer = float(roots_sets[-1].get("timer", 0.0))
+	if slow_fall_timer > 0.0:
+		slow_fall_timer -= delta
+		if slow_fall_timer <= 0.0:
+			slow_fall_timer = 0.0
+			for piece: Piece in pieces:
+				if is_instance_valid(piece):
+					piece.gravity_scale = 1.0
+			message_requested.emit("O Tempo Arcano terminou; a queda voltou ao normal.", 2.4)
+			hud_changed.emit()
 	if puzzle_run != null:
 		puzzle_run.expire(Time.get_ticks_msec())
 		if puzzle_run.choice_pending and puzzle_run.choice_deadline_msec > 0 and Time.get_ticks_msec() >= puzzle_run.choice_deadline_msec:
@@ -704,8 +721,12 @@ func _open_net_puzzle(definition: PuzzleDefinition, _deadline: float) -> void:
 	# sorteios não são dedutíveis de fora da simulação/servidor.
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
+	# Acessibilidade solo (MP06): "reduzir efeitos" alonga o período,
+	# alarga as zonas e remove o limite de tentativas. Em rede a
+	# configuração é compartilhada e julgada pelo servidor (ADR-0009).
 	puzzle_run = PuzzleRun.new(definition, "%d:%d" % [get_instance_id(), match_serial],
-		rng.randi(), mode == Mode.SERVER, definition.kind == "ordem")
+		rng.randi(), mode == Mode.SERVER, definition.kind == "ordem",
+		mode == Mode.SOLO and GameSettings.reduce_effects)
 
 
 func local_puzzle_action(action: String, payload: Dictionary) -> String:
@@ -763,6 +784,11 @@ func _grant_puzzle_reward() -> void:
 		puzzle_bonus = definition.reward_points
 		match definition.reward_kind:
 			"recharge": reset_all_cooldowns()
+			"slow_fall":
+				slow_fall_timer = SLOW_FALL_SECONDS
+				for piece: Piece in pieces:
+					if is_instance_valid(piece) and not piece.is_lost:
+						piece.gravity_scale = SLOW_FALL_GRAVITY_SCALE
 			"reserve": stage.piece_queue.append("bloco:madeira")
 			"choose_next":
 				for i: int in range(queue_index, mini(queue_index + 3, stage.piece_queue.size())):
@@ -851,6 +877,7 @@ func snapshot_state(hud_min: Dictionary, message: String,
 		"wind_accel": snappedf(wind_accel_at(elapsed), 0.1),
 		"events": cast_events.duplicate(),
 		"roots": roots, "puzzle": net_puzzle_state(),
+		"slow_fall": snappedf(slow_fall_timer, 0.1),
 		"result": result, "score_total": int(score.get("total", 0)),
 		"puzzle_bonus": puzzle_bonus,
 		"pending_bonus": room_pending_bonus,
