@@ -45,7 +45,7 @@ roteiro party-3 (7/8 na suíte fase3, sessão isolada verde).
 | MP04 Alquimia P2 | Feito (fácil) | 4 receitas comutativas, pista, erro sem punição; sem receita de 3 ingredientes/intermediária |
 | MP07 Espelhos P2 | Feito (fácil) | 3 níveis curados 4×4; sem divisores/canais múltiplos |
 | MP05 Fechadura P2 | Feito (fácil) | 3 posições/4 símbolos sem repetição, 8 tentativas, segredo só na simulação/servidor (teste varre o JSON público); média/difícil só por parâmetros |
-| MP06 Reflexo P2 | Falta | Exige decisão de justiça/acessibilidade em rede antes de sortear online |
+| MP06 Reflexo P2 | Feito (fácil) | Julgamento do servidor com tolerância de 75 ms (ADR-0009); justo com 0/150/300 ms em teste, entra na seleção online; acessível solo sem limite de tentativas |
 | MP08–MP19 variedade | Falta | Lotes de 3–4 por entrega, na ordem de impacto do plano |
 | Dificuldade por fase/jogadores (§3) | Parcial | Definição tem difficulty/expected/network_seconds; seleção ainda não escala |
 | Recompensas novas (§10) | Parcial | Recarga/reserva/escolha da próxima/+300; sem escudo, visão futura, bênção de equilíbrio etc. |
@@ -59,10 +59,11 @@ roteiro party-3 (7/8 na suíte fase3, sessão isolada verde).
    (`0.6.1-puzzles-mp05`, evidência 41): segredo só na
    simulação/servidor, feedback exato/fora com duplicatas, 8
    tentativas, seed de puzzle com entropia do processo.
-2. **MP06 Reflexo Arcano** — primeiro registrar decisão de justiça em
-   rede (janela do servidor, sem timestamps do cliente) e modo
-   acessível solo; só sortear online se o teste com latência artificial
-   for justo, senão fica solo (declarado, sem botão falso).
+2. ~~**MP06 Reflexo Arcano**~~ — feito em 2026-12-30
+   (`0.6.2-puzzles-mp06`, ADR-0009, evidência 42): janela julgada só
+   pelo relógio do servidor com tolerância fixa de 75 ms, justo com
+   0/150/300 ms de atraso artificial em teste (entra na seleção
+   online), modo acessível solo sem limite de tentativas.
 3. **Variedade MP08–MP11** e depois MP12–MP15, MP16–MP19 em lotes:
    sessão pura + vista + definição + testes de gerador/níveis +
    screenshot + evidência, um lote por entrega.

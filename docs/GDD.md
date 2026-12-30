@@ -228,7 +228,13 @@ conservando a contagem), MP04 Alquimia Elemental (recarga elemental),
 MP05 Fechadura dos Cristais (deduzir combinação secreta de 3 cristais
 em até 8 palpites, com contagem de exatos/fora de lugar sem revelar
 quais; segredo só na simulação/servidor, nunca no estado público;
-baú bônus +300) e MP07 Espelhos da Lua (+300 pontos compartilhados). Solo pausa a
+baú bônus +300), MP06 Reflexo Arcano (preparar o marcador oscilante
+e conjurar na zona ◇/◆, 3 acertos em até 9 tentativas; julgamento
+só pelo relógio da simulação/servidor com tolerância limitada de
+75 ms em rede — ADR-0009; solo mais lento e modo acessível com
+"reduzir efeitos" sem limite de tentativas; recompensa Tempo
+Arcano: queda lenta por 20 s +300) e MP07 Espelhos da Lua (+300
+pontos compartilhados). Solo pausa a
 construção com o painel aberto e sem limite de tempo; em rede o painel
 é não modal, a construção continua, o prazo é do servidor (60–120 s
 por tipo) e qualquer jogador pode agir — o servidor valida cada ação
