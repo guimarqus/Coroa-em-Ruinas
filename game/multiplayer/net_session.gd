@@ -795,6 +795,10 @@ func _start_match(room: Dictionary, pending_bonus: int = 0) -> void:
 	var arena := ForestArena.new()
 	arena.requested_stage_index = int(room["stage_index"])
 	arena.progress_enabled = false
+	if not room.has("puzzle_history"):
+		var history: Array[String] = []
+		room["puzzle_history"] = history
+	arena._sim.puzzle_history = room["puzzle_history"]
 	viewport.add_child(arena)
 	arena._room_pending_bonus = pending_bonus
 	arena.restart_match()
@@ -936,18 +940,15 @@ func _handle_intent(peer_id: int, msg: Dictionary, now: int) -> void:
 				return
 			print("[SERVIDOR] Sala %s: Jogador %d usou a habilidade (%s)." % [
 				room["code"], slot + 1, mage_id])
-		"puzzle_rune":
+		"puzzle_action", "puzzle_rune":
 			if in_lobby or arena == null:
 				_reject(peer_id, intent_name, "partida não iniciada")
 				return
-			var result: String = arena.press_net_puzzle_rune(
-				SafeConvert.as_string(msg.get("rune", ""), ""), slot)
-			if result.is_empty():
-				_reject(peer_id, intent_name,
-					"puzzle coletivo não está ativo ou runa inválida")
+			var result: String = arena._sim.apply_puzzle_action(msg, peer_id)
+			if not result.is_empty():
+				_reject(peer_id, intent_name, result)
+				_broadcast_snapshot(room)
 				return
-			print("[SERVIDOR] Sala %s: Jogador %d tocou runa (%s)." % [
-				room["code"], slot + 1, result])
 		"restart":
 			if in_lobby or arena == null:
 				_reject(peer_id, intent_name, "partida não iniciada")
@@ -1053,10 +1054,17 @@ func _broadcast_snapshot(room: Dictionary) -> void:
 	snapshot["turn"] = int(room["turn"])
 	snapshot["players"] = _players_snapshot(room)
 	var text: String = JSON.stringify(snapshot)
+	var puzzle: Dictionary = SafeConvert.as_dict(snapshot.get("puzzle", {}))
+	var board_key: String = "%s/%s" % [puzzle.get("instance_id", ""), puzzle.get("revision", -1)]
+	var compact: Dictionary = snapshot.duplicate(true)
+	(compact.get("puzzle", {}) as Dictionary).erase("board")
+	var compact_text: String = JSON.stringify(compact)
 	for slot: int in MAX_PLAYERS:
 		var peer_id: int = int(room["slots"][slot]["peer_id"])
 		if peer_id >= 0 and bool(room["slots"][slot]["connected"]):
-			_send_text_to_peer(peer_id, text)
+			var same_board: bool = _peers[peer_id].get("puzzle_board_key", "") == board_key
+			_send_text_to_peer(peer_id, compact_text if same_board else text)
+			_peers[peer_id]["puzzle_board_key"] = board_key
 
 
 func _send_to_peer(peer_id: int, msg: Dictionary) -> void:
@@ -1176,10 +1184,15 @@ func send_ability(mage_id: String) -> void:
 
 ## Toque numa runa do puzzle coletivo (servidor valida o progresso).
 func send_puzzle_rune(rune_id: String) -> void:
+	send_puzzle_action(SafeConvert.as_dict(last_snapshot.get("puzzle", {})), "press", {"rune": rune_id})
+
+
+func send_puzzle_action(puzzle: Dictionary, action: String, payload: Dictionary) -> void:
 	_intent_seq += 1
-	_send_client_text(JSON.stringify({"type": "intent",
-		"intent": "puzzle_rune", "rune": rune_id, "value": 0.0,
-		"seq": _intent_seq}))
+	_send_client_text(JSON.stringify({"type": "intent", "intent": "puzzle_action",
+		"version": PuzzleRun.PROTOCOL_VERSION, "instance_id": puzzle.get("instance_id", ""),
+		"revision": puzzle.get("revision", -1), "action_id": _intent_seq,
+		"action": action, "payload": payload}))
 
 
 ## Troca de mago no lobby da sala.
@@ -1271,6 +1284,11 @@ func _handle_client_message(packet: PackedByteArray) -> void:
 			_last_snapshot_msec = now
 			_snapshots_received += 1
 			_snapshot_bytes += packet.size()
+			var puzzle: Dictionary = SafeConvert.as_dict(msg.get("puzzle", {}))
+			var previous: Dictionary = SafeConvert.as_dict(last_snapshot.get("puzzle", {}))
+			if not puzzle.has("board") and puzzle.get("instance_id", "") == previous.get("instance_id", "") and puzzle.get("revision", -1) == previous.get("revision", -2):
+				puzzle["board"] = SafeConvert.as_dict(previous.get("board", {}))
+			msg["puzzle"] = puzzle
 			last_snapshot = msg
 			room_state = SafeConvert.as_string(msg.get("room_state", room_state), room_state)
 			host_slot = SafeConvert.as_int(msg.get("host_slot", host_slot), host_slot)

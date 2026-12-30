@@ -522,6 +522,7 @@ func _test_arcane_ability() -> void:
 
 
 func _test_during_puzzle_in_arena() -> void:
+	GameSession.puzzle_history.clear()
 	_set_mage("gelo")
 	await _wait_physics(3)
 	_check("puzzle durante: fechado antes do marco de altura",
@@ -551,7 +552,10 @@ func _test_during_puzzle_in_arena() -> void:
 	# Entre fases: bônus vai para o save e marca como feito.
 	var between: PuzzleDefinition = load(
 		"res://puzzles/data/entre_fase1.tres")
-	_arena._on_puzzle_solved(between)
+	_arena._finish(true)
+	_arena._on_result_action("between_puzzle")
+	for rune_id: String in between.sequence:
+		_arena._puzzle_panel.press_rune(rune_id)
 	_check("puzzle entre fases: +500 guardado p/ próxima fase",
 		SaveGame.pending_bonus() == 500
 		and SaveGame.between_puzzle_done("fase1"))

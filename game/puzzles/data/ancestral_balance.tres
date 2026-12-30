@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" load_steps=2 format=3]
+[ext_resource type="Script" path="res://puzzles/puzzle_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"ancestral_balance"
+kind = "ancestral_balance"
+title = "Balança dos Ancestrais"
+instruction = "Equilibre o peso indicado. Madeira vale 1, pedra 2 e cristal 3. Use + e − para ajustar."
+reward_points = 0
+reward_kind = "reserve"
+reward_label = "+1 peça de madeira na reserva desta partida"
+expected_seconds = 25
+network_seconds = 90

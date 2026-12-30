@@ -253,7 +253,7 @@ func open_net_puzzle() -> void:
 
 func _refresh_net_puzzle_panel() -> void:
 	var puzzle: Dictionary = _net_puzzle_state
-	var show: bool = _net_puzzle_open and not puzzle.is_empty()
+	var show: bool = _net_puzzle_open and not puzzle.is_empty() and not PuzzleRegistry.DEFINITIONS.has(puzzle.get("kind", ""))
 	_net_puzzle_panel.visible = show
 	if not show:
 		return
@@ -398,8 +398,8 @@ func update_state(state: Dictionary) -> void:
 		_cache["puzzle_key"] = puzzle_key
 		_puzzle_button.visible = show_puzzle
 		_puzzle_button.disabled = not puzzle_available and not puzzle_done
-		_puzzle_button.text = "✦ Runas ✔" if puzzle_done else \
-			("✦ Runas!" if puzzle_available else "✦ Runas (40%)")
+		_puzzle_button.text = "✦ Puzzle ✔" if puzzle_done else \
+			("✦ Puzzle!" if puzzle_available else "✦ Puzzle (40%)")
 	if is_net:
 		var puzzle_json: String = JSON.stringify(net_puzzle)
 		if _cache.get("net_puzzle_json", "") != puzzle_json:

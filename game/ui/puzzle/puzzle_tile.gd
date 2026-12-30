@@ -1,0 +1,66 @@
+class_name PuzzleTile
+extends Button
+## Desenho próprio barato, só atualizado quando o estado muda.
+signal dropped(data: Dictionary)
+var mask: int = -1
+var powered: bool = false
+var source: bool = false
+var target: bool = false
+var shape: Array[Vector2i] = []
+var drag_data: Dictionary = {}
+var accept_piece: bool = false
+var preview_valid: Callable
+
+
+func _draw() -> void:
+	var center: Vector2 = size * 0.5
+	if mask >= 0:
+		var color: Color = MedievalUI.GOLD if powered else MedievalUI.PARCHMENT_DARK.darkened(0.4)
+		for direction: int in 4:
+			if mask & (1 << direction):
+				var endpoint: Vector2 = center + Vector2(CircuitSession.STEPS[direction]) * size.x * 0.43
+				draw_line(center, endpoint, MedievalUI.OUTLINE, 14.0)
+				draw_line(center, endpoint, color, 8.0)
+		if source:
+			draw_circle(center, 12, MedievalUI.GOLD)
+			draw_circle(center, 5, MedievalUI.INK)
+		elif target:
+			draw_colored_polygon(PackedVector2Array([center + Vector2(0, -14), center + Vector2(12, 0), center + Vector2(0, 14), center + Vector2(-12, 0)]), color)
+		else:
+			draw_circle(center, 5, color)
+	if not shape.is_empty():
+		var bounds := Vector2i(1, 1)
+		for point: Vector2i in shape:
+			bounds.x = maxi(bounds.x, point.x + 1)
+			bounds.y = maxi(bounds.y, point.y + 1)
+		var unit: float = minf((size.x - 24.0) / bounds.x, (size.y - 16.0) / bounds.y)
+		var origin: Vector2 = (size - Vector2(bounds) * unit) * 0.5
+		for point: Vector2i in shape:
+			draw_rect(Rect2(origin + Vector2(point) * unit, Vector2.ONE * (unit - 2)), MedievalUI.GOLD)
+
+
+func _get_drag_data(_position: Vector2) -> Variant:
+	if drag_data.is_empty() or disabled:
+		return null
+	var preview := Label.new()
+	preview.text = "Fragmento %d" % (int(drag_data["piece"]) + 1)
+	set_drag_preview(preview)
+	return drag_data.duplicate()
+
+
+func _can_drop_data(_position: Vector2, data: Variant) -> bool:
+	var valid: bool = accept_piece and data is Dictionary and PuzzleRun.valid_integer(data.get("piece"), 0, 2)
+	if valid and preview_valid.is_valid():
+		valid = preview_valid.call(data)
+	modulate = Color(0.7, 1.0, 0.7) if valid else Color(1.0, 0.75, 0.7)
+	return valid
+
+
+func _drop_data(_position: Vector2, data: Variant) -> void:
+	modulate = Color.WHITE
+	dropped.emit(data)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_END or what == NOTIFICATION_MOUSE_EXIT:
+		modulate = Color.WHITE

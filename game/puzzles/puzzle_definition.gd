@@ -14,3 +14,13 @@ extends Resource
 ## Ids das runas na ordem certa (ver RuneCatalog).
 @export var sequence: Array[String] = []
 @export var reward_points: int = 300
+
+## Novos tipos mantêm definições imutáveis e estado separado por partida.
+@export var configuration_version: int = 1
+@export var difficulty: int = 1
+@export var parameters: Dictionary = {}
+@export var reward_kind: String = "recharge"
+@export var reward_label: String = "Recarga da habilidade +300 pontos"
+@export var expected_seconds: int = 20
+@export var network_seconds: int = 60
+@export var supports_network: bool = true

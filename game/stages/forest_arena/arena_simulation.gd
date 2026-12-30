@@ -48,6 +48,7 @@ var materials: Dictionary = {}
 # Estado da partida.
 var phase: int = Phase.PLAYING
 var queue_index: int = 0
+var original_queue: Array[String] = []
 var pieces: Array[Piece] = []
 var lost_count: int = 0
 var ghost_def: PieceDefinition
@@ -72,7 +73,12 @@ var roots_sets: Array[Dictionary] = []  # {joint, pieces, timer}
 var cast_events: Array[Dictionary] = []
 var cast_event_seq: int = 0
 var cast_target: Vector2 = Vector2.ZERO
-var net_puzzle: Dictionary = {}
+var puzzle_run: PuzzleRun
+var puzzle_history: Array[String] = []
+var match_serial: int = 0
+var net_puzzle: Dictionary:
+	get: return net_puzzle_state()
+var _local_action_id: int = 0
 var room_pending_bonus: int = 0  # bônus entre fases da sala (servidor)
 var elapsed: float = 0.0
 var max_height_ratio: float = 0.0
@@ -98,6 +104,9 @@ func goal_y() -> float:
 
 
 func restart(pending_bonus: int) -> void:
+	if original_queue.is_empty():
+		original_queue = stage.piece_queue.duplicate()
+	stage.piece_queue = original_queue.duplicate()
 	_clear_roots()
 	for piece: Piece in pieces:
 		if is_instance_valid(piece):
@@ -113,7 +122,11 @@ func restart(pending_bonus: int) -> void:
 	frozen.clear()
 	frozen_piece = null
 	freeze_timer = 0.0
-	net_puzzle = {}
+	if puzzle_run != null:
+		puzzle_run.cancel()
+	puzzle_run = null
+	match_serial += 1
+	_local_action_id = 0
 	cast_events.clear()
 	last_dropped = null
 	last_drop_elapsed = -100.0
@@ -438,6 +451,8 @@ func can_cast_ability_for(requested_mage_id: String) -> bool:
 
 
 func _spawn_ghost() -> void:
+	if puzzle_run != null and puzzle_run.choice_pending:
+		return
 	if queue_index >= stage.piece_queue.size():
 		has_ghost = false
 		return
@@ -483,7 +498,8 @@ func height_ratio() -> float:
 
 func puzzle_available() -> bool:
 	return mode == Mode.SOLO and phase == Phase.PLAYING \
-		and not puzzle_done and not stage.during_puzzle_path.is_empty() \
+		and not puzzle_done and (puzzle_run == null or puzzle_run.status == "ACTIVE") \
+		and not stage.during_puzzle_path.is_empty() \
 		and max_height_ratio >= PUZZLE_HEIGHT_RATIO
 
 
@@ -530,14 +546,10 @@ func update_timers(delta: float) -> void:
 			_release_root_set(root_set)
 	if not roots_sets.is_empty():
 		roots_timer = float(roots_sets[-1].get("timer", 0.0))
-	# Puzzle coletivo em rede: prazo do momento durante a fase.
-	if mode == Mode.SERVER and bool(net_puzzle.get("active", false)) \
-			and float(net_puzzle.get("deadline", -1.0)) > 0.0:
-		net_puzzle["deadline"] = float(net_puzzle["deadline"]) - delta
-		if float(net_puzzle["deadline"]) <= 0.0:
-			net_puzzle["active"] = false
-			net_puzzle["expired"] = true
-			message_requested.emit("✦ O momento das runas passou…", 2.6)
+	if puzzle_run != null:
+		puzzle_run.expire(Time.get_ticks_msec())
+		if puzzle_run.choice_pending and puzzle_run.choice_deadline_msec > 0 and Time.get_ticks_msec() >= puzzle_run.choice_deadline_msec:
+			local_puzzle_action("choose_next", {"option": 0})
 	if pending_spawn_timer > 0.0:
 		pending_spawn_timer -= delta
 		if pending_spawn_timer <= 0.0:
@@ -586,15 +598,16 @@ func physics_step(delta: float) -> void:
 	if mode == Mode.SOLO and not puzzle_notified and not puzzle_done \
 			and max_height_ratio >= PUZZLE_HEIGHT_RATIO \
 			and not stage.during_puzzle_path.is_empty():
+		ensure_during_puzzle()
 		puzzle_notified = true
 		message_requested.emit(
-			"✦ As runas da clareira despertaram! Toque em ✦ Runas.", 3.2)
+			"✦ %s disponível! Abra o puzzle quando quiser." % puzzle_run.definition.title, 3.2)
 		hud_changed.emit()
-	if mode == Mode.SERVER and net_puzzle.is_empty() \
+	if mode == Mode.SERVER and puzzle_run == null \
 			and max_height_ratio >= PUZZLE_HEIGHT_RATIO \
 			and not stage.during_puzzle_path.is_empty():
-		_open_net_puzzle(load(stage.during_puzzle_path), 60.0)
-		message_requested.emit("✦ Runas Coletivas! Toquem na sequência juntos (60 s) — a construção não para!", 3.6)
+		ensure_during_puzzle()
+		message_requested.emit("✦ %s! Desafio coletivo disponível; a construção continua." % puzzle_run.definition.title, 3.6)
 	var highest: Piece = _highest_settled_piece()
 	var max_speed: float = 0.0
 	var max_angular: float = 0.0
@@ -648,6 +661,10 @@ func _check_lost_pieces() -> void:
 
 
 func finish(won: bool, reason: String = "") -> void:
+	if phase != Phase.PLAYING:
+		return
+	if puzzle_run != null:
+		puzzle_run.cancel()
 	phase = Phase.WON if won else Phase.LOST
 	var pieces_left: int = stage.piece_queue.size() - queue_index \
 		+ (1 if has_ghost else 0)
@@ -671,83 +688,104 @@ func finish(won: bool, reason: String = "") -> void:
 	match_finished.emit(won, reason, pieces_left, stars, show_between)
 
 
-func _open_net_puzzle(definition: PuzzleDefinition, deadline: float) -> void:
-	net_puzzle = {
-		"kind": definition.kind, "title": definition.title,
-		"instruction": definition.instruction, "clue": definition.clue,
-		"sequence": definition.sequence.duplicate(),
-		"reward": definition.reward_points, "progress": 0,
-		"attempts": 1, "active": true, "done": false, "expired": false,
-		"deadline": deadline,
-	}
+func ensure_during_puzzle() -> PuzzleRun:
+	if puzzle_run == null and phase == Phase.PLAYING and max_height_ratio >= PUZZLE_HEIGHT_RATIO:
+		var legacy: PuzzleDefinition = load(stage.during_puzzle_path)
+		var selected: PuzzleDefinition = PuzzleRegistry.select_definition(legacy, puzzle_history)
+		_open_net_puzzle(selected, float(selected.network_seconds))
+	return puzzle_run
 
 
-## Retorna "correct" | "wrong" | "solved" | "" (recusado).
+func _open_net_puzzle(definition: PuzzleDefinition, _deadline: float) -> void:
+	if puzzle_run != null:
+		puzzle_run.cancel()
+	puzzle_run = PuzzleRun.new(definition, "%d:%d" % [get_instance_id(), match_serial],
+		int(Time.get_ticks_msec()), mode == Mode.SERVER, definition.kind == "ordem")
 
 
-func press_net_puzzle_rune(rune_id: String, slot: int) -> String:
-	if mode != Mode.SERVER or not bool(net_puzzle.get("active", false)):
+func local_puzzle_action(action: String, payload: Dictionary) -> String:
+	if puzzle_run == null:
+		return "Puzzle indisponível."
+	_local_action_id += 1
+	return apply_puzzle_action({"version": PuzzleRun.PROTOCOL_VERSION,
+		"instance_id": puzzle_run.instance_id, "revision": puzzle_run.revision,
+		"action_id": _local_action_id, "action": action, "payload": payload}, 0)
+
+
+func apply_puzzle_action(message: Dictionary, actor: int) -> String:
+	if mode == Mode.CLIENT or puzzle_run == null:
+		return "Puzzle indisponível."
+	if puzzle_run.between != (phase == Phase.WON):
+		return "A partida mudou."
+	if message.get("action") == "choose_next":
+		var error: String = puzzle_run.validate_envelope(message, actor)
+		if not error.is_empty():
+			return error
+		var payload: Dictionary = message["payload"]
+		if not puzzle_run.choice_pending or not PuzzleRun.valid_integer(payload.get("option"), 0, puzzle_run.choice_options.size() - 1):
+			return "Escolha indisponível."
+		# A janela segura apenas o nascimento da próxima peça, não a torre.
+		var chosen: int = queue_index + int(payload["option"])
+		var original: String = stage.piece_queue[queue_index]
+		stage.piece_queue[queue_index] = stage.piece_queue[chosen]
+		stage.piece_queue[chosen] = original
+		puzzle_run.choice_pending = false
+		puzzle_run.revision += 1
+		if not has_ghost:
+			_spawn_ghost()
+		ghost_changed.emit()
+		hud_changed.emit()
 		return ""
-	if rune_id not in RuneCatalog.ORDER:
-		return ""
-	var sequence: Array = net_puzzle.get("sequence", [])
-	var progress: int = int(net_puzzle.get("progress", 0))
-	if progress >= sequence.size():
-		return ""
-	if rune_id != str(sequence[progress]):
-		net_puzzle["progress"] = 0
-		net_puzzle["attempts"] = int(net_puzzle.get("attempts", 1)) + 1
-		_record_event("puzzle_wrong", slot, "", Vector2(center_x, 200))
-		return "wrong"
-	progress += 1
-	net_puzzle["progress"] = progress
-	if progress < sequence.size():
-		_record_event("puzzle_ok", slot, "", Vector2(center_x, 200))
-		return "correct"
-	net_puzzle["active"] = false
-	net_puzzle["done"] = true
-	_record_event("puzzle_solved", slot, "", Vector2(center_x, 200))
-	if str(net_puzzle.get("kind", "")) == "memoria":
-		puzzle_done = true
-		puzzle_bonus = int(net_puzzle.get("reward", 300))
-		reset_all_cooldowns()
-		message_requested.emit(
-			"✦ Runas Coletivas resolvidas! +%d pts e habilidades recarregadas!"
-			% puzzle_bonus, 3.4)
-	else:
-		room_pending_bonus = int(net_puzzle.get("reward", 500))
+	var previous_attempts: int = puzzle_run.session.attempts
+	var result: String = puzzle_run.dispatch(message, actor, Time.get_ticks_msec())
+	if result.is_empty():
+		_record_event("puzzle_wrong" if puzzle_run.session.attempts > previous_attempts else "puzzle_ok", -1, "", Vector2(center_x, 200))
+		_grant_puzzle_reward()
+		hud_changed.emit()
+	return result
+
+
+func _grant_puzzle_reward() -> void:
+	if puzzle_run == null or not puzzle_run.take_reward():
+		return
+	var definition: PuzzleDefinition = puzzle_run.definition
+	_record_event("puzzle_solved", -1, "", Vector2(center_x, 200))
+	if puzzle_run.between:
+		room_pending_bonus = definition.reward_points
 		between_puzzle_solved.emit(room_pending_bonus)
-		message_requested.emit(
-			"✦ Puzzle da Floresta resolvido! +%d pts na próxima partida."
-			% room_pending_bonus, 3.4)
-	hud_changed.emit()
-	return "solved"
+	else:
+		puzzle_done = true
+		puzzle_bonus = definition.reward_points
+		match definition.reward_kind:
+			"recharge": reset_all_cooldowns()
+			"reserve": stage.piece_queue.append("bloco:madeira")
+			"choose_next":
+				for i: int in range(queue_index, mini(queue_index + 3, stage.piece_queue.size())):
+					puzzle_run.choice_options.append(stage.piece_queue[i])
+				puzzle_run.choice_pending = not puzzle_run.choice_options.is_empty()
+				if mode == Mode.SERVER and puzzle_run.choice_pending:
+					puzzle_run.choice_deadline_msec = Time.get_ticks_msec() + 15000
+	message_requested.emit("✦ %s resolvido! %s" % [definition.title,
+		"+500 pontos na próxima fase" if puzzle_run.between else definition.reward_label], 3.4)
 
 
-## Estado público do puzzle p/ snapshot/HUD (sequência só na memória;
-## na ordem, a pista é o desafio e a sequência não viaja).
+## Compatibilidade de entrada de runas, usando a mesma sessão e recompensa.
+func press_net_puzzle_rune(rune_id: String, _slot: int) -> String:
+	if mode != Mode.SERVER or puzzle_run == null or puzzle_run.definition.kind not in ["memoria", "ordem"]:
+		return ""
+	var attempts_before: int = puzzle_run.session.attempts
+	var error: String = local_puzzle_action("press", {"rune": rune_id})
+	if not error.is_empty():
+		return ""
+	if puzzle_run.status == "REWARDED":
+		return "solved"
+	var wrong: bool = puzzle_run.session.attempts > attempts_before
+	_record_event("puzzle_wrong" if wrong else "puzzle_ok", _slot, "", Vector2(center_x, 200))
+	return "wrong" if wrong else "correct"
 
 
 func net_puzzle_state() -> Dictionary:
-	if net_puzzle.is_empty():
-		return {}
-	var state: Dictionary = {
-		"kind": str(net_puzzle.get("kind", "")),
-		"title": str(net_puzzle.get("title", "")),
-		# Instrução é texto fixo do painel; não viaja a 20 Hz.
-		"clue": str(net_puzzle.get("clue", "")),
-		"progress": int(net_puzzle.get("progress", 0)),
-		"length": (net_puzzle.get("sequence", []) as Array).size(),
-		"attempts": int(net_puzzle.get("attempts", 1)),
-		"active": bool(net_puzzle.get("active", false)),
-		"done": bool(net_puzzle.get("done", false)),
-		"expired": bool(net_puzzle.get("expired", false)),
-		"reward": int(net_puzzle.get("reward", 0)),
-		"deadline": float(net_puzzle.get("deadline", -1.0)),
-	}
-	if state["kind"] == "memoria":
-		state["sequence"] = (net_puzzle.get("sequence", []) as Array).duplicate()
-	return state
+	return puzzle_run.public_state(Time.get_ticks_msec()) if puzzle_run != null else {}
 
 
 func force_spawn_next() -> void:

@@ -31,8 +31,8 @@ func is_open() -> bool:
 	return visible
 
 
-func open(definition: PuzzleDefinition) -> void:
-	_session = PuzzleSession.new(definition)
+func open(definition: PuzzleDefinition, existing_session: PuzzleSession = null) -> void:
+	_session = existing_session if existing_session != null else PuzzleSession.new(definition)
 	_title_label.text = "✦ " + definition.title
 	_instruction_label.text = definition.instruction
 	if not definition.clue.is_empty():

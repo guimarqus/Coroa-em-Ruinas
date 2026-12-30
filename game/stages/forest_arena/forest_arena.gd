@@ -125,6 +125,7 @@ var _hud: Hud
 var _hud_presenter: ArenaHudPresenter = ArenaHudPresenter.new()
 var _client_view: ArenaClientView = ArenaClientView.new()
 var _puzzle_panel: RunePuzzlePanel
+var _construction_panel: ConstructionPuzzlePanel
 var _roots_lines: Array[Line2D] = []
 var _effects: ArenaEffects
 var _leaving_to_lobby: bool = false
@@ -154,6 +155,12 @@ func _init() -> void:
 	_sim.cast_presented.connect(_on_sim_cast_presented)
 	_sim.between_puzzle_solved.connect(_on_between_puzzle_solved)
 	_sim.match_finished.connect(_on_match_finished)
+
+
+func _exit_tree() -> void:
+	# A vista nasce junto da arena, mas não entra na árvore no headless.
+	if is_instance_valid(_client_view) and _client_view.get_parent() == null:
+		_client_view.free()
 
 
 func _ready() -> void:
@@ -218,6 +225,10 @@ func _ready() -> void:
 		_puzzle_panel.solved.connect(_on_puzzle_solved)
 		_puzzle_panel.closed.connect(_on_puzzle_closed)
 		add_child(_puzzle_panel)
+		_construction_panel = ConstructionPuzzlePanel.new()
+		_construction_panel.action_requested.connect(_on_construction_action)
+		_construction_panel.closed.connect(_on_puzzle_closed)
+		add_child(_construction_panel)
 	# Servidor não tem HUD, mas snapshot_state usa hud_state do presenter.
 	_hud_presenter.setup(_sim, _hud)
 	if mode == Mode.CLIENT:
@@ -225,6 +236,8 @@ func _ready() -> void:
 		NetSession.current.disconnected.connect(_push_hud)
 		NetSession.current.intent_rejected.connect(
 			func(_intent: String, reason: String) -> void:
+				if _intent == "puzzle_action" and _construction_panel != null:
+					_construction_panel.show_error(reason)
 				_local_message = "⚠ " + reason
 				_local_message_until_msec = Time.get_ticks_msec() + 2600
 				_push_hud())
@@ -246,6 +259,7 @@ func _ready() -> void:
 
 func _resolve_match_config() -> void:
 	if mode == Mode.SOLO:
+		_sim.puzzle_history = GameSession.puzzle_history
 		if requested_stage_index >= 0:
 			stage_index = requested_stage_index
 		elif GameSession.next_stage_index >= 0:
@@ -290,6 +304,7 @@ func goal_y() -> float:
 
 
 func restart_match() -> void:
+	_close_puzzle_views()
 	var pending: int = 0
 	if mode == Mode.SOLO and progress_enabled:
 		pending = SaveGame.pending_bonus()
@@ -361,7 +376,13 @@ func _send_client_intent(intent: int, value: float) -> void:
 		Intent.RESTART, Intent.NEXT_STAGE, Intent.TO_LOBBY:
 			NetSession.current.send_intent(intent, value)
 		Intent.PUZZLE:
-			if _hud != null:
+			var puzzle: Dictionary = SafeConvert.as_dict(_net_state.get("puzzle", {}))
+			if PuzzleRegistry.DEFINITIONS.has(puzzle.get("kind", "")):
+				if _construction_panel.is_open():
+					_construction_panel.close_panel()
+				else:
+					_construction_panel.open(puzzle, true)
+			elif _hud != null:
 				_hud.toggle_net_puzzle()
 
 
@@ -547,40 +568,56 @@ func force_spawn_next() -> void:
 
 
 func open_during_puzzle() -> bool:
-	if not puzzle_available() or _puzzle_panel == null \
-			or _puzzle_panel.is_open():
+	if not puzzle_available() or _puzzle_panel == null or _puzzle_panel.is_open() or _construction_panel.is_open():
 		return false
-	var definition: PuzzleDefinition = load(stage.during_puzzle_path)
-	_puzzle_panel.open(definition)
+	var run: PuzzleRun = _sim.ensure_during_puzzle()
+	if run == null:
+		return false
+	if run.definition.kind == "memoria":
+		_puzzle_panel.open(run.definition, run.session)
+	else:
+		_construction_panel.open(run.public_state(Time.get_ticks_msec()), false)
 	get_tree().paused = true
 	return true
 
 
 func _on_puzzle_solved(definition: PuzzleDefinition) -> void:
+	var run: PuzzleRun = _sim.puzzle_run
+	if run == null or run.definition != definition or not run.session.solved or run.status != "ACTIVE":
+		return
+	run.status = "SOLVED"
+	_sim._grant_puzzle_reward()
 	get_tree().paused = false
-	if definition.kind == "memoria":
-		# Recompensa ligada à construção: habilidade recarregada + pontos.
-		_puzzle_done = true
-		_puzzle_bonus = definition.reward_points
-		reset_all_cooldowns()
-		_message = "✦ Runas certas! Habilidade recarregada +%d pts" \
-			% definition.reward_points
-		_message_timer = 2.6
+	_push_hud()
+
+
+func _on_construction_action(action: String, payload: Dictionary) -> void:
+	if mode == Mode.CLIENT:
+		NetSession.current.send_puzzle_action(_construction_panel.state, action, payload)
+		return
+	var error: String = _sim.local_puzzle_action(action, payload)
+	_construction_panel.update_state(_sim.net_puzzle_state())
+	if not error.is_empty():
+		_construction_panel.show_error(error)
 	else:
-		# Entre fases: bônus guardado para a próxima fase (no save).
-		if progress_enabled:
-			SaveGame.set_pending_bonus(definition.reward_points)
-			SaveGame.mark_between_puzzle_done(str(stage.id))
-		if not _result.is_empty():
-			_result["show_between_puzzle"] = false
-			_result["body"] = str(_result.get("body", "")) \
-				+ "\n✦ Puzzle da Floresta: +%d pts na próxima fase!" \
-				% definition.reward_points
+		AudioDirector.play_sfx("puzzle_ok", 0.4)
 	_push_hud()
 
 
 func _on_puzzle_closed() -> void:
-	get_tree().paused = false
+	if mode == Mode.SOLO:
+		if _sim.puzzle_run != null and _sim.puzzle_run.choice_pending:
+			_sim.local_puzzle_action("choose_next", {"option": 0})
+		get_tree().paused = false
+
+
+func _close_puzzle_views() -> void:
+	if _puzzle_panel != null:
+		_puzzle_panel.visible = false
+	if _construction_panel != null:
+		_construction_panel.visible = false
+	if mode == Mode.SOLO and is_inside_tree():
+		get_tree().paused = false
 
 
 func _on_result_action(action: String) -> void:
@@ -608,7 +645,12 @@ func _on_result_action(action: String) -> void:
 		"between_puzzle":
 			if not stage.between_puzzle_path.is_empty() \
 					and _puzzle_panel != null:
-				_puzzle_panel.open(load(stage.between_puzzle_path))
+				if progress_enabled and SaveGame.between_puzzle_done(str(stage.id)):
+					return
+				if _sim.puzzle_run == null or not _sim.puzzle_run.between:
+					_sim._open_net_puzzle(load(stage.between_puzzle_path), -1.0)
+				if _sim.puzzle_run.status == "ACTIVE":
+					_puzzle_panel.open(_sim.puzzle_run.definition, _sim.puzzle_run.session)
 		"map":
 			GameSession.requested_menu_screen = "map"
 			get_tree().change_scene_to_file(MENU_SCENE)
@@ -635,7 +677,7 @@ func _process(delta: float) -> void:
 	if mode == Mode.CLIENT:
 		if _phase == Phase.PLAYING and _has_ghost:
 			var move: float = Input.get_axis("ui_left", "ui_right")
-			if move != 0.0:
+			if move != 0.0 and not _construction_panel.is_open():
 				apply_intent(Intent.MOVE_BY, move * KEY_MOVE_SPEED * delta)
 		_move_flush_timer += delta
 		if _move_flush_timer >= 0.05:
@@ -644,7 +686,7 @@ func _process(delta: float) -> void:
 	elif _phase == Phase.PLAYING:
 		if mode == Mode.SOLO:
 			var move: float = Input.get_axis("ui_left", "ui_right")
-			if move != 0.0 and _has_ghost:
+			if move != 0.0 and _has_ghost and not _construction_panel.is_open():
 				apply_intent(Intent.MOVE_BY, move * KEY_MOVE_SPEED * delta)
 		_sim.update_timers(delta)
 	# HUD periódico a 10 Hz; mudanças de estado chamam _push_hud() na hora.
@@ -698,6 +740,9 @@ func _on_sim_cast_presented(cast_mage_id: String, _slot: int,
 
 
 func _on_between_puzzle_solved(reward: int) -> void:
+	if mode == Mode.SOLO and progress_enabled:
+		SaveGame.set_pending_bonus(reward)
+		SaveGame.mark_between_puzzle_done(str(stage.id))
 	if not _result.is_empty():
 		_result["show_between_puzzle"] = false
 		_result["body"] = str(_result.get("body", "")) \
@@ -707,6 +752,7 @@ func _on_between_puzzle_solved(reward: int) -> void:
 
 func _on_match_finished(won: bool, reason: String, pieces_left: int,
 		stars: int, show_between: bool) -> void:
+	_close_puzzle_views()
 	_message_timer = 0.0
 	if mode == Mode.SOLO:
 		_finish_solo(won, reason, pieces_left, stars, show_between)
@@ -799,6 +845,8 @@ func _finish_server(won: bool, reason: String, pieces_left: int,
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _construction_panel != null and _construction_panel.is_open() and event is InputEventKey:
+		return
 	if mode == Mode.SERVER:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -842,6 +890,8 @@ func _hud_state() -> Dictionary:
 
 
 func _push_hud() -> void:
+	if _construction_panel != null and _construction_panel.is_open():
+		_construction_panel.update_state(SafeConvert.as_dict(_net_state.get("puzzle", {})) if mode == Mode.CLIENT else _sim.net_puzzle_state())
 	_hud_presenter.push(_net_state, _message, _local_message,
 		_local_message_until_msec, _result)
 

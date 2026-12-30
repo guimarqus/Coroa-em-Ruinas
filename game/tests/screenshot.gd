@@ -10,6 +10,9 @@ extends Node
 ## Save/configurações isolados de screenshot (não toca no progresso real).
 
 var _arena: ForestArena
+var _puzzle_kind: String = ""
+var _puzzle_status: String = ""
+var _network_layout: bool = false
 
 
 func _ready() -> void:
@@ -25,7 +28,13 @@ func _ready() -> void:
 	var player_name: String = "Voce"
 	var code_file: String = ""
 	for arg: String in OS.get_cmdline_user_args():
-		if arg.begins_with("--out="):
+		if arg.begins_with("--puzzle="):
+			_puzzle_kind = arg.trim_prefix("--puzzle=")
+		elif arg.begins_with("--puzzle-status="):
+			_puzzle_status = arg.trim_prefix("--puzzle-status=")
+		elif arg == "--network-layout":
+			_network_layout = true
+		elif arg.begins_with("--out="):
 			out_name = arg.trim_prefix("--out=")
 		elif arg.begins_with("--scene="):
 			scene = arg.trim_prefix("--scene=")
@@ -92,6 +101,22 @@ func _setup_arena(scene: String, stage_index: int, mage_id: String) -> void:
 		_arena.apply_intent(ForestArena.Intent.MOVE_TO, center + offset)
 		_arena.drop_ghost()
 		await get_tree().create_timer(1.15).timeout
+	if PuzzleRegistry.DEFINITIONS.has(_puzzle_kind):
+		_arena._max_height_ratio = 0.5
+		_arena._sim.puzzle_run = PuzzleRun.new(PuzzleRegistry.DEFINITIONS[_puzzle_kind], "capture", 42, _network_layout)
+		_arena.open_during_puzzle()
+		if _puzzle_status == "solved":
+			var helper: Node = load("res://tests/puzzle_expansion_tests.gd").new()
+			for action: Dictionary in helper.solution_actions(_arena._sim.puzzle_run.session):
+				if not _arena._sim.puzzle_run.session.solved:
+					_arena._on_construction_action(action["action"], action["payload"])
+			helper.free()
+		elif _puzzle_status == "failed":
+			_arena._sim.puzzle_run.deadline_msec = Time.get_ticks_msec()
+			_arena._sim.puzzle_run.expire(Time.get_ticks_msec())
+		_arena._construction_panel.open(_arena._sim.net_puzzle_state(), _network_layout)
+		await get_tree().create_timer(0.3).timeout
+		return
 	match scene:
 		"arena":
 			if mage_id in ["gelo", "natureza"]:

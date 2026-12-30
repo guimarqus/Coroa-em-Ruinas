@@ -32,3 +32,22 @@ func press(rune_id: String) -> int:
 
 func sequence_length() -> int:
 	return definition.sequence.size() if definition != null else 0
+
+
+## Contrato comum; regras de grades vivem em subclasses, sem dependência de UI.
+func apply_action(action: String, payload: Dictionary) -> bool:
+	if action != "press" or not payload.get("rune") is String:
+		return false
+	if payload["rune"] not in RuneCatalog.ORDER:
+		return false
+	return press(payload["rune"]) != PressResult.IGNORED
+
+
+func board_state() -> Dictionary:
+	return {}
+
+
+func reset() -> void:
+	progress = 0
+	attempts += 1
+	solved = false

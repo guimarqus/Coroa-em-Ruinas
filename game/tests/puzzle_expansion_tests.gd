@@ -1,0 +1,272 @@
+extends Node
+## Regras puras, lifecycle, integração solo e servidor WebSocket real local.
+var passed: int = 0
+var failed: int = 0
+var action_serial: int = 0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	SaveGame.use_path_for_test("user://puzzle_expansion_test.json")
+	_test_generators()
+	_test_lifecycle()
+	await _test_solo()
+	await _test_network()
+	print("[PUZZLES] Resultado: %d passaram, %d falharam" % [passed, failed])
+	get_tree().quit(0 if failed == 0 else 1)
+
+
+func check(description: String, success: bool) -> void:
+	if success:
+		passed += 1
+	else:
+		failed += 1
+	print("[PUZZLES] %s %s" % ["PASS" if success else "FAIL", description])
+
+
+func _test_generators() -> void:
+	for size: int in [3, 4, 5]:
+		var valid: bool = true
+		var layouts: Dictionary = {}
+		for seed_value: int in 100:
+			var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["rune_circuit"].duplicate(true)
+			definition.parameters = {"size": size}
+			var session := CircuitSession.new(definition, seed_value)
+			var repeated := CircuitSession.new(definition, seed_value)
+			valid = valid and not session.solved and session.cells == repeated.cells
+			layouts[str(session.cells)] = true
+			for i: int in session.cells.size():
+				for turn: int in 4:
+					if session.cells[i] == session.solution[i]:
+						break
+					session.apply_action("rotate", {"cell": i})
+			valid = valid and session.solved
+			session.reset()
+			valid = valid and not session.solved
+		check("circuito %dx%d: seeds 0–99 reproduzíveis, solucionáveis, não triviais, diversas e reset" % [size, size], valid and layouts.size() > 90)
+	var circuit := CircuitSession.new(PuzzleRegistry.DEFINITIONS["rune_circuit"], 2)
+	var before: Array[int] = circuit.cells.duplicate()
+	check("circuito: índice/tipo inválido recusado", not circuit.apply_action("rotate", {"cell": []}) and not circuit.apply_action("rotate", {"cell": -1}))
+	circuit.apply_action("rotate", {"cell": 1})
+	check("circuito: girar não altera vizinho", circuit.cells[0] == before[0] and circuit.cells[2] == before[2])
+	circuit.cells = [2, 1, 0, 0, 0, 0, 0, 0, 0]
+	circuit._refresh()
+	check("circuito: sem saída recíproca não conduz", circuit.energized == [0] and not circuit.solved)
+	circuit.cells.fill(15)
+	circuit._refresh()
+	check("circuito: ciclos terminam e solução alternativa é aceita", circuit.solved and circuit.energized.size() == 9)
+	var balance_ok: bool = true
+	for seed_value: int in 100:
+		var session := BalanceSession.new(PuzzleRegistry.DEFINITIONS["ancestral_balance"], seed_value)
+		var solution: Array = _balance_solution(session.target)
+		balance_ok = balance_ok and not solution.is_empty()
+		for i: int in solution.size():
+			for n: int in int(solution[i]):
+				session.apply_action("add", {"material": i})
+		balance_ok = balance_ok and session.solved
+		session.reset()
+		balance_ok = balance_ok and session.total() == 0
+	check("balança: seeds 0–99 têm solução com estoque disponível e reset conserva estoque", balance_ok)
+	var balance := BalanceSession.new(PuzzleRegistry.DEFINITIONS["ancestral_balance"])
+	balance.target = 6
+	for i: int in [1, 1, 0, 0]:
+		balance.apply_action("add", {"material": i})
+	check("balança: duas pedras e duas madeiras vencem", balance.solved)
+	balance.reset()
+	for i: int in [2, 1, 0]:
+		balance.apply_action("add", {"material": i})
+	check("balança: cristal, pedra e madeira também vencem", balance.solved)
+	check("balança: estoque não pode ficar negativo", not balance.apply_action("add", {"material": 2}))
+	var fit := CrownFitSession.new(PuzzleRegistry.DEFINITIONS["crown_fit"])
+	check("encaixe: fora da máscara e borda recusados", not fit.apply_action("place", {"piece": 0, "x": 1, "y": 0, "rotation": 0}) and not fit.apply_action("place", {"piece": 0, "x": 3, "y": 2, "rotation": 1}))
+	fit.apply_action("place", {"piece": 1, "x": 0, "y": 0, "rotation": 2})
+	check("encaixe: sobreposição recusada sem alterar a peça", not fit.apply_action("place", {"piece": 0, "x": 0, "y": 0, "rotation": 0}) and fit.placements[0] == null)
+	fit.apply_action("place", {"piece": 0, "x": 3, "y": 0, "rotation": 0})
+	fit.apply_action("place", {"piece": 2, "x": 1, "y": 1, "rotation": 3})
+	check("encaixe: solução alternativa com peças equivalentes e rotações", fit.solved)
+	fit.reset()
+	check("encaixe: reset e retirada conservam fragmentos", fit.occupied().is_empty() and not fit.apply_action("return", {"piece": 0}))
+	var history: Array[String] = []
+	var kinds: Array[String] = []
+	var legacy: PuzzleDefinition = load("res://puzzles/data/durante_fase1.tres")
+	for i: int in 8:
+		kinds.append(PuzzleRegistry.select_definition(legacy, history).kind)
+	check("seleção: todos os quatro tipos antes de repetir", kinds == PuzzleRegistry.ORDER + PuzzleRegistry.ORDER)
+
+
+func _balance_solution(target: int) -> Array:
+	for a: int in 4:
+		for b: int in 3:
+			for c: int in 2:
+				if a + b * 2 + c * 3 == target:
+					return [a, b, c]
+	return []
+
+
+func envelope(run: PuzzleRun, action: String, payload: Dictionary) -> Dictionary:
+	action_serial += 1
+	return {"version": 1, "instance_id": run.instance_id, "revision": run.revision,
+		"action_id": action_serial, "action": action, "payload": payload}
+
+
+func _test_lifecycle() -> void:
+	var run := PuzzleRun.new(PuzzleRegistry.DEFINITIONS["rune_circuit"], "test", 5, true)
+	var message: Dictionary = envelope(run, "rotate", {"cell": 0})
+	check("sessão: ação válida", run.dispatch(message, 1, Time.get_ticks_msec()).is_empty())
+	var revision: int = run.revision
+	check("sessão: replay não gira novamente", not run.dispatch(message, 1, Time.get_ticks_msec()).is_empty() and run.revision == revision)
+	message = envelope(run, "rotate", {"cell": 1})
+	message["revision"] = -1
+	check("sessão: revisão antiga recusada", not run.dispatch(message, 2, Time.get_ticks_msec()).is_empty())
+	message = envelope(run, "rotate", {"cell": 1})
+	message["instance_id"] = "outra-partida"
+	check("sessão: partida antiga recusada", not run.dispatch(message, 2, Time.get_ticks_msec()).is_empty())
+	run.expire(run.deadline_msec)
+	check("sessão: deadline do servidor encerra", run.status == "FAILED" and not run.dispatch(envelope(run, "rotate", {"cell": 0}), 1, Time.get_ticks_msec()).is_empty())
+	run = PuzzleRun.new(PuzzleRegistry.DEFINITIONS["ancestral_balance"], "reward", 0, false)
+	for action: Dictionary in solution_actions(run.session):
+		run.dispatch(envelope(run, action["action"], action["payload"]), 1, Time.get_ticks_msec())
+	check("sessão: recompensa só uma vez", run.take_reward() and not run.take_reward())
+	var secret := PuzzleRun.new(load("res://puzzles/data/entre_fase1.tres"), "order", 1, true, true)
+	check("sessão: ordenação não expõe resposta", not secret.public_state(Time.get_ticks_msec()).has("sequence"))
+	secret.cancel()
+	check("sessão: cancelamento terminal", secret.status == "CANCELLED")
+
+
+func solution_actions(session: PuzzleSession) -> Array[Dictionary]:
+	var actions: Array[Dictionary] = []
+	if session is CircuitSession:
+		var circuit: CircuitSession = session
+		for i: int in circuit.cells.size():
+			var mask: int = circuit.cells[i]
+			for turn: int in 4:
+				if mask == circuit.solution[i]:
+					break
+				actions.append({"action": "rotate", "payload": {"cell": i}})
+				mask = CircuitSession.rotated(mask)
+	elif session is BalanceSession:
+		var solution: Array = _balance_solution((session as BalanceSession).target)
+		for i: int in solution.size():
+			for n: int in int(solution[i]):
+				actions.append({"action": "add", "payload": {"material": i}})
+	elif session is CrownFitSession:
+		for i: int in 3:
+			actions.append({"action": "place", "payload": {"piece": i, "x": [0, 3, 1][i], "y": [0, 0, 1][i], "rotation": 0}})
+	return actions
+
+
+func _test_solo() -> void:
+	for kind: String in PuzzleRegistry.DEFINITIONS:
+		var arena := ForestArena.new()
+		arena.requested_stage_index = 0
+		arena.progress_enabled = false
+		add_child(arena)
+		arena._max_height_ratio = 0.5
+		arena._sim._open_net_puzzle(PuzzleRegistry.DEFINITIONS[kind], -1)
+		var run: PuzzleRun = arena._sim.puzzle_run
+		check("solo %s: abre e pausa" % kind, arena.open_during_puzzle() and get_tree().paused)
+		var actions: Array[Dictionary] = solution_actions(run.session)
+		var first: Dictionary = actions.pop_front()
+		arena._construction_panel.action_requested.emit(first["action"], first["payload"])
+		var revision: int = run.revision
+		arena._construction_panel.close_panel()
+		arena.open_during_puzzle()
+		check("solo %s: reabrir preserva sessão/progresso" % kind, arena._sim.puzzle_run == run and run.revision == revision)
+		for action: Dictionary in actions:
+			if not run.session.solved:
+				arena._construction_panel.action_requested.emit(action["action"], action["payload"])
+		check("solo %s: recompensa autoritativa" % kind, run.status == "REWARDED" and arena._puzzle_done)
+		if kind == "ancestral_balance":
+			check("solo: reserva +1 sem duplicar", arena.stage.piece_queue.size() == arena._sim.original_queue.size() + 1)
+		if kind == "crown_fit":
+			var count: int = arena.stage.piece_queue.size()
+			var expected: String = run.choice_options[-1]
+			arena._construction_panel.action_requested.emit("choose_next", {"option": run.choice_options.size() - 1})
+			check("solo: escolha conserva fila", arena.stage.piece_queue.size() == count and arena.stage.piece_queue[arena._queue_index] == expected)
+		arena._construction_panel.close_panel()
+		check("solo %s: fechar retoma construção" % kind, not get_tree().paused)
+		arena.restart_match()
+		check("solo %s: reinício limpa efeito e sessão" % kind, arena._sim.puzzle_run == null and arena.stage.piece_queue == arena._sim.original_queue)
+		arena.queue_free()
+		await get_tree().process_frame
+
+
+func _send(peer: WebSocketPeer, message: Dictionary) -> void:
+	peer.send_text(JSON.stringify(message))
+
+
+func _poll(peers: Array[WebSocketPeer], seconds: float = 0.08) -> void:
+	var until: int = Time.get_ticks_msec() + int(seconds * 1000)
+	while Time.get_ticks_msec() < until:
+		for peer: WebSocketPeer in peers:
+			peer.poll()
+			while peer.get_available_packet_count() > 0:
+				peer.get_packet()
+		await get_tree().process_frame
+
+
+func _test_network() -> void:
+	var server: NetSession = NetSession.current
+	check("rede: servidor local iniciou", server.start_server(18921))
+	var peers: Array[WebSocketPeer] = []
+	for i: int in 4:
+		var peer := WebSocketPeer.new()
+		peer.connect_to_url("ws://127.0.0.1:18921")
+		peers.append(peer)
+	await _poll(peers, 0.4)
+	_send(peers[0], {"type": "create_room", "name": "P0", "mage_id": "gelo", "stage_index": 0})
+	await _poll(peers)
+	if server._rooms.is_empty():
+		check("rede: criação de sala", false)
+		return
+	var room: Dictionary = server._rooms.values()[0]
+	for i: int in range(1, 4):
+		_send(peers[i], {"type": "join_room", "code": room["code"], "name": "P%d" % i, "mage_id": "gelo"})
+		await _poll(peers)
+	check("rede: quatro magos repetidos entram", server._connected_count(room) == 4)
+	_send(peers[0], {"type": "intent", "intent": "start_match"})
+	await _poll(peers)
+	var arena: ForestArena = room["arena"]
+	for kind: String in PuzzleRegistry.DEFINITIONS:
+		arena._sim._open_net_puzzle(PuzzleRegistry.DEFINITIONS[kind], 90)
+		var run: PuzzleRun = arena._sim.puzzle_run
+		var actions: Array[Dictionary] = solution_actions(run.session)
+		var index: int = 0
+		var replay: Dictionary
+		for action: Dictionary in actions:
+			if run.session.solved:
+				break
+			var message: Dictionary = envelope(run, action["action"], action["payload"])
+			message["type"] = "intent"
+			message["intent"] = "puzzle_action"
+			_send(peers[index % 4], message)
+			replay = message
+			index += 1
+			await _poll(peers, 0.15)
+		check("rede %s: quatro jogadores contribuem fora da vez" % kind, run.status == "REWARDED")
+		var revision: int = run.revision
+		_send(peers[(index - 1) % 4], replay)
+		await _poll(peers)
+		check("rede %s: replay não concede prêmio novamente" % kind, run.revision == revision)
+		# Reconexão após prêmio mantém instância/status e não reaplica efeito.
+		peers[3].close()
+		await _poll(peers)
+		peers[3] = WebSocketPeer.new()
+		peers[3].connect_to_url("ws://127.0.0.1:18921")
+		await _poll(peers)
+		_send(peers[3], {"type": "join_room", "code": room["code"], "name": "P3", "mage_id": "gelo"})
+		await _poll(peers)
+		check("rede %s: reconexão mantém slot e recompensa" % kind, server._connected_count(room) == 4 and arena._sim.puzzle_run == run and run.revision == revision)
+		if run.choice_pending:
+			var choice: Dictionary = envelope(run, "choose_next", {"option": 1})
+			choice["type"] = "intent"
+			choice["intent"] = "puzzle_action"
+			_send(peers[2], choice)
+			await _poll(peers)
+			check("rede: escolha compartilhada e única", not run.choice_pending)
+	for peer: WebSocketPeer in peers:
+		peer.close()
+	await _poll(peers, 0.2)
+	server._tcp.stop()
+	server.mode = NetSession.Mode.SOLO
+	await get_tree().process_frame

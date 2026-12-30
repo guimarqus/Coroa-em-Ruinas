@@ -1,0 +1,29 @@
+class_name PuzzleRegistry
+extends RefCounted
+## Registro fechado: nunca recebe caminhos de rede/save.
+
+const DEFINITIONS: Dictionary = {
+	"rune_circuit": preload("res://puzzles/data/rune_circuit.tres"),
+	"ancestral_balance": preload("res://puzzles/data/ancestral_balance.tres"),
+	"crown_fit": preload("res://puzzles/data/crown_fit.tres"),
+}
+const ORDER: Array[String] = ["memoria", "rune_circuit", "ancestral_balance", "crown_fit"]
+
+
+static func select_definition(legacy: PuzzleDefinition, history: Array[String]) -> PuzzleDefinition:
+	# Histórico por campanha/sala: percorre todos os tipos antes de repetir.
+	for kind: String in ORDER:
+		if kind not in history:
+			history.append(kind)
+			if history.size() >= ORDER.size():
+				history.clear()
+			return legacy if kind == "memoria" else DEFINITIONS[kind]
+	return legacy
+
+
+static func create_session(definition: PuzzleDefinition, puzzle_seed: int) -> PuzzleSession:
+	match definition.kind:
+		"rune_circuit": return CircuitSession.new(definition, puzzle_seed)
+		"ancestral_balance": return BalanceSession.new(definition, puzzle_seed)
+		"crown_fit": return CrownFitSession.new(definition, puzzle_seed)
+		_: return PuzzleSession.new(definition)

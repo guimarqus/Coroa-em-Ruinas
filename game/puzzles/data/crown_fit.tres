@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" load_steps=2 format=3]
+[ext_resource type="Script" path="res://puzzles/puzzle_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"crown_fit"
+kind = "crown_fit"
+title = "Encaixe da Coroa"
+instruction = "Preencha a coroa sem sobrepor peças. Selecione um fragmento, gire e toque na grade para colocá-lo."
+reward_points = 0
+reward_kind = "choose_next"
+reward_label = "Escolha a próxima peça entre até 3 da sua fila"
+expected_seconds = 45
+network_seconds = 120
