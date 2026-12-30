@@ -4,7 +4,7 @@ Data: 2026-12-30
 Base auditada: branch `main`, HEAD `2ba6461` (`Etapa E: validacao final, fechamento da auditoria e versao 0.5.2-pos-auditoria`)  
 Especificação: `COROA_EM_RUINAS_ESPECIFICACAO_PUZZLES.md`, versão 1.0, 2026-12-30
 
-## 0. Estado em 2026-12-30 — lote MP08–MP11 entregue (`0.6.3-puzzles-mp08-mp11`)
+## 0. Estado em 2026-12-30 — lote MP12–MP15 entregue (`0.6.4-puzzles-mp12-mp15`)
 
 Lote de variedade MP08–MP11 fechado em 2026-12-30 (commits `534df51`
 Jardim, `88ad2cc` Labirinto, `955c103` Runas Amaldiçoadas, `48c05a0`
@@ -110,12 +110,29 @@ puzzle de memória; prazo de rede 90 s. Média (3×3) e difícil
 botão ↻/tecla R) são só parâmetros testados, ainda não
 selecionados em jogo. Seleção anti-repetição com **16 tipos**.
 
-Sigilos fora do estado público testados nos quatro tipos (seed,
-solução, regra/alvo da rodada atual). Suíte de puzzles **227/227** e
-harness solo **95/95** no fechamento (evidência 43, com limitações:
+**Fechamento do lote MP12–MP15** (2026-12-30, versão
+`0.6.4-puzzles-mp12-mp15`, evidência
+`docs/evidencias/44-puzzles-mp12-mp15.md`): os quatro tipos
+integrados ao marco de 40% (solo pausa sem limite; rede não modal
+com prazo do servidor de 90 s, ações idempotentes, recompensa
+única; protocolo inalterado, só ações novas no mesmo envelope).
+Validação final no ambiente do agente (headless/Xvfb — não é
+aparelho real): import 2 passadas limpas, `--check-only` nos 76
+scripts sem erro de parse, suíte de puzzles **333/333**, harness
+solo **95/95**, draw calls 79,0/110,0 sem regressão vs. baseline
+79/110,6, export Web + HTTP local 200, screenshots desktop/rede
+dos quatro tipos conferidas. Próxima entrega: **MP16–MP19**,
+depois dificuldade por fase/catálogo elegível (bolsa embaralhada,
+filtro bioma/modo/jogadores). Gate da Fase 4 inalterado.
+
+Sigilos fora do estado público testados nos tipos MP08–MP15
+(seed, solução, regra/alvo da rodada atual, mapa fragmento→casa).
+Suíte de puzzles **227/227** e harness solo **95/95** no fechamento
+do lote MP08–MP11 (evidência 43) e **333/333** + **95/95** no
+fechamento do lote MP12–MP15 (evidência 44; limitações:
 headless/Xvfb, sem aparelho real nem playtest). Próxima entrega:
-**MP12–MP15**, depois MP16–MP19 e dificuldade/catálogo elegível.
-Gate da Fase 4 inalterado.
+**MP16–MP19**, depois dificuldade/catálogo elegível. Gate da
+Fase 4 inalterado.
 
 ### Histórico do §0 — auditoria do commit 7db20ba e entrega MP04/MP07
 
@@ -188,9 +205,13 @@ roteiro party-3 (7/8 na suíte fase3, sessão isolada verde).
 3. ~~**Variedade MP08–MP11**~~ — feito em 2026-12-30
    (`0.6.3-puzzles-mp08-mp11`, evidência 43): Jardim, Labirinto
    (+ Visão do futuro), Runas Amaldiçoadas e Peça Intrusa; seleção
-   anti-repetição com 12 tipos. **Próxima entrega: MP12–MP15**,
-   depois MP16–MP19 em lotes: sessão pura + vista + definição +
-   testes de gerador/níveis + screenshot + evidência, um lote por
+   anti-repetição com 12 tipos.
+   ~~**Variedade MP12–MP15**~~ — feito em 2026-12-30
+   (`0.6.4-puzzles-mp12-mp15`, evidência 44): Coroa Simétrica,
+   Portal das Sombras, Gravidade Perdida e Grimório Rasgado;
+   seleção anti-repetição com 16 tipos. **Próxima entrega:
+   MP16–MP19** em lote: sessão pura + vista + definição + testes
+   de gerador/níveis + screenshot + evidência, um lote por
    entrega.
 4. **Dificuldade e catálogo**: escalar circuito/balança/encaixe por
    fase, filtro de elegibilidade (bioma/modo/jogadores) e bolsa
