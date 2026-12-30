@@ -33,15 +33,15 @@ func _ready() -> void:
 	_panel.add_theme_stylebox_override("panel", MedievalUI.dark_panel())
 	add_child(_panel)
 	_content = VBoxContainer.new()
-	_content.add_theme_constant_override("separation", 6)
+	_content.add_theme_constant_override("separation", 4)
 	_panel.add_child(_content)
-	_title = _label(26, MedievalUI.GOLD)
-	_instruction = _label(18)
+	_title = _label(24, MedievalUI.GOLD)
+	_instruction = _label(16)
 	_instruction.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_clock = _label(16)
-	_reward = _label(17, MedievalUI.GOLD)
+	_clock = _label(15)
+	_reward = _label(16, MedievalUI.GOLD)
 	_reward.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_feedback = _label(17)
+	_feedback = _label(16)
 	_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_content.add_child(_title)
 	_content.add_child(_instruction)
@@ -70,7 +70,7 @@ func _label(font_size: int, color: Color = MedievalUI.PARCHMENT) -> Label:
 func _button(caption: String, callback: Callable) -> Button:
 	var result := Button.new()
 	result.text = caption
-	result.custom_minimum_size = Vector2(185, 52)
+	result.custom_minimum_size = Vector2(185, 46)
 	MedievalUI.style_button(result, MedievalUI.WOOD, 20)
 	result.pressed.connect(callback)
 	return result
@@ -79,8 +79,10 @@ func _button(caption: String, callback: Callable) -> Button:
 func open(p_state: Dictionary, network: bool) -> void:
 	_network = network
 	_dim.visible = not network
-	_panel.position = Vector2(792, 112) if network else Vector2(340, 70)
-	_panel.size = Vector2(476, 0) if network else Vector2(600, 0)
+	_panel.position = Vector2(792, 14) if network else Vector2(340, 14)
+	# Altura fixa dentro dos 720 px lógicos: o cálculo de altura
+	# mínima de labels com quebra automática não é confiável aqui.
+	_panel.size = Vector2(476, 692) if network else Vector2(600, 692)
 	update_state(p_state)
 	visible = true
 	_reset.grab_focus()
@@ -111,8 +113,11 @@ func update_state(p_state: Dictionary) -> void:
 			"rune_circuit": _view = CircuitView.new()
 			"ancestral_balance": _view = BalanceView.new()
 			"crown_fit": _view = CrownFitView.new()
+			"elemental_alchemy": _view = AlchemyView.new()
+			"moon_mirrors": _view = MirrorsView.new()
 			_: _view = null
 		if _view != null:
+			_view.add_theme_constant_override("separation", 4)
 			_content.add_child(_view)
 			_content.move_child(_view, 3)
 			_view.action_requested.connect(func(action: String, payload: Dictionary) -> void:
@@ -135,11 +140,15 @@ func update_state(p_state: Dictionary) -> void:
 		_choices.add_child(choice)
 	if not choices.is_empty():
 		_feedback.text = "Escolha a próxima peça. A primeira é a opção padrão."
-	_panel.size.y = 0
+	# Sem texto/opções, os contêineres não ocupam altura (painel cabe
+	# nos 720 px lógicos também no layout lateral de rede).
+	_feedback.visible = not _feedback.text.is_empty()
+	_choices.visible = not choices.is_empty()
 
 
 func show_error(message: String) -> void:
 	_feedback.text = message
+	_feedback.visible = true
 	AudioDirector.play_sfx("puzzle_erro", 0.5)
 
 

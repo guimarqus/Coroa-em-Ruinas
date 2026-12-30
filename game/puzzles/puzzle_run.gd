@@ -60,7 +60,11 @@ func validate_envelope(message: Dictionary, actor: int) -> String:
 	if action_id <= int(_last_actions.get(actor, 0)):
 		return "Ação já recebida."
 	_last_actions[actor] = action_id
-	if not valid_integer(message.get("revision"), 0, 2147483647) or int(message["revision"]) != revision:
+	# Revisão antiga é aceita e serializada (ações concorrentes de
+	# jogadores diferentes ou cliques rápidos antes do próximo snapshot
+	# não são punidos); só revisão futura é impossível/inválida. A
+	# idempotência continua garantida pelo action_id monotônico.
+	if not valid_integer(message.get("revision"), 0, 2147483647) or int(message["revision"]) > revision:
 		return "O tabuleiro mudou. Tente novamente."
 	if not message.get("action") is String or not message.get("payload") is Dictionary:
 		return "Ação inválida."

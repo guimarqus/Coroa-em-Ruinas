@@ -9,6 +9,8 @@ func _ready() -> void:
 	_progress = label("Fonte ● → cristal ◆", 19)
 	add_child(_progress)
 	_grid = GridContainer.new()
+	_grid.add_theme_constant_override("h_separation", 4)
+	_grid.add_theme_constant_override("v_separation", 4)
 	_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	add_child(_grid)
 
@@ -25,7 +27,9 @@ func set_board(state: Dictionary) -> void:
 		_grid.columns = size
 		for i: int in cells.size():
 			var tile := PuzzleTile.new()
-			tile.custom_minimum_size = Vector2.ONE * (88 if size == 3 else 72)
+			tile.custom_minimum_size = Vector2.ONE * (80 if size == 3 else 62)
+			tile.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			tile.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 			MedievalUI.style_button(tile)
 			tile.tooltip_text = "Girar runa: linha %d, coluna %d" % [i / size + 1, i % size + 1]
 			tile.pressed.connect(func() -> void: action_requested.emit("rotate", {"cell": i}))

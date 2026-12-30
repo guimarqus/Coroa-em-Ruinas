@@ -89,9 +89,74 @@ func _test_generators() -> void:
 	var history: Array[String] = []
 	var kinds: Array[String] = []
 	var legacy: PuzzleDefinition = load("res://puzzles/data/durante_fase1.tres")
-	for i: int in 8:
+	for i: int in PuzzleRegistry.ORDER.size() * 2:
 		kinds.append(PuzzleRegistry.select_definition(legacy, history).kind)
-	check("seleção: todos os quatro tipos antes de repetir", kinds == PuzzleRegistry.ORDER + PuzzleRegistry.ORDER)
+	check("seleção: todos os tipos antes de repetir", kinds == PuzzleRegistry.ORDER + PuzzleRegistry.ORDER)
+	_test_alchemy()
+	_test_mirrors()
+
+
+func _test_alchemy() -> void:
+	var ok: bool = true
+	for seed_value: int in 100:
+		var session := AlchemySession.new(PuzzleRegistry.DEFINITIONS["elemental_alchemy"], seed_value)
+		var repeated := AlchemySession.new(PuzzleRegistry.DEFINITIONS["elemental_alchemy"], seed_value)
+		ok = ok and session.recipe == repeated.recipe and not session.solved
+		# Ordem invertida também vence (receita comutativa).
+		var pair: Array = session.recipe["pair"]
+		session.apply_action("select", {"ingredient": pair[1]})
+		session.apply_action("select", {"ingredient": pair[0]})
+		session.apply_action("confirm", {})
+		ok = ok and session.solved
+	check("alquimia: seeds 0–99 reproduzíveis e receita comutativa vence", ok)
+	var session := AlchemySession.new(PuzzleRegistry.DEFINITIONS["elemental_alchemy"], 0)
+	check("alquimia: ingrediente inválido e confirmação incompleta recusados",
+		not session.apply_action("select", {"ingredient": "veneno"})
+		and not session.apply_action("confirm", {}))
+	session.apply_action("select", {"ingredient": "natureza"})
+	session.apply_action("select", {"ingredient": "arcano"})
+	check("alquimia: terceiro ingrediente recusado",
+		not session.apply_action("select", {"ingredient": "fogo"}))
+	session.apply_action("confirm", {})
+	check("alquimia: mistura errada dá feedback sem punir e limpa seleção",
+		not session.solved and session.selected.is_empty()
+		and not session.feedback.is_empty() and session.attempts == 2)
+	check("alquimia: estado público não expõe a receita",
+		not session.board_state().has("recipe") and not session.board_state().has("pair"))
+	session.reset()
+	check("alquimia: reset limpa seleção e feedback",
+		session.selected.is_empty() and session.feedback.is_empty())
+
+
+func _test_mirrors() -> void:
+	var ok: bool = true
+	for seed_value: int in 100:
+		var session := MirrorsSession.new(PuzzleRegistry.DEFINITIONS["moon_mirrors"], seed_value)
+		var repeated := MirrorsSession.new(PuzzleRegistry.DEFINITIONS["moon_mirrors"], seed_value)
+		ok = ok and not session.solved and session.mirrors == repeated.mirrors
+		for cell: int in session.mirrors.keys():
+			session.apply_action("toggle", {"cell": cell})
+		ok = ok and session.solved and session.beam[-1] == int(session.layout["target"])
+		session.reset()
+		ok = ok and not session.solved
+	check("espelhos: seeds 0–99 reproduzíveis, solucionáveis, não triviais e reset", ok)
+	var session := MirrorsSession.new(PuzzleRegistry.DEFINITIONS["moon_mirrors"], 0)
+	check("espelhos: célula sem espelho e tipo inválido recusados",
+		not session.apply_action("toggle", {"cell": 0})
+		and not session.apply_action("toggle", {"cell": []}))
+	# Ciclo: quatro espelhos em quadrado não travam o traçado.
+	session.layout = {"source": 5, "dir": 1, "target": 15,
+		"mirrors": {6: 1, 10: 0, 9: 1, 5: 0}, "obstacles": []}
+	session.mirrors = {6: 1, 10: 0, 9: 1, 5: 0}
+	session._trace()
+	check("espelhos: ciclo de feixe termina sem vencer", not session.solved)
+	# Obstáculo absorve o feixe.
+	session.layout = {"source": 0, "dir": 1, "target": 3,
+		"mirrors": {}, "obstacles": [2]}
+	session.mirrors = {}
+	session._trace()
+	check("espelhos: obstáculo bloqueia o feixe",
+		not session.solved and session.beam == [0, 1])
 
 
 func _balance_solution(target: int) -> Array:
@@ -116,8 +181,19 @@ func _test_lifecycle() -> void:
 	var revision: int = run.revision
 	check("sessão: replay não gira novamente", not run.dispatch(message, 1, Time.get_ticks_msec()).is_empty() and run.revision == revision)
 	message = envelope(run, "rotate", {"cell": 1})
-	message["revision"] = -1
-	check("sessão: revisão antiga recusada", not run.dispatch(message, 2, Time.get_ticks_msec()).is_empty())
+	message["revision"] = run.revision + 5
+	check("sessão: revisão futura recusada", not run.dispatch(message, 2, Time.get_ticks_msec()).is_empty())
+	# Concorrência: dois atores com a mesma revisão (snapshot igual)
+	# têm as ações serializadas, sem punir quem clicou por último.
+	var stale_revision: int = run.revision
+	var first: Dictionary = envelope(run, "rotate", {"cell": 2})
+	var second: Dictionary = envelope(run, "rotate", {"cell": 3})
+	first["revision"] = stale_revision
+	second["revision"] = stale_revision
+	check("sessão: ações concorrentes com mesma revisão são serializadas",
+		run.dispatch(first, 1, Time.get_ticks_msec()).is_empty()
+		and run.dispatch(second, 2, Time.get_ticks_msec()).is_empty()
+		and run.revision == stale_revision + 2)
 	message = envelope(run, "rotate", {"cell": 1})
 	message["instance_id"] = "outra-partida"
 	check("sessão: partida antiga recusada", not run.dispatch(message, 2, Time.get_ticks_msec()).is_empty())
@@ -152,6 +228,13 @@ func solution_actions(session: PuzzleSession) -> Array[Dictionary]:
 	elif session is CrownFitSession:
 		for i: int in 3:
 			actions.append({"action": "place", "payload": {"piece": i, "x": [0, 3, 1][i], "y": [0, 0, 1][i], "rotation": 0}})
+	elif session is AlchemySession:
+		for ingredient: String in (session as AlchemySession).recipe["pair"]:
+			actions.append({"action": "select", "payload": {"ingredient": ingredient}})
+		actions.append({"action": "confirm", "payload": {}})
+	elif session is MirrorsSession:
+		for cell: int in (session as MirrorsSession).mirrors.keys():
+			actions.append({"action": "toggle", "payload": {"cell": cell}})
 	return actions
 
 

@@ -1013,7 +1013,9 @@ func _wait_calm(max_sec: float) -> bool:
 ## mim (eventos cast do snapshot). Timeout libera: se um parceiro
 ## falhar, a sessão já reprova no check dele e eu ainda tento.
 func _wait_ability_priority(timeout_sec: float) -> void:
-	var rank: Dictionary = {"arcano": 0, "gelo": 1, "natureza": 1, "fogo": 2}
+	# Fogo antes de Natureza: esperar as raízes (8 s) deixava a torre
+	# do Vento na Copa cair antes da explosão (party-3 intermitente).
+	var rank: Dictionary = {"arcano": 0, "gelo": 1, "fogo": 2, "natureza": 3}
 	var my_rank: int = int(rank.get(_mage_id, 1))
 	if my_rank == 0:
 		return

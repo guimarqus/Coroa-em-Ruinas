@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" load_steps=2 format=3]
+[ext_resource type="Script" path="res://puzzles/puzzle_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = &"moon_mirrors"
+kind = "moon_mirrors"
+title = "Espelhos da Lua"
+instruction = "Toque nos espelhos para alternar a diagonal e levar o feixe da fonte ao cristal."
+reward_points = 300
+reward_kind = "points"
+reward_label = "+300 pontos compartilhados"
+expected_seconds = 30
+network_seconds = 90

@@ -33,10 +33,14 @@ func _ready() -> void:
 		_refresh_selection(), Vector2(88, 54)))
 	var grid := GridContainer.new()
 	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 4)
+	grid.add_theme_constant_override("v_separation", 4)
 	row.add_child(grid)
 	for i: int in 12:
 		var tile := PuzzleTile.new()
 		tile.custom_minimum_size = Vector2(76, 76)
+		tile.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		tile.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		MedievalUI.style_button(tile, MedievalUI.ICE, 23)
 		tile.tooltip_text = "Colocar: linha %d, coluna %d" % [i / 4 + 1, i % 4 + 1]
 		tile.accept_piece = true
@@ -52,7 +56,10 @@ func _ready() -> void:
 
 
 func _place(piece: int, cell: int) -> void:
-	action_requested.emit("place", {"piece": piece, "x": cell % 4, "y": cell / 4, "rotation": _rotation})
+	# Arrastar fragmento não selecionado usa giro 0 (o giro guardado é
+	# do fragmento selecionado); a prévia usa a mesma regra.
+	var rotation: int = _rotation if piece == _selected else 0
+	action_requested.emit("place", {"piece": piece, "x": cell % 4, "y": cell / 4, "rotation": rotation})
 
 
 func _valid_preview(piece: int, cell: int) -> bool:
@@ -64,7 +71,8 @@ func _valid_preview(piece: int, cell: int) -> bool:
 	var trial := CrownFitSession.new(PuzzleRegistry.DEFINITIONS["crown_fit"])
 	trial.shapes = shapes.duplicate(true)
 	trial.placements = placements.duplicate(true)
-	return trial.apply_action("place", {"piece": piece, "x": cell % 4, "y": cell / 4, "rotation": _rotation})
+	return trial.apply_action("place", {"piece": piece, "x": cell % 4, "y": cell / 4,
+		"rotation": _rotation if piece == _selected else 0})
 
 
 func _refresh_selection() -> void:

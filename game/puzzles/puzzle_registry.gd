@@ -6,8 +6,11 @@ const DEFINITIONS: Dictionary = {
 	"rune_circuit": preload("res://puzzles/data/rune_circuit.tres"),
 	"ancestral_balance": preload("res://puzzles/data/ancestral_balance.tres"),
 	"crown_fit": preload("res://puzzles/data/crown_fit.tres"),
+	"elemental_alchemy": preload("res://puzzles/data/elemental_alchemy.tres"),
+	"moon_mirrors": preload("res://puzzles/data/moon_mirrors.tres"),
 }
-const ORDER: Array[String] = ["memoria", "rune_circuit", "ancestral_balance", "crown_fit"]
+const ORDER: Array[String] = ["memoria", "rune_circuit", "ancestral_balance",
+	"crown_fit", "elemental_alchemy", "moon_mirrors"]
 
 
 static func select_definition(legacy: PuzzleDefinition, history: Array[String]) -> PuzzleDefinition:
@@ -26,4 +29,6 @@ static func create_session(definition: PuzzleDefinition, puzzle_seed: int) -> Pu
 		"rune_circuit": return CircuitSession.new(definition, puzzle_seed)
 		"ancestral_balance": return BalanceSession.new(definition, puzzle_seed)
 		"crown_fit": return CrownFitSession.new(definition, puzzle_seed)
+		"elemental_alchemy": return AlchemySession.new(definition, puzzle_seed)
+		"moon_mirrors": return MirrorsSession.new(definition, puzzle_seed)
 		_: return PuzzleSession.new(definition)

@@ -12,6 +12,25 @@ var accept_piece: bool = false
 var preview_valid: Callable
 
 
+func _ready() -> void:
+	# O tema de botão tem margens de conteúdo de 26 px (painéis de
+	# madeira); numa célula de grade isso infla o tamanho mínimo e o
+	# painel estoura os 720 px. Célula usa margem compacta.
+	for state_name: String in ["normal", "hover", "pressed", "disabled"]:
+		var style: StyleBox = get_theme_stylebox(state_name)
+		if style != null:
+			style.content_margin_left = 4
+			style.content_margin_right = 4
+			style.content_margin_top = 4
+			style.content_margin_bottom = 4
+			if style is StyleBoxTexture:
+				var texture_style: StyleBoxTexture = style
+				texture_style.texture_margin_left = 8
+				texture_style.texture_margin_right = 8
+				texture_style.texture_margin_top = 8
+				texture_style.texture_margin_bottom = 8
+
+
 func _draw() -> void:
 	var center: Vector2 = size * 0.5
 	if mask >= 0:
