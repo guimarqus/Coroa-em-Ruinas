@@ -98,6 +98,7 @@ func _test_generators() -> void:
 	_test_mirrors()
 	_test_garden()
 	_test_maze()
+	_test_cursed_runes()
 
 
 func _test_alchemy() -> void:
@@ -627,8 +628,8 @@ func _test_maze() -> void:
 	check("labirinto: recompensa é a Visão do futuro (revelar próximas peças)",
 		definition.reward_kind == "reveal_next" and definition.reward_points == 0
 		and definition.reward_label.contains("3 próximas peças"))
-	check("labirinto: seleção anti-repetição tem 10 tipos",
-		PuzzleRegistry.ORDER.size() == 10 and "arcane_maze" in PuzzleRegistry.ORDER)
+	check("labirinto: seleção anti-repetição tem 11 tipos",
+		PuzzleRegistry.ORDER.size() == 11 and "arcane_maze" in PuzzleRegistry.ORDER)
 	# Fácil/médio/difícil por parâmetros: seeds 0–99 reproduzíveis,
 	# diversas, conectadas, solucionáveis por BFS (posição+inventário
 	# no difícil), iniciais não resolvidas e limite compatível.
@@ -838,6 +839,233 @@ func _maze_entry(session: MazeSession, target: int) -> Array[int]:
 	return [-1, -1]
 
 
+func _cursed_definition(parameters: Dictionary) -> PuzzleDefinition:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["cursed_runes"].duplicate(true)
+	if not parameters.is_empty():
+		definition.parameters = parameters
+	return definition
+
+
+func _test_cursed_runes() -> void:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["cursed_runes"]
+	check("runas amaldiçoadas: prêmio é +300 pontos compartilhados e prazo de rede 90 s",
+		definition.reward_kind == "points" and definition.reward_points == 300
+		and definition.reward_label == "+300 pontos compartilhados"
+		and definition.network_seconds == 90
+		and int(definition.parameters.get("size", 0)) == 3)
+	check("runas amaldiçoadas: seleção anti-repetição tem 11 tipos",
+		PuzzleRegistry.ORDER.size() == 11 and "cursed_runes" in PuzzleRegistry.ORDER)
+	# Fácil 3×3 em jogo; médio 4×4 e difícil 5×5 só por parâmetros.
+	# Seeds 0–99: reproduzíveis, diversas, iniciais não resolvidas e
+	# não triviais, solucionáveis pela solução (paridade) e pela
+	# sequência de geração, reset restaura a inicial. A diversidade
+	# do 3×3 tem teto combinatório (embaralhamento curto), por isso
+	# o limiar menor que o dos tamanhos maiores.
+	var difficulties: Array[Dictionary] = [
+		{"name": "fácil 3×3", "parameters": {}, "size": 3,
+			"min_dark": 3, "min_solution": 3, "min_layouts": 60},
+		{"name": "médio 4×4", "parameters": {"size": 4,
+			"scramble_moves": 8, "min_dark": 4, "min_solution": 4},
+			"size": 4, "min_dark": 4, "min_solution": 4, "min_layouts": 90},
+		{"name": "difícil 5×5", "parameters": {"size": 5,
+			"scramble_moves": 12, "min_dark": 5, "min_solution": 6},
+			"size": 5, "min_dark": 5, "min_solution": 6, "min_layouts": 90},
+	]
+	for difficulty: Dictionary in difficulties:
+		var tuned: PuzzleDefinition = _cursed_definition(difficulty["parameters"])
+		var ok: bool = true
+		var layouts: Dictionary = {}
+		for seed_value: int in 100:
+			var session := CursedRunesSession.new(tuned, seed_value)
+			var repeated := CursedRunesSession.new(tuned, seed_value)
+			layouts[str(session.initial_cells)] = true
+			ok = ok and session.size == int(difficulty["size"]) \
+				and session.initial_cells == repeated.initial_cells \
+				and session._solution == repeated._solution \
+				and session._generation_moves == repeated._generation_moves
+			ok = ok and not session.solved and not session.failed \
+				and session.cells == session.initial_cells \
+				and session.moves_used == 0 \
+				and session.progress == session.lit_count() \
+				and session.sequence_length() == session.size * session.size
+			ok = ok and session.size * session.size - session.lit_count() \
+				>= int(difficulty["min_dark"]) \
+				and session._solution.size() >= int(difficulty["min_solution"])
+			# Geração sem repetir a célula anterior (não cancela em
+			# seguida) e solução = células de paridade ímpar.
+			for i: int in range(1, session._generation_moves.size()):
+				ok = ok and session._generation_moves[i] \
+					!= session._generation_moves[i - 1]
+			# Solução de geração (paridade) vence.
+			for cell: int in session._solution:
+				ok = ok and session.apply_action("toggle", {"cell": cell})
+			ok = ok and session.solved \
+				and session.lit_count() == session.size * session.size \
+				and session.moves_used == session._solution.size()
+			session.reset()
+			ok = ok and not session.solved and session.moves_used == 0 \
+				and session.cells == session.initial_cells
+			# Repetir a sequência de geração também vence.
+			var replay := CursedRunesSession.new(tuned, seed_value)
+			for cell: int in replay._generation_moves:
+				replay.apply_action("toggle", {"cell": cell})
+			ok = ok and replay.solved
+		check("runas amaldiçoadas %s: seeds 0–99 reproduzíveis, diversas, não resolvidas/triviais, solucionáveis e reset" % difficulty["name"],
+			ok and layouts.size() > int(difficulty["min_layouts"]))
+	# Bordas: canto alterna 3, borda 4, centro 5 — e só essas.
+	var borders_ok: bool = true
+	for board_size: int in [3, 4, 5]:
+		borders_ok = borders_ok \
+			and CursedRunesSession.affected_cells(0, board_size).size() == 3 \
+			and CursedRunesSession.affected_cells(1, board_size).size() == 4 \
+			and CursedRunesSession.affected_cells(
+				(board_size / 2) * board_size + board_size / 2,
+				board_size).size() == 5
+	var session := CursedRunesSession.new(definition, 3)
+	session.cells.fill(1)
+	session.progress = 9
+	borders_ok = borders_ok and session.apply_action("toggle", {"cell": 0})
+	var dark_cells: Array[int] = []
+	for i: int in session.cells.size():
+		if session.cells[i] == 0:
+			dark_cells.append(i)
+	borders_ok = borders_ok and dark_cells == [0, 1, 3] and not session.solved
+	# Alternar de volta acende tudo: vitória por qualquer sequência.
+	borders_ok = borders_ok and session.apply_action("toggle", {"cell": 0}) \
+		and session.solved and session.progress == 9
+	check("runas amaldiçoadas: canto/borda/centro alternam 3/4/5 e só a cruz",
+		borders_ok)
+	# Comutatividade, toggle duplo e sequência alternativa.
+	var first := CursedRunesSession.new(definition, 7)
+	var second := CursedRunesSession.new(definition, 7)
+	var trio: Array[int] = first._solution.slice(0, 3)
+	for cell: int in trio:
+		first.apply_action("toggle", {"cell": cell})
+	for cell: int in [trio[2], trio[0], trio[1]]:
+		second.apply_action("toggle", {"cell": cell})
+	var commutative: bool = first.cells == second.cells
+	first.reset()
+	second.reset()
+	for cell: int in first._solution:
+		first.apply_action("toggle", {"cell": cell})
+	var reversed_solution: Array[int] = second._solution.duplicate()
+	reversed_solution.reverse()
+	for cell: int in reversed_solution:
+		second.apply_action("toggle", {"cell": cell})
+	commutative = commutative and first.solved and second.solved
+	var doubled := CursedRunesSession.new(definition, 7)
+	doubled.apply_action("toggle", {"cell": 4})
+	doubled.apply_action("toggle", {"cell": 4})
+	var alternative := CursedRunesSession.new(definition, 7)
+	var extra: int = -1
+	for cell: int in 9:
+		if cell not in alternative._solution:
+			extra = cell
+			break
+	alternative.apply_action("toggle", {"cell": extra})
+	for cell: int in alternative._solution:
+		alternative.apply_action("toggle", {"cell": cell})
+	alternative.apply_action("toggle", {"cell": extra})
+	check("runas amaldiçoadas: ordem não importa, toggle duplo cancela e sequência alternativa vence",
+		commutative and doubled.cells == doubled.initial_cells \
+		and doubled.moves_used == 2 and not doubled.solved \
+		and alternative.solved)
+	# Entrada inválida por tipo/faixa/ação, sem alterar a grade.
+	var guarded := CursedRunesSession.new(definition, 3)
+	var before: Array[int] = guarded.cells.duplicate()
+	check("runas amaldiçoadas: célula inválida recusada sem alterar",
+		not guarded.apply_action("toggle", {"cell": -1})
+		and not guarded.apply_action("toggle", {"cell": 9})
+		and not guarded.apply_action("toggle", {"cell": []})
+		and not guarded.apply_action("toggle", {"cell": "1"})
+		and not guarded.apply_action("toggle", {"cell": 1.5})
+		and not guarded.apply_action("toggle", {})
+		and not guarded.apply_action("press", {"cell": 0})
+		and guarded.cells == before and guarded.moves_used == 0)
+	# Parâmetros extremos: tamanho limitado e fallback solucionável.
+	var extreme := CursedRunesSession.new(_cursed_definition(
+		{"size": 99, "scramble_moves": 1, "min_dark": 25,
+		"min_solution": 25}), 0)
+	var extreme_ok: bool = extreme.size == 5 and not extreme.solved
+	for cell: int in extreme._solution:
+		extreme.apply_action("toggle", {"cell": cell})
+	extreme_ok = extreme_ok and extreme.solved
+	var tiny := CursedRunesSession.new(_cursed_definition({"size": 1}), 0)
+	check("runas amaldiçoadas: parâmetros limitados e fallback válido",
+		extreme_ok and tiny.size == 3 and not tiny.solved)
+	# Vista: prévia da cruz e selecionar → confirmar (toque sem hover).
+	var view := CursedRunesView.new()
+	add_child(view)
+	view.set_board(CursedRunesSession.new(definition, 3).board_state())
+	var emitted: Array[Dictionary] = []
+	view.action_requested.connect(func(action: String, payload: Dictionary) -> void:
+		emitted.append({"action": action, "payload": payload}))
+	var view_ok: bool = view._selected == 4
+	view._press_cell(0)
+	view_ok = view_ok and emitted.is_empty() and view._selected == 0 \
+		and view._tiles[0].preview == 2 and view._tiles[1].preview == 1 \
+		and view._tiles[3].preview == 1 and view._tiles[4].preview == 0
+	view._press_cell(0)
+	view_ok = view_ok and emitted.size() == 1 \
+		and emitted[0]["action"] == "toggle" \
+		and int(emitted[0]["payload"]["cell"]) == 0 and view._selected == -1
+	view._preview_cell(8)
+	view_ok = view_ok and view._tiles[8].preview == 2 \
+		and view._tiles[5].preview == 1 and view._tiles[7].preview == 1 \
+		and emitted.size() == 1
+	remove_child(view)
+	view.free()
+	check("runas amaldiçoadas: vista mostra a cruz e só confirma no segundo toque",
+		view_ok)
+	# Lifecycle em rede: seed/solução fora do JSON público,
+	# concorrência serializada (toggles somam), reset, prazo e
+	# recompensa única.
+	var run := PuzzleRun.new(definition, "cursed-net", 42, true)
+	var cursed: CursedRunesSession = run.session
+	var public_state: Dictionary = run.public_state(Time.get_ticks_msec())
+	var public_json: String = JSON.stringify(public_state)
+	check("runas amaldiçoadas: seed, solução e geração ausentes do estado público",
+		not public_json.contains("\"seed\":")
+		and not public_json.contains("\"solution\"")
+		and not public_json.contains("generation")
+		and not public_state["board"].has("solution")
+		and public_state["board"].has("cells")
+		and int(public_state["length"]) == 9)
+	var expected: Array[int] = cursed.initial_cells.duplicate()
+	for cell: int in [cursed._solution[0], cursed._solution[1]]:
+		for affected: int in CursedRunesSession.affected_cells(cell, cursed.size):
+			expected[affected] ^= 1
+	var actor_a: Dictionary = envelope(run, "toggle",
+		{"cell": cursed._solution[0]})
+	var actor_b: Dictionary = envelope(run, "toggle",
+		{"cell": cursed._solution[1]})
+	actor_b["revision"] = actor_a["revision"]
+	check("runas amaldiçoadas: toggles concorrentes de dois jogadores somam",
+		run.dispatch(actor_a, 1, Time.get_ticks_msec()).is_empty()
+		and run.dispatch(actor_b, 2, Time.get_ticks_msec()).is_empty()
+		and cursed.cells == expected and cursed.moves_used == 2)
+	check("runas amaldiçoadas: reset restaura a configuração inicial",
+		run.dispatch(envelope(run, "reset", {}), 1,
+			Time.get_ticks_msec()).is_empty()
+		and cursed.cells == cursed.initial_cells and cursed.moves_used == 0
+		and not cursed.solved)
+	var deadline_run := PuzzleRun.new(definition, "cursed-deadline", 42, true)
+	deadline_run.expire(deadline_run.deadline_msec)
+	check("runas amaldiçoadas: prazo do servidor encerra sem prêmio",
+		deadline_run.status == "FAILED"
+		and not deadline_run.dispatch(envelope(deadline_run, "toggle",
+			{"cell": (deadline_run.session as CursedRunesSession)._solution[0]}),
+			1, Time.get_ticks_msec()).is_empty()
+		and not deadline_run.take_reward())
+	var reward_run := PuzzleRun.new(definition, "cursed-reward", 5, true)
+	for action: Dictionary in solution_actions(reward_run.session):
+		reward_run.dispatch(envelope(reward_run, action["action"], action["payload"]),
+			1, Time.get_ticks_msec())
+	check("runas amaldiçoadas: recompensa uma única vez",
+		reward_run.status == "SOLVED" and reward_run.take_reward()
+		and not reward_run.take_reward())
+
+
 func _balance_solution(target: int) -> Array:
 	for a: int in 4:
 		for b: int in 3:
@@ -923,6 +1151,9 @@ func solution_actions(session: PuzzleSession) -> Array[Dictionary]:
 	elif session is MazeSession:
 		for direction: int in (session as MazeSession)._solution:
 			actions.append({"action": "move", "payload": {"direction": direction}})
+	elif session is CursedRunesSession:
+		for cell: int in (session as CursedRunesSession)._solution:
+			actions.append({"action": "toggle", "payload": {"cell": cell}})
 	elif session is GardenSession:
 		var garden: GardenSession = session
 		var remaining: Array[int] = garden._solution.duplicate()

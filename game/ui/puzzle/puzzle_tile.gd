@@ -11,6 +11,9 @@ var water: bool = false
 var walls: int = 0
 var source: bool = false
 var target: bool = false
+## MP10: prévia do toque — 1 = célula afetada pela cruz (contorno
+## simples), 2 = runa escolhida (contorno duplo). Forma, não só cor.
+var preview: int = 0
 var shape: Array[Vector2i] = []
 var drag_data: Dictionary = {}
 var accept_piece: bool = false
@@ -64,6 +67,14 @@ func _draw() -> void:
 					MedievalUI.OUTLINE, 7.0)
 				draw_line(corners[direction], corners[(direction + 1) % 4],
 					MedievalUI.PARCHMENT_DARK, 3.0)
+	if preview > 0:
+		var inset: float = 3.0
+		draw_rect(Rect2(inset, inset, size.x - inset * 2.0,
+			size.y - inset * 2.0), MedievalUI.GOLD, false, 3.0)
+		if preview == 2:
+			var inner: float = 9.0
+			draw_rect(Rect2(inner, inner, size.x - inner * 2.0,
+				size.y - inner * 2.0), MedievalUI.GOLD, false, 3.0)
 	if not shape.is_empty():
 		var bounds := Vector2i(1, 1)
 		for point: Vector2i in shape:

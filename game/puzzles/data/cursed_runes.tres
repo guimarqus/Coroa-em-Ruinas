@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://puzzles/puzzle_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cursed_runes"
+kind = "cursed_runes"
+title = "Runas Amaldiçoadas"
+instruction = "Acenda todas as runas ◆. O toque alterna a runa e as vizinhas em cruz: selecione, veja o efeito e toque de novo."
+reward_points = 300
+reward_kind = "points"
+reward_label = "+300 pontos compartilhados"
+expected_seconds = 30
+network_seconds = 90
+parameters = {
+"size": 3,
+"scramble_moves": 5,
+"min_dark": 3,
+"min_solution": 3
+}
