@@ -246,7 +246,11 @@ alterna a runa e as vizinhas em cruz até acender todas; selecionar
 mostra a prévia da cruz e tocar de novo confirma; +300) e MP11 Peça
 Intrusa (achar a peça que quebra a regra do conjunto em 3 rodadas,
 5 famílias de regras; errar explica a regra e traz rodada nova sem
-perder acertos; +300). São 12 tipos na seleção anti-repetição.
+perder acertos; +300) e MP12 Coroa Simétrica (completar o lado
+editável de uma grade 4×4 como espelho da referência fixa, eixo
+vertical ou horizontal sorteado; toque alterna vazio/◆/★;
+recompensa escolher a próxima peça entre até 3 da fila). São 13
+tipos na seleção anti-repetição.
 Solo pausa a
 construção com o painel aberto e sem limite de tempo; em rede o painel
 é não modal, a construção continua, o prazo é do servidor (60–120 s

@@ -14,11 +14,12 @@ const DEFINITIONS: Dictionary = {
 	"arcane_maze": preload("res://puzzles/data/arcane_maze.tres"),
 	"cursed_runes": preload("res://puzzles/data/cursed_runes.tres"),
 	"odd_piece": preload("res://puzzles/data/odd_piece.tres"),
+	"symmetric_crown": preload("res://puzzles/data/symmetric_crown.tres"),
 }
 const ORDER: Array[String] = ["memoria", "rune_circuit", "ancestral_balance",
 	"crown_fit", "elemental_alchemy", "crystal_lock", "arcane_reflex",
 	"moon_mirrors", "enchanted_garden", "arcane_maze", "cursed_runes",
-	"odd_piece"]
+	"odd_piece", "symmetric_crown"]
 
 
 static func select_definition(legacy: PuzzleDefinition, history: Array[String]) -> PuzzleDefinition:
@@ -46,4 +47,5 @@ static func create_session(definition: PuzzleDefinition, puzzle_seed: int,
 		"arcane_maze": return MazeSession.new(definition, puzzle_seed)
 		"cursed_runes": return CursedRunesSession.new(definition, puzzle_seed)
 		"odd_piece": return OddPieceSession.new(definition, puzzle_seed)
+		"symmetric_crown": return SymmetricCrownSession.new(definition, puzzle_seed)
 		_: return PuzzleSession.new(definition)

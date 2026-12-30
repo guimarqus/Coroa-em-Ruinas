@@ -100,6 +100,7 @@ func _test_generators() -> void:
 	_test_maze()
 	_test_cursed_runes()
 	_test_odd_piece()
+	_test_symmetric_crown()
 
 
 func _test_alchemy() -> void:
@@ -629,8 +630,8 @@ func _test_maze() -> void:
 	check("labirinto: recompensa é a Visão do futuro (revelar próximas peças)",
 		definition.reward_kind == "reveal_next" and definition.reward_points == 0
 		and definition.reward_label.contains("3 próximas peças"))
-	check("labirinto: seleção anti-repetição tem 12 tipos",
-		PuzzleRegistry.ORDER.size() == 12 and "arcane_maze" in PuzzleRegistry.ORDER)
+	check("labirinto: seleção anti-repetição tem 13 tipos",
+		PuzzleRegistry.ORDER.size() == 13 and "arcane_maze" in PuzzleRegistry.ORDER)
 	# Fácil/médio/difícil por parâmetros: seeds 0–99 reproduzíveis,
 	# diversas, conectadas, solucionáveis por BFS (posição+inventário
 	# no difícil), iniciais não resolvidas e limite compatível.
@@ -854,8 +855,8 @@ func _test_cursed_runes() -> void:
 		and definition.reward_label == "+300 pontos compartilhados"
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("size", 0)) == 3)
-	check("runas amaldiçoadas: seleção anti-repetição tem 12 tipos",
-		PuzzleRegistry.ORDER.size() == 12 and "cursed_runes" in PuzzleRegistry.ORDER)
+	check("runas amaldiçoadas: seleção anti-repetição tem 13 tipos",
+		PuzzleRegistry.ORDER.size() == 13 and "cursed_runes" in PuzzleRegistry.ORDER)
 	# Fácil 3×3 em jogo; médio 4×4 e difícil 5×5 só por parâmetros.
 	# Seeds 0–99: reproduzíveis, diversas, iniciais não resolvidas e
 	# não triviais, solucionáveis pela solução (paridade) e pela
@@ -1139,9 +1140,9 @@ func _test_odd_piece() -> void:
 		and definition.network_seconds == 90
 		and int(definition.parameters.get("rounds", 0)) == 3
 		and int(definition.parameters.get("items", 0)) == 6)
-	check("peça intrusa: seleção anti-repetição tem 12 tipos",
-		PuzzleRegistry.ORDER.size() == 12 and "odd_piece" in PuzzleRegistry.ORDER
-		and PuzzleRegistry.DEFINITIONS.size() == 11)
+	check("peça intrusa: seleção anti-repetição tem 13 tipos",
+		PuzzleRegistry.ORDER.size() == 13 and "odd_piece" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 12)
 	# Fácil 3 rodadas × 6 peças em jogo; média/difícil só por
 	# parâmetros (7–8 peças) e variante curta (2 rodadas × 5).
 	# Seeds 0–99: reproduzíveis, diversas, intrusa única em todas
@@ -1373,6 +1374,255 @@ func _test_odd_piece() -> void:
 		and not reward_run.take_reward())
 
 
+func _symmetric_definition(parameters: Dictionary) -> PuzzleDefinition:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["symmetric_crown"].duplicate(true)
+	if not parameters.is_empty():
+		definition.parameters = parameters
+	return definition
+
+
+func _test_symmetric_crown() -> void:
+	var definition: PuzzleDefinition = PuzzleRegistry.DEFINITIONS["symmetric_crown"]
+	check("coroa simétrica: prêmio é escolha da próxima peça e prazo de rede 90 s",
+		definition.reward_kind == "choose_next" and definition.reward_points == 0
+		and definition.reward_label == "Escolha a próxima peça entre até 3 da sua fila"
+		and definition.network_seconds == 90
+		and int(definition.parameters.get("columns", 0)) == 4
+		and int(definition.parameters.get("rows", 0)) == 4)
+	check("coroa simétrica: seleção anti-repetição tem 13 tipos",
+		PuzzleRegistry.ORDER.size() == 13 and "symmetric_crown" in PuzzleRegistry.ORDER
+		and PuzzleRegistry.DEFINITIONS.size() == 12)
+	# Fácil 4×4 (eixo sorteado) em jogo; médio irregular, difícil
+	# dois eixos com setas orientadas e eixo central ímpar só por
+	# parâmetros. Seeds 0–99: reproduzíveis, diversas, início não
+	# resolvido/não trivial com células já certas, solução é o
+	# espelho exato da referência, vitória alternando e reset.
+	var difficulties: Array[Dictionary] = [
+		{"name": "fácil 4×4", "parameters": {}, "min_wrong": 4},
+		{"name": "médio irregular 6×4", "parameters": {"columns": 6,
+			"rows": 4, "axis": "vertical", "symbols": 3,
+			"irregular": true, "min_wrong": 6, "min_filled": 4},
+			"min_wrong": 6},
+		{"name": "difícil dois eixos orientado 6×6", "parameters": {
+			"columns": 6, "rows": 6, "axis": "both", "symbols": 2,
+			"oriented": true, "min_wrong": 5, "min_filled": 4},
+			"min_wrong": 5},
+		{"name": "eixo central 5×4", "parameters": {"columns": 5,
+			"rows": 4, "axis": "vertical", "symbols": 2,
+			"min_wrong": 4, "min_filled": 3}, "min_wrong": 4},
+	]
+	var easy_axes: Dictionary = {}
+	for difficulty: Dictionary in difficulties:
+		var tuned: PuzzleDefinition = _symmetric_definition(difficulty["parameters"])
+		var ok: bool = true
+		var layouts: Dictionary = {}
+		for seed_value: int in 100:
+			var session := SymmetricCrownSession.new(tuned, seed_value)
+			var repeated := SymmetricCrownSession.new(tuned, seed_value)
+			layouts[session.axis + str(session.initial_cells)] = true
+			if difficulty["name"] == "fácil 4×4":
+				easy_axes[session.axis] = true
+			ok = ok and session.axis == repeated.axis \
+				and session.initial_cells == repeated.initial_cells \
+				and session._solution == repeated._solution \
+				and session.cells == session.initial_cells \
+				and not session.solved and not session.failed \
+				and session.moves_used == 0 \
+				and session.progress == session.correct_count() \
+				and session.sequence_length() == session.editable_total()
+			var wrong: int = session.editable_total() - session.correct_count()
+			ok = ok and wrong >= int(difficulty["min_wrong"]) \
+				and session.correct_count() >= 1
+			# Invariante do espelho: solução editável = reflexão da
+			# correspondente; fixas já nascem certas; fora da figura
+			# é simétrico e nunca editável.
+			for cell: int in session.cells.size():
+				var mirror: int = SymmetricCrownSession.mirror_cell(
+					cell, session.columns, session.rows, session.axis)
+				ok = ok and (session.cells[cell] == SymmetricCrownSession.INACTIVE) \
+					== (session.cells[mirror] == SymmetricCrownSession.INACTIVE)
+				if session.editable[cell] == 1:
+					ok = ok and session._solution[cell] == \
+						SymmetricCrownSession.reflect_symbol(
+							session._solution[mirror], session.axis)
+				elif session.cells[cell] != SymmetricCrownSession.INACTIVE:
+					ok = ok and session.cells[cell] == session._solution[cell]
+			# Vitória alternando só as células erradas.
+			for action: Dictionary in solution_actions(session):
+				ok = ok and session.apply_action(action["action"], action["payload"])
+			ok = ok and session.solved \
+				and session.progress == session.editable_total() \
+				and session.cells == session._solution
+			session.reset()
+			ok = ok and not session.solved and session.moves_used == 0 \
+				and session.cells == session.initial_cells
+		check("coroa simétrica %s: seeds 0–99 reproduzíveis, diversas, espelho exato, vitória e reset" % difficulty["name"],
+			ok and layouts.size() > 90)
+	check("coroa simétrica: fácil sorteia eixo vertical e horizontal",
+		easy_axes.has("vertical") and easy_axes.has("horizontal"))
+	# Símbolo orientado: seta inverte no eixo da reflexão e só nele;
+	# formas simétricas nunca mudam.
+	check("coroa simétrica: seta espelhada inverte o sentido no eixo",
+		SymmetricCrownSession.reflect_symbol(4, "vertical") == 5
+		and SymmetricCrownSession.reflect_symbol(5, "vertical") == 4
+		and SymmetricCrownSession.reflect_symbol(6, "vertical") == 6
+		and SymmetricCrownSession.reflect_symbol(6, "horizontal") == 7
+		and SymmetricCrownSession.reflect_symbol(7, "horizontal") == 6
+		and SymmetricCrownSession.reflect_symbol(4, "horizontal") == 4
+		and SymmetricCrownSession.reflect_symbol(4, "both") == 5
+		and SymmetricCrownSession.reflect_symbol(6, "both") == 7
+		and SymmetricCrownSession.reflect_symbol(1, "both") == 1
+		and SymmetricCrownSession.reflect_symbol(0, "vertical") == 0)
+	# Bordas: cantos espelham nos cantos opostos do eixo.
+	check("coroa simétrica: bordas e cantos espelham certo",
+		SymmetricCrownSession.mirror_cell(0, 4, 4, "vertical") == 3
+		and SymmetricCrownSession.mirror_cell(12, 4, 4, "vertical") == 15
+		and SymmetricCrownSession.mirror_cell(0, 4, 4, "horizontal") == 12
+		and SymmetricCrownSession.mirror_cell(3, 4, 4, "horizontal") == 15
+		and SymmetricCrownSession.mirror_cell(0, 4, 4, "both") == 15
+		and SymmetricCrownSession.mirror_cell(2, 5, 4, "vertical") == 2)
+	# Toque alterna na ordem da paleta e volta ao início.
+	var cycling := SymmetricCrownSession.new(definition, 3)
+	var editable_cell: int = cycling.editable.find(1)
+	var start_value: int = cycling.cells[editable_cell]
+	var cycle_ok: bool = true
+	for turn: int in cycling.palette.size():
+		cycle_ok = cycle_ok and cycling.apply_action("cycle", {"cell": editable_cell})
+	check("coroa simétrica: toque percorre vazio/losango/estrela e volta",
+		cycle_ok and cycling.cells[editable_cell] == start_value
+		and cycling.moves_used == cycling.palette.size())
+	# Célula fixa, linha central do eixo, fora da figura e entrada
+	# inválida recusam sem alterar nada.
+	var guarded := SymmetricCrownSession.new(definition, 3)
+	var fixed_cell: int = guarded.editable.find(0)
+	var before: Array[int] = guarded.cells.duplicate()
+	var central := SymmetricCrownSession.new(_symmetric_definition(
+		{"columns": 5, "rows": 4, "axis": "vertical"}), 3)
+	var irregular_session: SymmetricCrownSession = null
+	for seed_value: int in 100:
+		var candidate := SymmetricCrownSession.new(_symmetric_definition(
+			{"columns": 6, "rows": 4, "axis": "vertical", "symbols": 3,
+			"irregular": true, "min_wrong": 6, "min_filled": 4}), seed_value)
+		if candidate.cells.has(SymmetricCrownSession.INACTIVE):
+			irregular_session = candidate
+			break
+	check("coroa simétrica: fixa, eixo central, fora da figura e inválida recusados",
+		not guarded.apply_action("cycle", {"cell": fixed_cell})
+		and not guarded.apply_action("cycle", {"cell": -1})
+		and not guarded.apply_action("cycle", {"cell": 16})
+		and not guarded.apply_action("cycle", {"cell": []})
+		and not guarded.apply_action("cycle", {"cell": "1"})
+		and not guarded.apply_action("cycle", {"cell": 1.5})
+		and not guarded.apply_action("cycle", {})
+		and not guarded.apply_action("toggle", {"cell": editable_cell})
+		and guarded.cells == before and guarded.moves_used == 0
+		and central.editable[2] == 0
+		and not central.apply_action("cycle", {"cell": 2})
+		and irregular_session != null
+		and not irregular_session.apply_action("cycle",
+			{"cell": irregular_session.cells.find(SymmetricCrownSession.INACTIVE)}))
+	# Parâmetros extremos limitados, com fallback solucionável.
+	var extreme := SymmetricCrownSession.new(_symmetric_definition(
+		{"columns": 99, "rows": 1, "axis": "diagonal", "symbols": 99,
+		"min_wrong": 99, "min_filled": 99}), 0)
+	var extreme_ok: bool = extreme.columns == 6 and extreme.rows == 4 \
+		and extreme.axis in ["vertical", "horizontal"] \
+		and extreme.palette.size() == 4 and not extreme.solved
+	for action: Dictionary in solution_actions(extreme):
+		extreme.apply_action(action["action"], action["payload"])
+	extreme_ok = extreme_ok and extreme.solved
+	var tiny := SymmetricCrownSession.new(_symmetric_definition(
+		{"columns": 1, "rows": 1, "symbols": 0}), 0)
+	check("coroa simétrica: parâmetros limitados e fallback válido",
+		extreme_ok and tiny.columns == 4 and tiny.rows == 4
+		and tiny.palette == [0, 1] and not tiny.solved)
+	# Vista: eixo e contornos distinguem referência de editável,
+	# legenda traz glifo+nome e só editável emite intenção.
+	var view := SymmetricCrownView.new()
+	add_child(view)
+	var view_session := SymmetricCrownSession.new(definition, 42)
+	view.set_board(view_session.board_state())
+	var emitted: Array[Dictionary] = []
+	view.action_requested.connect(func(action: String, payload: Dictionary) -> void:
+		emitted.append({"action": action, "payload": payload}))
+	var view_ok: bool = view._tiles.size() == 16 \
+		and view._status.text.contains("Eixo") \
+		and view._status.text.contains("Células certas:") \
+		and view._legend.text.contains("◆ losango") \
+		and view._legend.text.contains("★ estrela")
+	for cell: int in 16:
+		if view_session.editable[cell] == 1:
+			view_ok = view_ok and not view._tiles[cell].disabled \
+				and view._tiles[cell].preview == 1
+		else:
+			view_ok = view_ok and view._tiles[cell].disabled
+	view._press_cell(view_session.editable.find(0))
+	view_ok = view_ok and emitted.is_empty()
+	view._press_cell(view_session.editable.find(1))
+	view_ok = view_ok and emitted.size() == 1 \
+		and emitted[0]["action"] == "cycle" \
+		and int(emitted[0]["payload"]["cell"]) == view_session.editable.find(1)
+	var oriented_session := SymmetricCrownSession.new(_symmetric_definition(
+		{"columns": 4, "rows": 4, "axis": "vertical", "oriented": true}), 5)
+	view.set_board(oriented_session.board_state())
+	view_ok = view_ok and view._legend.text.contains("inverte o sentido") \
+		and view._legend.text.contains("▶")
+	remove_child(view)
+	view.free()
+	check("coroa simétrica: vista mostra eixo, contorno editável, glifo+nome e regra da seta",
+		view_ok)
+	# Lifecycle em rede: seed/solução fora do JSON público,
+	# concorrência serializada, reset, prazo e recompensa única.
+	var run := PuzzleRun.new(definition, "symmetric-net", 42, true)
+	var crown: SymmetricCrownSession = run.session
+	var public_state: Dictionary = run.public_state(Time.get_ticks_msec())
+	var public_json: String = JSON.stringify(public_state)
+	var board_keys: Array = public_state["board"].keys()
+	board_keys.sort()
+	check("coroa simétrica: seed e solução ausentes do estado público",
+		not public_json.contains("\"seed\"")
+		and not public_json.contains("\"solution\"")
+		and not public_json.contains("\"target\"")
+		and not public_json.contains("\"expected\"")
+		and not public_json.contains("\"initial\"")
+		and board_keys == ["axis", "cells", "columns", "correct_count",
+			"editable", "feedback", "moves_used", "oriented", "palette",
+			"rows", "total"]
+		and int(public_state["length"]) == crown.editable_total())
+	var shared_cell: int = crown.editable.find(1)
+	var shared_start: int = crown.cells[shared_cell]
+	var actor_a: Dictionary = envelope(run, "cycle", {"cell": shared_cell})
+	var actor_b: Dictionary = envelope(run, "cycle", {"cell": shared_cell})
+	actor_b["revision"] = actor_a["revision"]
+	var expected_value: int = crown.palette[
+		(crown.palette.find(shared_start) + 2) % crown.palette.size()]
+	check("coroa simétrica: toques concorrentes na mesma célula somam",
+		run.dispatch(actor_a, 1, Time.get_ticks_msec()).is_empty()
+		and run.dispatch(actor_b, 2, Time.get_ticks_msec()).is_empty()
+		and crown.cells[shared_cell] == expected_value
+		and crown.moves_used == 2)
+	check("coroa simétrica: reset restaura a figura inicial",
+		run.dispatch(envelope(run, "reset", {}), 1,
+			Time.get_ticks_msec()).is_empty()
+		and crown.cells == crown.initial_cells and crown.moves_used == 0
+		and not crown.solved)
+	var deadline_run := PuzzleRun.new(definition, "symmetric-deadline", 42, true)
+	deadline_run.expire(deadline_run.deadline_msec)
+	check("coroa simétrica: prazo do servidor encerra sem prêmio",
+		deadline_run.status == "FAILED"
+		and not deadline_run.dispatch(envelope(deadline_run, "cycle",
+			{"cell": (deadline_run.session as SymmetricCrownSession).editable.find(1)}),
+			1, Time.get_ticks_msec()).is_empty()
+		and not deadline_run.take_reward())
+	var reward_run := PuzzleRun.new(definition, "symmetric-reward", 5, true)
+	for action: Dictionary in solution_actions(reward_run.session):
+		reward_run.dispatch(envelope(reward_run, action["action"], action["payload"]),
+			1, Time.get_ticks_msec())
+	check("coroa simétrica: recompensa uma única vez",
+		reward_run.status == "SOLVED" and reward_run.take_reward()
+		and not reward_run.take_reward())
+
+
 func _balance_solution(target: int) -> Array:
 	for a: int in 4:
 		for b: int in 3:
@@ -1461,6 +1711,14 @@ func solution_actions(session: PuzzleSession) -> Array[Dictionary]:
 	elif session is CursedRunesSession:
 		for cell: int in (session as CursedRunesSession)._solution:
 			actions.append({"action": "toggle", "payload": {"cell": cell}})
+	elif session is SymmetricCrownSession:
+		var crown: SymmetricCrownSession = session
+		for cell: int in crown.cells.size():
+			if crown.editable[cell] == 1:
+				var turns: int = posmod(crown.palette.find(crown._solution[cell])
+					- crown.palette.find(crown.cells[cell]), crown.palette.size())
+				for turn: int in turns:
+					actions.append({"action": "cycle", "payload": {"cell": cell}})
 	elif session is OddPieceSession:
 		# Sessão nova: acertar as primeiras rodadas em sequência.
 		var odd: OddPieceSession = session

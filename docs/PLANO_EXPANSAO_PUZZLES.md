@@ -35,6 +35,23 @@ MP01–MP11 exceto numeração da especificação). Decisões do lote:
   avança a rodada** sem tirar acertos nem travar (primeira resposta
   válida decide a rodada em rede).
 
+**MP12 Coroa Simétrica entregue** (2026-12-30, primeira etapa do
+lote MP12–MP15 aprovado; sem bump de versão nem fechamento do lote):
+grade 4×4 com eixo vertical ou horizontal sorteado pela seed,
+metade de referência fixa e lado editável incompleto que alterna
+vazio/◆ losango/★ estrela ao toque; vitória é o espelho exato da
+referência. Decisões (ambiguidade da especificação "escolha próxima
+peça ou pontos" e do lado incompleto): prêmio é **escolha da
+próxima peça** (`choose_next`, como MP03, sem pontos extras);
+editável começa com células já certas e pelo menos 4 erradas, com
+contagem pública de células certas como feedback; prazo de rede
+90 s. Média (grade irregular simétrica, 3 símbolos), difícil (dois
+eixos — referência no canto superior esquerdo, editável no
+inferior direito — e setas orientadas que invertem o sentido no
+espelho, regra mostrada na vista) e eixo central ímpar são só
+parâmetros testados, ainda não selecionados em jogo. Seleção
+anti-repetição com **13 tipos**. Restam MP13–MP15 neste lote.
+
 Sigilos fora do estado público testados nos quatro tipos (seed,
 solução, regra/alvo da rodada atual). Suíte de puzzles **227/227** e
 harness solo **95/95** no fechamento (evidência 43, com limitações:
@@ -88,7 +105,8 @@ roteiro party-3 (7/8 na suíte fase3, sessão isolada verde).
 | MP09 Labirinto Arcano | Feito (fácil) | 7×5 sem limite de movimentos no fácil; chave/porta e limite só nos parâmetros médio/difícil, BFS posição+inventário |
 | MP10 Runas Amaldiçoadas | Feito (fácil) | Lights-out 3×3 selecionar-confirmar com prévia; 4×4/5×5 por parâmetros |
 | MP11 Peça Intrusa | Feito (fácil) | 3 rodadas × 6 peças, 5 famílias curadas, erro explica e avança; 7–8 peças por parâmetros |
-| MP12–MP19 variedade | Falta | Lotes MP12–MP15 e MP16–MP19, um lote por entrega |
+| MP12 Coroa Simétrica | Feito (fácil) | 4×4, eixo vertical/horizontal pela seed, escolha da próxima peça; irregular/dois eixos/setas orientadas por parâmetros |
+| MP13–MP19 variedade | Falta | Restante do lote MP12–MP15 (MP13–MP15) e MP16–MP19, um lote por entrega |
 | Dificuldade por fase/jogadores (§3) | Parcial | Definição tem difficulty/expected/network_seconds; seleção ainda não escala |
 | Recompensas novas (§10) | Parcial | Recarga/reserva/escolha da próxima/+300/Tempo Arcano (MP06)/Visão do futuro (MP09); sem escudo, bênção de equilíbrio etc. |
 | Multiplayer autoritativo 1–4 (§9) | Feito p/ tipos atuais | 4 peers testados por tipo; reconexão no meio do puzzle testada; latência artificial de puzzle não medida isolada |

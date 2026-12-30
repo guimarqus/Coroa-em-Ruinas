@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://puzzles/puzzle_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"symmetric_crown"
+kind = "symmetric_crown"
+title = "Coroa Simétrica"
+instruction = "Complete o lado com contorno como o espelho da referência. Toque alterna: vazio, ◆ losango, ★ estrela."
+reward_points = 0
+reward_kind = "choose_next"
+reward_label = "Escolha a próxima peça entre até 3 da sua fila"
+expected_seconds = 35
+network_seconds = 90
+parameters = {
+"columns": 4,
+"rows": 4,
+"axis": "random",
+"symbols": 2,
+"min_wrong": 4,
+"min_filled": 3
+}
